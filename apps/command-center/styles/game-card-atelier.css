@@ -595,3 +595,54 @@ body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mech
 
 /* Production games may have a null short_code; the plate carries the resolved
    presentation identity. Never change the raw game code or database record. */
+
+/* GUCC DB / Atelier Typography 4.0 — actual self-hosted Chinese display faces.
+   Display fonts are scoped to primary titles; statuses, controls and body stay neutral. */
+@font-face{font-family:"GUCC Title HSR";src:url("../../../assets/fonts/game-titles/a-cjk.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap;}
+@font-face{font-family:"GUCC Title HSR";src:url("../../../assets/fonts/game-titles/a-latin.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:"GUCC Title ZZZ";src:url("../../../assets/fonts/game-titles/b-cjk.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;}
+@font-face{font-family:"GUCC Title ZZZ";src:url("../../../assets/fonts/game-titles/b-latin.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:"GUCC Title WW";src:url("../../../assets/fonts/game-titles/c-cjk.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;}
+@font-face{font-family:"GUCC Title WW";src:url("../../../assets/fonts/game-titles/c-latin.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:"GUCC Title ENF";src:url("../../../assets/fonts/game-titles/d-cjk.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;}
+@font-face{font-family:"GUCC Title ENF";src:url("../../../assets/fonts/game-titles/d-latin.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:"GUCC Title NTE";src:url("../../../assets/fonts/game-titles/e-cjk.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap;}
+@font-face{font-family:"GUCC Title NTE";src:url("../../../assets/fonts/game-titles/e-latin.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:"GUCC Title YYS";src:url("../../../assets/fonts/game-titles/f-cjk.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;}
+@font-face{font-family:"GUCC Title YYS";src:url("../../../assets/fonts/game-titles/f-latin.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:"GUCC Title AZUR_PROMILIA";src:url("../../../assets/fonts/game-titles/g-cjk.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;}
+@font-face{font-family:"GUCC Title AZUR_PROMILIA";src:url("../../../assets/fonts/game-titles/g-latin.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]{--title-face:"GUCC Sans",sans-serif;--title-weight:600;--title-track:.015em;--title-style:normal;--title-ink:#f7f8fc;--title-shadow:none;--title-leading:1.3;--title-number-radius:5px;--title-number-edge:solid;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:has(> .game-card-plate[data-game-skin="HSR"]){--title-face:"GUCC Title HSR","GUCC Sans",serif;--title-weight:600;--title-track:.055em;--title-style:normal;--title-ink:#fff4dc;--title-shadow:0 1px 0 #b5986250;--title-leading:1.28;--title-number-radius:4px 10px 4px 10px;--title-number-edge:solid;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:has(> .game-card-plate[data-game-skin="ZZZ"]){--title-face:"GUCC Title ZZZ","GUCC Sans",sans-serif;--title-weight:400;--title-track:.015em;--title-style:oblique 7deg;--title-ink:#fbffda;--title-shadow:1px 1px 0 #c1c74555;--title-leading:1.26;--title-number-radius:2px;--title-number-edge:solid;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:has(> .game-card-plate[data-game-skin="WW"]){--title-face:"GUCC Title WW","GUCC Sans",serif;--title-weight:400;--title-track:.085em;--title-style:normal;--title-ink:#e6fff6;--title-shadow:0 0 10px #89debd33;--title-leading:1.32;--title-number-radius:14px;--title-number-edge:solid;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:has(> .game-card-plate[data-game-skin="ENF"]){--title-face:"GUCC Title ENF","GUCC Sans",sans-serif;--title-weight:400;--title-track:.045em;--title-style:normal;--title-ink:#ffefca;--title-shadow:0 1px 0 #bfa14b66;--title-leading:1.25;--title-number-radius:2px;--title-number-edge:dashed;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:has(> .game-card-plate[data-game-skin="NTE"]){--title-face:"GUCC Title NTE","GUCC Sans",sans-serif;--title-weight:600;--title-track:.035em;--title-style:normal;--title-ink:#ecf7ff;--title-shadow:0 0 10px #a2c6ff40;--title-leading:1.25;--title-number-radius:7px 13px 7px 13px;--title-number-edge:solid;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:has(> .game-card-plate[data-game-skin="YYS"]){--title-face:"GUCC Title YYS","GUCC Sans",serif;--title-weight:400;--title-track:.055em;--title-style:normal;--title-ink:#fff0d6;--title-shadow:0 1px 0 #b2725340;--title-leading:1.35;--title-number-radius:3px;--title-number-edge:double;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:has(> .game-card-plate[data-game-skin="AZUR_PROMILIA"]){--title-face:"GUCC Title AZUR_PROMILIA","GUCC Sans",serif;--title-weight:400;--title-track:.06em;--title-style:normal;--title-ink:#f4faff;--title-shadow:0 0 12px #a1dcff44;--title-leading:1.32;--title-number-radius:14px 5px 14px 5px;--title-number-edge:solid;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] :is(.item-title:not(.character-title):not(.version-title),.character-title-primary,.version-title > span:last-child:not(.version-no)){
+ font-family:var(--title-face)!important;font-weight:var(--title-weight)!important;
+ font-style:var(--title-style)!important;letter-spacing:var(--title-track)!important;
+ color:var(--title-ink)!important;text-shadow:var(--title-shadow)!important;
+ line-height:var(--title-leading)!important;font-synthesis:style;
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] .version-title .version-no{
+ font-family:var(--title-face)!important;font-weight:var(--title-weight)!important;
+ font-variant-numeric:tabular-nums;letter-spacing:.025em!important;
+ color:var(--folio-accent)!important;border-radius:var(--title-number-radius)!important;
+ border-style:var(--title-number-edge)!important;
+ max-width:100%;overflow-wrap:anywhere;white-space:normal;
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] .game-card-plate__name{font-family:var(--title-face)!important;font-weight:var(--title-weight)!important;letter-spacing:.055em!important;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] .game-card-plate__kind{border-radius:var(--title-number-radius)!important;}
+@media(min-width:901px){
+ body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed :is(.item-title:not(.character-title):not(.version-title),.character-title-primary,.version-title > span:last-child:not(.version-no)){line-height:var(--title-leading)!important;}
+}
+@media(max-width:900px){
+ body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed :is(.item-title:not(.character-title):not(.version-title),.character-title-primary,.version-title > span:last-child:not(.version-no)){
+ font-size:clamp(17px,4.65vw,20px)!important;line-height:var(--title-leading)!important;
+ overflow-wrap:anywhere!important;white-space:normal!important;
+ }
+ body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .version-title > span{max-width:100%;min-width:0;}
+ body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .version-title .version-no{font-size:13px!important;}
+}

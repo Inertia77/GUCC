@@ -38,13 +38,20 @@ assert(css.includes(".is-recently-updated"),"Save feedback must be represented")
 assert(css.includes(".actions .danger"),"Danger action must retain semantic warning");
 assert(!css.includes("position:fixed"),"No overlays/viewport decorations on result cards");
 assert(html.includes('id="gucc-game-card-atelier-final"'));
-assert(main.includes("['gucc-game-card-atelier-final', '../styles/game-card-atelier.css?v=4']"));
+assert(main.includes("['gucc-game-card-atelier-final', '../styles/game-card-atelier.css?v=5']"));
 assert(main.indexOf("gucc-game-chrome-final")<main.indexOf("gucc-game-card-atelier-final"),
   "Atelier layer must follow the shared chrome");
-assert(worker.includes("game-card-atelier.css?v=4")&&worker.includes("src/game-card-plate.js"));
+assert(worker.includes("game-card-atelier.css?v=5")&&worker.includes("src/game-card-plate.js"));
 assert(css.includes("Atelier Cards v3") && css.includes("--folio-art"), "V3 art direction required");
 assert(css.includes(".meta .badge.status-highlight::before{display:none"),"Duplicate status glyphs must not render");
 assert(css.includes("flex-direction:column!important"),"Mobile title and statuses need separate rows");
 assert(helper.includes('data-game-skin="${skin[0]}"'),"Plate must expose resolved skin identity");
 assert(css.includes(':has(> [data-game-skin="AZUR_PROMILIA"])'),"Null game code must resolve to the same Azur visual skin");
-console.log("GUCC DB Atelier v3.1 source contract: 7 themes × 4 record types, CSS precedence, semantic controls PASS.");
+assert(css.includes("Atelier Typography 4.0"),"Display typography missing");
+const fontManifest=JSON.parse(read("scripts/game-title-fonts.json"));
+for(const skin of ["HSR","ZZZ","WW","ENF","NTE","YYS","AZUR_PROMILIA"]){
+ assert(css.includes('font-family:"GUCC Title '+skin+'"'),"Missing self-hosted font "+skin);
+ assert(css.includes('[data-game-skin="'+skin+'"]'),"Missing resolved typography selector "+skin);
+}
+for(const f of fontManifest.files)assert(/^[a-f0-9]{40}$/.test(f.sha),"Unpinned font resource");
+console.log("GUCC DB Atelier typography source contract: 7 themes × 4 record types, CSS precedence, semantic controls PASS.");

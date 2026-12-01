@@ -10,3 +10,6 @@ node_modules/
 .pnpm-store/
 supabase/.temp/
 GameUp/
+
+# Pinned game display fonts generated for local/CI/Pages builds.
+assets/fonts/game-titles/

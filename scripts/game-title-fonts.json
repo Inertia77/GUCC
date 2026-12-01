@@ -1,0 +1,106 @@
+{
+  "source": "https://github.com/fontsource/font-files",
+  "revision": "5a72889057f592bb0659629e38337359f94d53b2",
+  "files": [
+    {
+      "path": "fonts/google/noto-serif-sc/files/noto-serif-sc-chinese-simplified-600-normal.woff2",
+      "name": "a-cjk.woff2",
+      "sha": "98cf4692e202e2fe74e82381e331e838c4c9d5f1"
+    },
+    {
+      "path": "fonts/google/noto-serif-sc/files/noto-serif-sc-latin-600-normal.woff2",
+      "name": "a-latin.woff2",
+      "sha": "bf6f44aea493bda9eb0a8cb4fd910ed3d9bedbd9"
+    },
+    {
+      "path": "fonts/google/noto-serif-sc/LICENSE",
+      "name": "noto-serif-sc-LICENSE.txt",
+      "sha": "046fc66490024a7a8b928e2485f12349e522c936"
+    },
+    {
+      "path": "fonts/google/zcool-kuaile/files/zcool-kuaile-chinese-simplified-400-normal.woff2",
+      "name": "b-cjk.woff2",
+      "sha": "138d28983318a89fb0dbfd5d8fc7886b2dc93750"
+    },
+    {
+      "path": "fonts/google/zcool-kuaile/files/zcool-kuaile-latin-400-normal.woff2",
+      "name": "b-latin.woff2",
+      "sha": "51a86fd67c12015440ca2383c9cb2e1f151b1f76"
+    },
+    {
+      "path": "fonts/google/zcool-kuaile/LICENSE",
+      "name": "zcool-kuaile-LICENSE.txt",
+      "sha": "f5dc7c6b9037b17ed94d16d34c4ccf7c587d5d37"
+    },
+    {
+      "path": "fonts/google/noto-serif-sc/files/noto-serif-sc-chinese-simplified-400-normal.woff2",
+      "name": "c-cjk.woff2",
+      "sha": "a29fe329f52867a2472d631062e5bc84aa055a96"
+    },
+    {
+      "path": "fonts/google/noto-serif-sc/files/noto-serif-sc-latin-400-normal.woff2",
+      "name": "c-latin.woff2",
+      "sha": "10c0651d3bf19d3b8f67845d221f928b4b1401dd"
+    },
+    {
+      "path": "fonts/google/zcool-qingke-huangyou/files/zcool-qingke-huangyou-chinese-simplified-400-normal.woff2",
+      "name": "d-cjk.woff2",
+      "sha": "e8fc12c31e5263d38b89baa97c71d96dca184914"
+    },
+    {
+      "path": "fonts/google/zcool-qingke-huangyou/files/zcool-qingke-huangyou-latin-400-normal.woff2",
+      "name": "d-latin.woff2",
+      "sha": "acb1e05b3d68616b95b1f2d4681f3c21e7d7904d"
+    },
+    {
+      "path": "fonts/google/zcool-qingke-huangyou/LICENSE",
+      "name": "zcool-qingke-huangyou-LICENSE.txt",
+      "sha": "59511b2779d010941c424abb0b255d4d7273c10c"
+    },
+    {
+      "path": "fonts/google/noto-sans-sc/files/noto-sans-sc-chinese-simplified-600-normal.woff2",
+      "name": "e-cjk.woff2",
+      "sha": "69e8af1033d0ca38e2f5227b9e48f20964d5a66e"
+    },
+    {
+      "path": "fonts/google/noto-sans-sc/files/noto-sans-sc-latin-600-normal.woff2",
+      "name": "e-latin.woff2",
+      "sha": "1915a3b8bae630848bf9b49390990b8ae63b9e3f"
+    },
+    {
+      "path": "fonts/google/noto-sans-sc/LICENSE",
+      "name": "noto-sans-sc-LICENSE.txt",
+      "sha": "046fc66490024a7a8b928e2485f12349e522c936"
+    },
+    {
+      "path": "fonts/google/ma-shan-zheng/files/ma-shan-zheng-chinese-simplified-400-normal.woff2",
+      "name": "f-cjk.woff2",
+      "sha": "ac4e15e0be01d096adc266bf163afa4c4cb45616"
+    },
+    {
+      "path": "fonts/google/ma-shan-zheng/files/ma-shan-zheng-latin-400-normal.woff2",
+      "name": "f-latin.woff2",
+      "sha": "5b1488cbdff177800c5c7cc188967c6a598843d9"
+    },
+    {
+      "path": "fonts/google/ma-shan-zheng/LICENSE",
+      "name": "ma-shan-zheng-LICENSE.txt",
+      "sha": "b32cf327464b342c17bbdbcf6cbbd15cda6c2090"
+    },
+    {
+      "path": "fonts/google/zcool-xiaowei/files/zcool-xiaowei-chinese-simplified-400-normal.woff2",
+      "name": "g-cjk.woff2",
+      "sha": "4531afc3322901d04fcc1d510c0de9c8d540dae4"
+    },
+    {
+      "path": "fonts/google/zcool-xiaowei/files/zcool-xiaowei-latin-400-normal.woff2",
+      "name": "g-latin.woff2",
+      "sha": "e153dd7f356fbf1308bf5ce2e4f7adcc2cec4e09"
+    },
+    {
+      "path": "fonts/google/zcool-xiaowei/LICENSE",
+      "name": "zcool-xiaowei-LICENSE.txt",
+      "sha": "836a393d10109fe5bbeaffe4cbfb9c94bf3719c5"
+    }
+  ]
+}

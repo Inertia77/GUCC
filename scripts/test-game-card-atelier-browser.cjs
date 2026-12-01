@@ -44,7 +44,7 @@ const modes=[
   ["versions","#tab-versions","#versionResults","版本记录"]
 ];
 (async()=>{
-  const out=path.resolve("tmp/db-atelier-v3");
+  const out=path.resolve("tmp/db-atelier-v4");
   await fs.mkdir(out,{recursive:true});
   const browser=await chromium.launch({
     headless:true,
@@ -70,7 +70,19 @@ const modes=[
         await page.locator(tab).click();
         await page.waitForFunction(({selector,count})=>document.querySelectorAll(selector+" > .item").length===count,{selector:result,count:names.length});
         const cards=page.locator(result+" > .item");
+        await page.evaluate(async selector=>{
+          const nodes=[...document.querySelectorAll(selector+" > .item")];
+          await Promise.all(nodes.map(async n=>{
+            const t=n.querySelector(".character-title-primary")||n.querySelector(".version-title > span:last-child:not(.version-no)")||n.querySelector(".item-title");
+            const s=getComputedStyle(t);
+            const family=s.fontFamily.split(",")[0];
+            const loaded=await document.fonts.load(s.fontWeight+" 20px "+family,t.textContent);
+            if(!loaded.length||loaded.some(f=>f.status!=="loaded"))throw Error("Display font failed to load: "+family);
+          }));
+          await document.fonts.ready;
+        },result);
         const found=await cards.evaluateAll(nodes=>nodes.map(n=>({
+          titleFont:getComputedStyle(n.querySelector(".character-title-primary")||n.querySelector(".version-title > span:last-child:not(.version-no)")||n.querySelector(".item-title")).fontFamily,
           code:n.dataset.gameCode,
           skin:n.querySelector(".game-card-plate")?.dataset.gameSkin,
           motif:getComputedStyle(n,"::before").backgroundImage,
@@ -93,9 +105,11 @@ const modes=[
           assert.equal(found[i].kind,kind,mode+"/"+width+": incorrect kind");
           assert(found[i].motif.includes("data:image/svg+xml") && found[i].folioArt.includes("data:image/svg+xml") && found[i].motifOpacity>0,mode+"/"+width+": missing visible motif "+names[i][1]);
           if(names[i][0]===null){assert.equal(found[i].skin,"AZUR_PROMILIA","null-code skin identity missing");assert(found[i].glyph.startsWith("polygon("),"Azur compass crest missing");assert(found[i].folioArt.includes("70b9b3"),"Azur meadow motif missing");}
+          assert(found[i].titleFont.includes("GUCC Title "+found[i].skin),mode+"/"+width+": title font not applied "+found[i].skin);
           assert.equal(found[i].plateCount,1,mode+"/"+width+": duplicated visual band");
           assert.equal(found[i].platePosition,"absolute",mode+"/"+width+": band must not break card flow");
         }
+        assert.equal(new Set(found.map(x=>x.titleFont)).size,names.length,"Seven distinct display families required");
         assert.equal(new Set(found.map(x=>x.rendered)).size,names.length,mode+"/"+width+": skins must not be recolors of one background");
         if(mode==="versions"){
           const details=await cards.evaluateAll(nodes=>nodes.map(card=>{

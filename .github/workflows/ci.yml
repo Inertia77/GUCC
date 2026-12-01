@@ -34,6 +34,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Prepare verified self-hosted game title fonts
+        run: node scripts/prepare-game-title-fonts.cjs
+
       - name: Run tests
         run: npm test
 
@@ -117,6 +120,7 @@ jobs:
             tmp/db-editor-save-feedback/
             tmp/db-style-order-browser/
             tmp/db-atelier-v2/
+            tmp/db-atelier-v4/
             tmp/repo-archive-audit/
             tmp/chroma-browser/
             tmp/stabilization-browser/
@@ -157,6 +161,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Prepare verified self-hosted game title fonts
+        run: node scripts/prepare-game-title-fonts.cjs
       - name: Prepare static site with deployment identity
         run: node scripts/build-pages.cjs _site
       - name: Set attempt-specific artifact identity
@@ -220,7 +226,7 @@ jobs:
               await new Promise(resolve=>setTimeout(resolve,5000));
             }
             if(!verified)throw Error("Pages deployment identity mismatch");
-            for(const path of ["", "apps/video-workspace/production-system/", "apps/publishing-console/", "apps/command-center/", "sw.js"]){
+            for(const path of ["", "apps/video-workspace/production-system/", "apps/publishing-console/", "apps/command-center/", "assets/fonts/game-titles/a-cjk.woff2", "assets/fonts/game-titles/g-cjk.woff2", "sw.js"]){
               const r=await fetch(new URL(path,base),{cache:"no-store"});
               if(!r.ok)throw Error("Production smoke failed: "+path+" "+r.status);
             }'

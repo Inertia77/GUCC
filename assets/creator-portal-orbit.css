@@ -1,0 +1,90 @@
+/* GUCC Portal · Stellar Command, scoped final cascade. */
+body.portal-page.gucc-enhanced{--orbit-line:#344968;--orbit-muted:#a5b5d0;--orbit-cyan:#87dce8;background:radial-gradient(ellipse at 50% 4%,#213453 0,transparent 46%),linear-gradient(160deg,#0a1120,#070c17 68%,#101a29);color:#eff5ff}
+body.portal-page.gucc-enhanced .portal{width:min(1120px,calc(100% - 32px));padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+body.portal-page.gucc-enhanced .intro{min-height:0!important;margin-top:10px;padding:14px 18px!important;display:flex;align-items:center;border-radius:16px!important;background:radial-gradient(ellipse at 95% 20%,#344a6b70,transparent 60%),linear-gradient(120deg,#17263e,#101a2e)!important;border:1px solid var(--orbit-line);box-shadow:none!important;overflow:hidden}
+body.portal-page.gucc-enhanced .intro::before,body.portal-page.gucc-enhanced .intro::after{display:none}
+body.portal-page.gucc-enhanced .intro-content{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:18px;width:100%}
+body.portal-page.gucc-enhanced .intro .eyebrow{grid-column:1;color:var(--orbit-cyan)!important;font-size:10px;margin:0}
+body.portal-page.gucc-enhanced .intro h1{grid-column:1;font-size:clamp(23px,3vw,32px)!important;margin:4px 0 0!important;line-height:1.15!important;letter-spacing:0!important}
+body.portal-page.gucc-enhanced .intro h1 em{display:inline;margin-left:10px;font-size:13px;font-style:normal;color:var(--orbit-muted);background:none;-webkit-text-fill-color:currentColor}
+body.portal-page.gucc-enhanced .hero-actions{grid-column:2;grid-row:1 / span 2;display:flex;gap:8px;margin:0!important;flex-wrap:wrap}
+body.portal-page.gucc-enhanced .hero-enter{min-height:44px!important;padding:0 12px!important;font-size:12px!important;clip-path:none!important;border-radius:10px!important;display:inline-flex;align-items:center;justify-content:center}
+body.portal-page.gucc-enhanced .hero-scene{position:absolute;right:10px;opacity:.15;pointer-events:none}
+body.portal-page.gucc-enhanced .portal-continue{margin:7px 0 0!important;padding:0!important;border:1px solid #304260!important;border-radius:12px!important;background:#111b2c!important;min-height:0!important}
+body.portal-page.gucc-enhanced .portal-continue>span{display:none}
+body.portal-page.gucc-enhanced #creatorDashboard{margin:14px 0 20px!important}
+body.portal-page.gucc-enhanced #creatorDashboard .cp-head{display:flex;align-items:center;justify-content:space-between;padding:0 2px 8px!important;gap:8px}
+body.portal-page.gucc-enhanced #creatorDashboard .cp-head h2{font-size:23px!important;letter-spacing:.02em}
+body.portal-page.gucc-enhanced #creatorDashboard .cp-overline{font-size:10px!important;color:#8fc4e0!important;margin-bottom:4px}
+body.portal-page.gucc-enhanced #creatorDashboard .cp-today{margin:0!important;padding:14px!important;border:1px solid #415675!important;border-radius:18px!important;clip-path:none!important;background:radial-gradient(ellipse at 20% 35%,#203e5c80,transparent 60%),linear-gradient(135deg,#15253c,#101b2d)!important;box-shadow:inset 0 1px #8fb4dd20!important}
+body.portal-page.gucc-enhanced #creatorDashboard .cp-today::after{display:none}
+body.portal-page.gucc-enhanced .cp-orbit-layout{display:grid;grid-template-columns:240px minmax(0,1fr);align-items:center;gap:18px}
+body.portal-page.gucc-enhanced .cp-orbit{position:relative;margin:0 auto;width:min(100%,224px);display:grid;justify-items:center}
+body.portal-page.gucc-enhanced .cp-orbit svg{display:block;width:100%;height:auto;filter:drop-shadow(0 0 14px #638dc43d)}
+body.portal-page.gucc-enhanced .cp-orbit-progress{filter:drop-shadow(0 0 4px #8bd5f1)}
+body.portal-page.gucc-enhanced .cp-orbit-center{position:absolute;top:0;left:0;width:100%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;pointer-events:none}
+body.portal-page.gucc-enhanced .cp-orbit-center small{font-size:12px;letter-spacing:.14em;color:var(--orbit-muted)}
+body.portal-page.gucc-enhanced .cp-orbit-center strong{font:600 clamp(29px,4.3vw,48px)/1.05 ui-monospace,Consolas,monospace;color:#f2f6ff;text-shadow:0 0 18px #a6d9f28c;letter-spacing:-.06em}
+body.portal-page.gucc-enhanced .cp-orbit-center span{font-size:11px;color:#d9e5f9;font-variant-numeric:tabular-nums}
+body.portal-page.gucc-enhanced .cp-orbit figcaption{font-size:10px;color:var(--orbit-muted);text-align:center;line-height:1.4;margin-top:4px}
+body.portal-page.gucc-enhanced .cp-orbit-mission{min-width:0}
+body.portal-page.gucc-enhanced #creatorDashboard .cp-section-top{gap:8px;align-items:center;margin-bottom:8px}
+body.portal-page.gucc-enhanced #creatorDashboard .cp-section-top h3{font-size:17px!important;margin:0;line-height:1.35}
+body.portal-page.gucc-enhanced #creatorDashboard .cp-task{padding:10px 12px!important;gap:10px!important;border:1px solid #4b6384!important;border-radius:12px!important;min-height:0!important;background:linear-gradient(120deg,#263b54,#16243a)!important;box-shadow:none!important;clip-path:none!important}
+body.portal-page.gucc-enhanced #creatorDashboard .cp-task-copy small{font-size:12px!important;color:#c2d9f3!important;line-height:1.45;overflow-wrap:anywhere}
+body.portal-page.gucc-enhanced #creatorDashboard .cp-task-copy strong{font-size:14px!important;line-height:1.4;color:#f0f5ff!important}
+body.portal-page.gucc-enhanced #creatorDashboard .cp-task-copy>span{font-size:11px!important;color:var(--orbit-muted)}
+body.portal-page.gucc-enhanced #creatorDashboard .cp-task-mark{width:32px;height:32px;background:#344c69;border-radius:50%;color:#ead4a3}
+body.portal-page.gucc-enhanced #creatorDashboard .cp-task-go{font-size:11px!important;white-space:nowrap;color:#a9e1f3}
+body.portal-page.gucc-enhanced .cp-more-task{display:block;margin-top:9px;text-align:right;color:#b3d9ef;font-size:12px}
+body.portal-page.gucc-enhanced #creatorDashboard .cp-counters{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;margin:9px 0 14px!important}
+body.portal-page.gucc-enhanced #creatorDashboard button.cp-counter{display:grid!important;grid-template-columns:1fr;justify-items:center;align-items:center;gap:3px!important;min-width:0;padding:9px 3px!important;min-height:65px!important;border:1px solid #344966!important;border-radius:11px!important;background:#141f32!important;box-shadow:none!important;clip-path:none!important;color:var(--orbit-muted)}
+body.portal-page.gucc-enhanced #creatorDashboard button.cp-counter strong{font:600 24px/1.1 ui-monospace,Consolas,monospace!important;color:#e5edf9!important}
+body.portal-page.gucc-enhanced #creatorDashboard button.cp-counter span{font-size:11px!important;white-space:nowrap}
+body.portal-page.gucc-enhanced #creatorDashboard button.cp-counter.is-selected{border-color:#a1cbe9!important;background:linear-gradient(135deg,#2a4564,#1b2b44)!important;box-shadow:inset 0 -2px #9ed7f1!important}
+body.portal-page.gucc-enhanced #creatorDashboard .cp-library{margin:0!important;padding:0!important}
+body.portal-page.gucc-enhanced #creatorDashboard .cp-filters{margin:0!important;flex:none}
+body.portal-page.gucc-enhanced #creatorDashboard .cp-filters button,body.portal-page.gucc-enhanced #creatorDashboard .cp-refresh{min-height:44px!important;border:1px solid #435b78!important;border-radius:9px!important;color:#d4e3f8!important;background:#152339!important;padding:0 11px!important;font-size:12px!important}
+body.portal-page.gucc-enhanced #creatorDashboard .cp-filters button.is-selected{border-color:#b6d7f0!important;background:#2c4564!important}
+body.portal-page.gucc-enhanced #creatorDashboard .cp-project{display:grid!important;grid-template-columns:minmax(0,1fr) 112px 18px!important;gap:10px!important;min-height:0!important;padding:10px 12px!important;border:1px solid #344a68!important;border-radius:12px!important;background:linear-gradient(125deg,#1c2c43,#121e30)!important;box-shadow:none!important;clip-path:none!important}
+body.portal-page.gucc-enhanced #creatorDashboard .cp-project-main strong{font-size:14px!important;line-height:1.4}
+body.portal-page.gucc-enhanced #creatorDashboard .cp-project-side{font-size:11px!important;gap:4px}
+body.portal-page.gucc-enhanced #creatorDashboard .cp-progress{max-width:100%;background:#324866}
+body.portal-page.gucc-enhanced .section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 9px!important;padding:0 2px 7px!important;border-bottom:1px solid #344968}
+body.portal-page.gucc-enhanced .section-head h2{font-size:19px!important;line-height:1.2;letter-spacing:0}
+body.portal-page.gucc-enhanced .section-head h2 small{display:inline-block;font:500 10px ui-monospace,Consolas,monospace;color:#8faac9;margin-left:5px}
+body.portal-page.gucc-enhanced .launch-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+body.portal-page.gucc-enhanced .launch-card{display:grid!important;grid-template-columns:38px minmax(0,1fr) 12px!important;align-items:center;gap:9px!important;min-height:75px!important;padding:9px 10px!important;border:1px solid #374d6d!important;border-radius:12px!important;clip-path:none!important;background:linear-gradient(120deg,#20334b,#111d30)!important;box-shadow:none!important}
+body.portal-page.gucc-enhanced .launch-card::before,body.portal-page.gucc-enhanced .launch-card::after{display:none!important}
+body.portal-page.gucc-enhanced .launch-code{display:grid!important;place-items:center;width:36px!important;height:36px!important;min-width:0!important;padding:0!important;border:1px solid var(--accent)!important;border-radius:50%!important;background:#122138!important;color:var(--accent)!important;font:700 11px ui-monospace,Consolas,monospace!important}
+body.portal-page.gucc-enhanced .launch-card strong{font-size:14px!important;line-height:1.3!important;color:#eff5ff!important}
+body.portal-page.gucc-enhanced .launch-card small{font-size:10px!important;line-height:1.3!important;white-space:normal!important;color:#a8b9d0!important}
+body.portal-page.gucc-enhanced .launch-arrow{display:block!important;font-size:18px!important;align-self:center;color:var(--accent)}
+body.portal-page.gucc-enhanced :is(.cp-counter,.cp-refresh,.cp-filters button,.launch-card,.cp-task,.cp-project):focus-visible{outline:2px solid #a6d4ff!important;outline-offset:2px}
+@media(max-width:760px){
+ body.portal-page.gucc-enhanced .portal{width:calc(100% - 22px)}
+ body.portal-page.gucc-enhanced .intro{padding:12px!important}
+ body.portal-page.gucc-enhanced .intro-content{grid-template-columns:1fr;gap:6px}
+ body.portal-page.gucc-enhanced .hero-actions{grid-column:1;grid-row:auto;gap:7px}
+ body.portal-page.gucc-enhanced .hero-enter{flex:1}
+ body.portal-page.gucc-enhanced .intro h1 em{font-size:12px}
+ body.portal-page.gucc-enhanced #creatorDashboard .cp-today{padding:10px!important}
+ body.portal-page.gucc-enhanced .cp-orbit-layout{grid-template-columns:1fr;gap:8px}
+ body.portal-page.gucc-enhanced .cp-orbit{width:164px}
+ body.portal-page.gucc-enhanced .cp-orbit-center strong{font-size:31px}
+ body.portal-page.gucc-enhanced .cp-orbit-center small{font-size:10px}
+ body.portal-page.gucc-enhanced .cp-orbit-center span{font-size:10px}
+ body.portal-page.gucc-enhanced #creatorDashboard .cp-task-go{display:none!important}
+ body.portal-page.gucc-enhanced #creatorDashboard .cp-project{grid-template-columns:minmax(0,1fr) 16px!important;gap:6px!important}
+ body.portal-page.gucc-enhanced #creatorDashboard .cp-project-side{display:flex;align-items:center;flex-wrap:wrap;grid-column:1;gap:7px;justify-content:flex-start}
+ body.portal-page.gucc-enhanced #creatorDashboard .cp-progress{width:72px}
+ body.portal-page.gucc-enhanced #creatorDashboard .cp-chevron{grid-column:2;grid-row:1 / span 2}
+ body.portal-page.gucc-enhanced .launch-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.portal-page.gucc-enhanced .launch-card{min-height:73px!important;grid-template-columns:32px minmax(0,1fr) 8px!important;gap:7px!important;padding:8px!important}
+ body.portal-page.gucc-enhanced .launch-code{width:31px!important;height:31px!important}
+ body.portal-page.gucc-enhanced .launch-card strong{font-size:13px!important}
+ body.portal-page.gucc-enhanced .launch-card small{font-size:9px!important}
+}
+@media(prefers-reduced-motion:reduce){body.portal-page.gucc-enhanced *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+body.portal-page.gucc-enhanced .launch-code svg{width:19px;height:19px;filter:drop-shadow(0 0 4px currentColor)}

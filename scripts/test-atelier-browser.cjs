@@ -90,6 +90,13 @@ const sizes = [
         assert(gameEntry.enterHeight >= 44, "Portal main action meets touch target");
         assert(gameEntry.link.includes("view=outcomes"), "Portal CTA opens the real project center");
         assert.equal(await p.locator(".cp-orbit").count(),1,"One data-driven creator orbit");
+        if(w===390){
+          const icons=await p.evaluate(async()=>{
+            const manifest=await (await fetch("./manifest.webmanifest")).json();
+            return Promise.all(manifest.icons.map(async icon=>{const img=new Image();img.src=icon.src;await img.decode();return [img.naturalWidth,img.naturalHeight,icon.purpose];}));
+          });
+          assert.deepEqual(icons,[[192,192,"any"],[512,512,"any"],[512,512,"maskable"]]);
+        }
         assert.equal(await p.locator(".cp-counter[data-cp-filter]").count(),4,"Lifecycle counts are the filters");
         assert.equal(await p.locator(".cp-filters button").count(),1,"No duplicate lifecycle controls");
         assert.equal(await p.locator(".launch-code svg").count(),8,"Eight purpose-specific vector icons");

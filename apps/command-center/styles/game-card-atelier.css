@@ -646,3 +646,10 @@ body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mech
  body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .version-title > span{max-width:100%;min-width:0;}
  body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .version-title .version-no{font-size:13px!important;}
 }
+
+/* ORBIT-5 stellar inscription: separate policy identity from record rarity/status. */
+body.command-center-page.gucc-enhanced .item[data-card-kind] .game-card-plate__orbit{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;white-space:nowrap;line-height:1;color:#f1d28e;border:1px solid #eab94e88;padding:2px 5px;border-radius:10px;background:#161c29;font-size:10px}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .game-card-plate__orbit[data-orbit-tier="2"]{color:#d4bcff;border-color:#a478e8aa}
+.game-card-plate__orbit b{font-weight:700}.game-card-plate__orbit small{font:10px/1 Georgia,serif;color:inherit;display:none}
+@media(min-width:1200px){.game-card-plate__orbit small{display:inline}}
+@media(max-width:480px){body.command-center-page.gucc-enhanced .item[data-card-kind] .game-card-plate__orbit{padding:2px 3px;font-size:9px;gap:2px}}

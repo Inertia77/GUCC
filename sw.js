@@ -1,5 +1,5 @@
-const STATIC_CACHE = "gucc-static-v81";
-const RUNTIME_CACHE = "gucc-runtime-v72";
+const STATIC_CACHE = "gucc-static-v82";
+const RUNTIME_CACHE = "gucc-runtime-v73";
 const RUNTIME_LIMIT = 180;
 let runtimeWrite = Promise.resolve();
 
@@ -105,7 +105,7 @@ const APP_SHELL = [
   "./apps/command-center/styles/game-premium.css",
   "./apps/command-center/styles/game-themes.css?v=10",
   "./apps/command-center/styles/game-premium.css?v=2",
-  "./apps/command-center/styles/game-card-atelier.css?v=5",
+  "./apps/command-center/styles/game-card-atelier.css?v=6",
   "./apps/command-center/src/game-card-plate.js",
   "./apps/command-center/styles/interface-chrome.css",
   "./apps/command-center/styles/responsive-layout.css",

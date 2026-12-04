@@ -38,10 +38,10 @@ assert(css.includes(".is-recently-updated"),"Save feedback must be represented")
 assert(css.includes(".actions .danger"),"Danger action must retain semantic warning");
 assert(!css.includes("position:fixed"),"No overlays/viewport decorations on result cards");
 assert(html.includes('id="gucc-game-card-atelier-final"'));
-assert(main.includes("['gucc-game-card-atelier-final', '../styles/game-card-atelier.css?v=5']"));
+assert(main.includes("['gucc-game-card-atelier-final', '../styles/game-card-atelier.css?v=6']"));
 assert(main.indexOf("gucc-game-chrome-final")<main.indexOf("gucc-game-card-atelier-final"),
   "Atelier layer must follow the shared chrome");
-assert(worker.includes("game-card-atelier.css?v=5")&&worker.includes("src/game-card-plate.js"));
+assert(worker.includes("game-card-atelier.css?v=6")&&worker.includes("src/game-card-plate.js"));
 assert(css.includes("Atelier Cards v3") && css.includes("--folio-art"), "V3 art direction required");
 assert(css.includes(".meta .badge.status-highlight::before{display:none"),"Duplicate status glyphs must not render");
 assert(css.includes("flex-direction:column!important"),"Mobile title and statuses need separate rows");

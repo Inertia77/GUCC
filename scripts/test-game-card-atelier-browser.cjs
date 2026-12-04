@@ -93,6 +93,8 @@ const modes=[
           plateName:n.querySelector(".game-card-plate__name")?.textContent,
           kind:n.querySelector(".game-card-plate__kind")?.textContent,
           plateCount:n.querySelectorAll(".game-card-plate").length,
+          orbitTier:n.querySelector(".game-card-plate__orbit")?.dataset.orbitTier||null,
+          orbitName:n.querySelector(".game-card-plate__orbit b")?.textContent||null,
           rendered:getComputedStyle(n).backgroundImage,
           radius:getComputedStyle(n).borderTopLeftRadius,
           border:getComputedStyle(n).borderTopColor,
@@ -103,6 +105,9 @@ const modes=[
           assert.equal(found[i].code,names[i][0]||"",mode+"/"+width+": game code drift");
           assert.equal(found[i].plateName,names[i][1],mode+"/"+width+": missing title");
           assert.equal(found[i].kind,kind,mode+"/"+width+": incorrect kind");
+          const expectedTier=names[i][0]===null?null:["终","阴"].includes(names[i][0])?"2":"1";
+          assert.equal(found[i].orbitTier,expectedTier,"ORBIT-5 must follow catalog, never guess missing rank");
+          assert.equal(found[i].orbitName,expectedTier==="1"?"α 天枢":expectedTier==="2"?"β 辅弼":null);
           assert(found[i].motif.includes("data:image/svg+xml") && found[i].folioArt.includes("data:image/svg+xml") && found[i].motifOpacity>0,mode+"/"+width+": missing visible motif "+names[i][1]);
           if(names[i][0]===null){assert.equal(found[i].skin,"AZUR_PROMILIA","null-code skin identity missing");assert(found[i].glyph.startsWith("polygon("),"Azur compass crest missing");assert(found[i].folioArt.includes("70b9b3"),"Azur meadow motif missing");}
           assert(found[i].titleFont.includes("GUCC Title "+found[i].skin),mode+"/"+width+": title font not applied "+found[i].skin);

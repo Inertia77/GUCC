@@ -26,7 +26,17 @@ const RECORD_KINDS = Object.freeze({
  * It never declares a game state or substitutes for data-backed status badges.
  * Values are internal fixed strings, not user-controlled record data.
  */
-export function renderGameCardPlate(gameCode, recordKind) {
+const ORBIT_PLATES=Object.freeze({1:['α 天枢','Πυρήνας'],2:['β 辅弼','Συνοδός']});
+function orbitPlate(gameCode,catalog){
+ const key=String(gameCode??'').trim().toLowerCase();
+ if(!key||!Array.isArray(catalog))return '';
+ const matches=catalog.filter(g=>[g.game_code,g.game_code_full,g.game_title].some(v=>v!=null&&String(v).trim().toLowerCase()===key));
+ if(matches.length!==1)return '';
+ const tier=Number(matches[0].play_tier),label=ORBIT_PLATES[tier];
+ if(!label)return '';
+ return `<span class="game-card-plate__orbit" data-orbit-tier="${tier}" title="${label[0]} · ${label[1]}"><b>${label[0]}</b><small lang="el">${label[1]}</small></span>`;
+}
+export function renderGameCardPlate(gameCode, recordKind, catalog=[]) {
   const code = ALIAS[String(gameCode ?? '')] || String(gameCode ?? '');
   const skin = GAME_SKINS[code];
   const kind = RECORD_KINDS[recordKind];
@@ -35,6 +45,7 @@ export function renderGameCardPlate(gameCode, recordKind) {
     <span class="game-card-plate__crest"><span class="game-card-plate__glyph"></span></span>
     <span class="game-card-plate__name">${skin[1]}</span>
     <span class="game-card-plate__serial">${skin[2]}</span>
+    ${orbitPlate(gameCode,catalog)}
     <span class="game-card-plate__kind">${kind}记录</span>
   </div>`;
 }

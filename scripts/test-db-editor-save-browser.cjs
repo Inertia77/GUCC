@@ -84,7 +84,11 @@ let browser;
  const pagingContext=await browser.newContext({serviceWorkers:'block',viewport:{width:390,height:900},hasTouch:true,isMobile:true});
  const pageCalls=[];
  const records=Array.from({length:55},(_,i)=>({...character,id:'paged-'+i,character_name:'测试角色 '+i,name:'测试角色 '+i,research_status:i%2?'◯':'✕',build_status:'✕'}));
- await F.routes(pagingContext,{auth:true,cloud:{route:async route=>{
+ await F.routes(pagingContext,{auth:true,cloud:{catalog:[
+   {game_code:'绝',game_code_full:'ZZZ',game_title:'绝区零',play_tier:1},
+   {game_code:'鸣',game_code_full:'WW',game_title:'鸣潮',play_tier:1},
+   {game_code:'AZUR_PROMILIA',game_code_full:'AZUR_PROMILIA',game_title:'蓝色星原：旅谣',play_tier:2}
+ ],route:async route=>{
    const req=route.request().postDataJSON();
    if(req.action==='searchCharacters'){
      const p=req.payload;pageCalls.push(p);
@@ -116,6 +120,31 @@ let browser;
  assert.equal(pageCalls.at(-1).offset,0);
  assert.equal(pageCalls.at(-1).keyword,'测试角色 54');
  assert.equal(await paged.locator('#characterResults .item').first().getAttribute('data-item-id'),'paged-54');
+ // Every DB game selector must show a localized prefix while preserving its
+ // canonical value for the API, theme matching, and saved filters.
+ const selectors=await paged.locator('[data-game-filter] select, #mechanismGame').evaluateAll(els=>els.map(el=>({
+   id:el.id,azur:[...el.options].find(o=>o.value==='AZUR_PROMILIA')?.textContent,
+   zzz:[...el.options].find(o=>o.value==='绝')?.textContent
+ })));
+ assert.deepEqual(selectors.map(s=>s.id).sort(),['charGame','mechanismGame','partyGame','versionGame']);
+ for(const selector of selectors){
+   assert.equal(selector.azur,'蓝 · β 伴随 · 蓝色星原：旅谣',selector.id);
+   assert.equal(selector.zzz,'绝 · α 核心 · 绝区零',selector.id);
+ }
+ // Mobile search intentionally collapses advanced filters. Reopen them as a user would.
+ await paged.locator('#characters .filter-mobile-toggle').click();
+ assert(await paged.locator('#charGame').isVisible(),'Game filter must be visible after expanding');
+ await paged.locator('#charGame').selectOption('AZUR_PROMILIA');
+ await paged.waitForFunction(()=>document.querySelector('#charGame').value==='AZUR_PROMILIA'&&!document.querySelector('#characterResults').hasAttribute('aria-busy'));
+ assert.equal(pageCalls.at(-1).game_code,'AZUR_PROMILIA');
+ console.log('DB game selector: localized Azur prefix in all filters, canonical API value preserved.');
+ await paged.locator('[data-tab="mechanisms"]').click();
+ await paged.waitForFunction(()=>document.querySelector('#mechanismGame option[value="AZUR_PROMILIA"]')?.textContent==='蓝 · β 伴随 · 蓝色星原：旅谣' && document.querySelector('#mechanismResults').textContent.includes('没有'));
+ await paged.locator('[data-tab="more"]').click();
+ await paged.getByText('加载性能诊断',{exact:true}).click();
+ assert.match(await paged.locator('#dbTimingResult').innerText(),/API · searchCharacters · \d+ ms/);
+ await paged.locator('#clearDbTimingBtn').click();
+ assert.match(await paged.locator('#dbTimingResult').innerText(),/暂无测量记录/);
  await pagingContext.close();
  console.log('DB pagination: verified 24/48/55 rows, on-demand network offsets, unique IDs, and global keyword search.');
  await browser.close();

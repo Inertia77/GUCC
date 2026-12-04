@@ -239,3 +239,6 @@ body.command-center-page .badge.status-state {
     width: 100%;
   }
 }
+
+/* Keep supported native selectors dark without replacing their keyboard or mobile behavior. */
+body.command-center-page .filter-grid select { color-scheme: dark; }

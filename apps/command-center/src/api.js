@@ -1,6 +1,7 @@
 import { CONFIG } from './config.js';
 import { assertConfigured } from './config-state.js';
 import { clearSession, getAccessToken } from './auth.js';
+import { recordDbTiming } from './db-timing.mjs';
 
 export async function callApi(action, payload = {}) {
   assertConfigured();
@@ -58,7 +59,11 @@ export async function loadDbGameOptions(){
   }).finally(()=>{activeGamesPending=null;});
   return activeGamesPending;
 }
-function scopedSearch(action,payload){return callApi(action,{...payload,db_scope:'SA'});}
+async function scopedSearch(action,payload){
+  const startedAt=performance.now();let ok=false;
+  try { const result=await callApi(action,{...payload,db_scope:'SA'});ok=true;return result; }
+  finally { recordDbTiming('API · '+action,startedAt,ok); }
+}
 async function scopedSave(action,payload){
   const games=await loadDbGameOptions();
   const code=String(payload.game_code||'').trim().toLowerCase();

@@ -237,6 +237,17 @@
 
             <details class="auxiliary-card">
               <summary>
+                <span><strong>加载性能诊断</strong><small>本机实时耗时 · 不上传记录</small></span>
+                <span class="auxiliary-chevron" aria-hidden="true">⌄</span>
+              </summary>
+              <div class="auxiliary-content">
+                <p class="hint">记录本次页面内的首次页签加载与查询接口耗时（毫秒），最多 30 条。包含网络等待，不代表精确像素绘制时间；刷新或退出后清除。</p>
+                <pre id="dbTimingResult" class="log" aria-live="polite"></pre>
+                <button id="clearDbTimingBtn" type="button" class="secondary">清除本机记录</button>
+              </div>
+            </details>
+            <details class="auxiliary-card">
+              <summary>
                 <span><strong>配置与测试</strong><small>部署配置和烟雾测试，仅维护时使用</small></span>
                 <span class="auxiliary-chevron" aria-hidden="true">⌄</span>
               </summary>
@@ -256,7 +267,7 @@
     </main>
   </div>
 
-  <script type="module" src="src/main.js?v=12"></script>
+  <script type="module" src="src/main.js?v=14"></script>
   <script src="../../assets/pwa-install.js?v=2" data-root="../../"></script>
 </body>
 </html>

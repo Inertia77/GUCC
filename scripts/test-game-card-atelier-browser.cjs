@@ -117,10 +117,12 @@ const modes=[
           if(found[i].skin==="HSR"){assert.equal(found[i].titleWeight,"900");assert.equal(found[i].titleDecoration,"solid");}
           if(found[i].skin==="WW"){assert.equal(found[i].titleWeight,"500");assert.match(found[i].titleStyle,/oblique/);assert.equal(found[i].titleDecoration,"dashed");}
           if(found[i].skin==="NTE"){assert.equal(found[i].titleWeight,"900");assert.equal(found[i].titleStyle,"normal");}
-          if(["ZZZ","ENF","YYS","AZUR_PROMILIA"].includes(found[i].skin)){
+          if(["ENF","YYS"].includes(found[i].skin)){
             assert.equal(found[i].titleStyle,"normal","Intrinsic typeface shapes, no synthetic skew");
             assert(found[i].titleFont.includes("GUCC Original "+found[i].skin),"Preserve original display fallback for rare glyphs");
           }
+          if(found[i].skin==="ZZZ"){assert.match(found[i].titleStyle,/oblique 7deg/);assert(!found[i].titleFont.includes("GUCC Original ZZZ"));}
+          if(found[i].skin==="AZUR_PROMILIA"){assert(!found[i].titleFont.includes("GUCC Original AZUR_PROMILIA"));}
           assert.equal(found[i].plateCount,1,mode+"/"+width+": duplicated visual band");
           assert.equal(found[i].platePosition,"absolute",mode+"/"+width+": band must not break card flow");
         }

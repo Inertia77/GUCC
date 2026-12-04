@@ -1,9 +1,10 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process');
 const root=path.resolve(__dirname,'..');
-function stamp(text,sha){
+function stamp(text,sha,{dbLocal=false}={}){
  // Stamp local code references, including static imports and worker shell URLs.
- return text.replace(/(["'`])((?:\.\.?\/|\/|assets\/|apps\/)[^"'`\s<>]*?\.(?:m?js|css)(?:\?[^"'`\s<>]*)?)\1/g,(all,quote,url)=>{
+ const refs=dbLocal ? /(["'`])((?:\.\.?\/|\/|assets\/|apps\/|src\/|styles\/)[^"'`\s<>]*?\.(?:m?js|css)(?:\?[^"'`\s<>]*)?)\1/g : /(["'`])((?:\.\.?\/|\/|assets\/|apps\/)[^"'`\s<>]*?\.(?:m?js|css)(?:\?[^"'`\s<>]*)?)\1/g;
+ return text.replace(refs,(all,quote,url)=>{
   if(url.includes('${'))return all;
   const [base,query='']=url.split('?');const params=new URLSearchParams(query);params.set('release',sha);
   return quote+base+'?'+params+quote;
@@ -28,7 +29,8 @@ function build(out,sha){
   for(const e of fs.readdirSync(dir,{withFileTypes:true})){
    const file=path.join(dir,e.name);if(e.isDirectory()){walk(file);continue;}
    if(!/\.(html|m?js|css)$/.test(e.name))continue;
-   let text=stamp(fs.readFileSync(file,'utf8'),sha);
+   const relative=path.relative(out,file).split(path.sep).join('/');
+   let text=stamp(fs.readFileSync(file,'utf8'),sha,{dbLocal:relative.startsWith('apps/command-center/')});
    if(e.name==='sw.js')text=text.replace(/gucc-static-v\d+/,`gucc-static-${sha}`).replace(/gucc-runtime-v\d+/,`gucc-runtime-${sha}`);
    fs.writeFileSync(file,text);
   }

@@ -274,7 +274,7 @@ export async function searchParties({ visibleCount = 0, revealId = '' } = {}) {
 
     renderProgressiveList(container, list, (row) => `
       <article class="item" data-item-id="${escapeHtml(row.id)}" data-game-code="${escapeHtml(row.game_code || '')}" data-card-kind="party" tabindex="-1">
-        ${renderGameCardPlate(row.game_code || row.game_title, 'party')}
+        ${renderGameCardPlate(row.game_code || row.game_title, 'party', dbGameOptions())}
         <div class="item-head">
           <div class="item-summary">
             <div class="item-title">${escapeHtml(row.summary)}</div>

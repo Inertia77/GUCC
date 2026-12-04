@@ -532,7 +532,7 @@ export async function searchVersions({ visibleCount = 0, revealId = '' } = {}) {
 
     renderProgressiveList(container, list, (row) => `
       <article class="item version-card" data-item-id="${escapeHtml(row.id)}" data-game-code="${escapeHtml(row.game_code || '')}" data-card-kind="version" tabindex="-1">
-        ${renderGameCardPlate(row.game_code || row.game_title, 'version')}
+        ${renderGameCardPlate(row.game_code || row.game_title, 'version', dbGameOptions())}
         <div class="item-head version-head">
           <div class="item-summary">
             <div class="item-title version-title">

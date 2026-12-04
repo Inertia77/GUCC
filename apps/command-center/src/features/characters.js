@@ -1,5 +1,7 @@
 import { renderGameCardPlate } from '../game-card-plate.js';
 import { API, dbGameLabel, dbGameOptions } from '../api.js?v=sa1';
+import { getSession, isLoggedIn } from '../auth.js';
+import { snapshotIdentity, readCharacterSnapshot, writeCharacterSnapshot, clearCharacterSnapshot } from '../character-snapshot.mjs';
 import {
   $,
   applySavedCardState,
@@ -298,31 +300,43 @@ function openEditor(data = {}) {
   });
 }
 
-export async function searchCharacters({ visibleCount = 0, revealId = '' } = {}) {
+let characterSearchSequence = 0;
+let initialScopeReady = null;
+function snapshotStorage() {
+  try { return window.sessionStorage; } catch { return null; }
+}
+function characterOwner() { return String(getSession()?.user?.id || ''); }
+export function resetCharacterSearch() {
+  characterSearchSequence++;
+  initialScopeReady = null;
+  clearCharacterSnapshot(snapshotStorage());
+  const container = $('#characterResults');
+  if (container) container.replaceChildren();
+}
+function characterQuery({ pending = false } = {}) {
+  const select = $('#charGame');
+  return {
+    keyword: $('#charKeyword').value.trim(),
+    game_code: pending && select.dataset.pendingPersistentValue != null
+      ? select.dataset.pendingPersistentValue : readGameFilter('#charGame', '#charGameCustom'),
+    limit: CHARACTER_SEARCH_LIMIT
+  };
+}
+function renderCharacterRows(rows, games, { visibleCount = 0, revealId = '' } = {}) {
   const container = $('#characterResults');
   const controls = $('#characterResultControls');
-  persistFilters('characters', FILTERS);
-  controls.hidden = true;
-  renderListState(container, '查询中...');
-
-  try {
-    const rows = await API.searchCharacters({
-      keyword: $('#charKeyword').value.trim(),
-      game_code: readGameFilter('#charGame', '#charGameCustom'),
-      limit: CHARACTER_SEARCH_LIMIT
-    });
-    const list = normalizeRows(rows).filter((row) => (
-      matchesStatus(row.research_status, $('#charResearchStatus').value)
-      && matchesStatus(row.build_status, $('#charBuildStatus').value)
-    ));
-    if (!list.length) {
-      renderListState(container, '没有结果。');
-      return;
-    }
-
+  const list = normalizeRows(rows).filter((row) => (
+    matchesStatus(row.research_status, $('#charResearchStatus').value)
+    && matchesStatus(row.build_status, $('#charBuildStatus').value)
+  ));
+  if (!list.length) {
+    controls.hidden = true;
+    renderListState(container, '没有结果。');
+    return;
+  }
     renderProgressiveList(container, list, (row) => `
       <article class="item" data-item-id="${escapeHtml(row.id)}" data-game-code="${escapeHtml(row.game_code || '')}" data-card-kind="character" tabindex="-1">
-        ${renderGameCardPlate(row.game_code || row.game_title, 'character', dbGameOptions())}
+        ${renderGameCardPlate(row.game_code || row.game_title, 'character', games)}
         <div class="item-head">
           <div class="item-summary">
             ${renderCharacterTitle(row)}
@@ -357,8 +371,73 @@ export async function searchCharacters({ visibleCount = 0, revealId = '' } = {})
       afterRender: () => applySavedCardState(container, COLLAPSE_KEY)
     });
     controls.hidden = false;
+}
+
+export async function searchCharacters({ visibleCount = 0, revealId = '', scopeReady = null } = {}) {
+  const container = $('#characterResults');
+  const controls = $('#characterResultControls');
+  const request = ++characterSearchSequence;
+  const owner = characterOwner();
+  const active = () => request === characterSearchSequence && isLoggedIn() && characterOwner() === owner;
+  if (scopeReady) {
+    const pending = Promise.resolve(scopeReady);
+    initialScopeReady = pending;
+    pending.finally(() => { if (initialScopeReady === pending) initialScopeReady = null; }).catch(() => {});
+  }
+  const scope = initialScopeReady;
+  let query = characterQuery({ pending: Boolean(scope) });
+  const storage = snapshotStorage();
+  const cacheOwner = snapshotIdentity(getSession());
+  const cached = scopeReady ? readCharacterSnapshot(storage, cacheOwner, query) : null;
+  if (!scopeReady) clearCharacterSnapshot(storage);
+  controls.hidden = true;
+  if (cached) {
+    renderCharacterRows(cached.rows, cached.games, { visibleCount, revealId });
+    const status = document.createElement('div');
+    status.className = 'card state';
+    status.dataset.characterRefresh = '';
+    status.setAttribute('role', 'status');
+    status.textContent = '已显示本次会话缓存 · 正在核对最新角色资料…';
+    container.prepend(status);
+  } else {
+    renderListState(container, '正在加载角色资料…');
+  }
+  container.setAttribute('aria-busy', 'true');
+  try {
+    // The server independently checks db_scope. Do not serialize the first
+    // character request behind the separate dropdown catalog.
+    const [firstRows] = await Promise.all([API.searchCharacters(query), scope || Promise.resolve()]);
+    if (!active()) return false;
+    const actual = characterQuery();
+    const rows = JSON.stringify(actual) === JSON.stringify(query)
+      ? firstRows : await API.searchCharacters(actual);
+    if (!active()) return false;
+    query = actual;
+    persistFilters('characters', FILTERS);
+    const games = dbGameOptions();
+    const fresh = normalizeRows(rows);
+    const identical = cached && cached.query === JSON.stringify(query)
+      && JSON.stringify(cached.rows) === JSON.stringify(fresh)
+      && JSON.stringify(cached.games) === JSON.stringify(games);
+    if (identical) {
+      container.querySelector('[data-character-refresh]')?.remove();
+    } else {
+      const shown = cached ? container.querySelectorAll('.item').length : 0;
+      renderCharacterRows(fresh, games, { visibleCount: Math.max(visibleCount, shown), revealId });
+    }
+    writeCharacterSnapshot(storage, snapshotIdentity(getSession()), query, fresh, games);
+    return true;
   } catch (error) {
-    renderListState(container, error.message, 'error');
+    if (!active()) {
+      if (!isLoggedIn()) resetCharacterSearch();
+      return false;
+    }
+    clearCharacterSnapshot(storage);
+    controls.hidden = true;
+    renderListState(container, error.message + '，请重试搜索。', 'error');
+    return false;
+  } finally {
+    if (request === characterSearchSequence) container.removeAttribute('aria-busy');
   }
 }
 

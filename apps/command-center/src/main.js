@@ -1,7 +1,7 @@
 import { API, dbGameLabel, loadDbGameOptions, resetDbGameOptions } from './api.js?v=sa1';
 import { isLoggedIn, signIn, signOut } from './auth.js';
 import { getConfigState } from './config-state.js';
-import { initCharacters, searchCharacters } from './features/characters.js?v=2';
+import { initCharacters, searchCharacters, resetCharacterSearch } from './features/characters.js?v=3';
 import { initParties, searchParties } from './features/parties.js';
 import { initMechanisms, searchMechanisms } from './features/mechanisms.js';
 import { initResources } from './features/resources.js';
@@ -127,7 +127,8 @@ const loadedTabs = new Set();
 async function refreshDbScope(){
   const games=await loadDbGameOptions();
   document.querySelectorAll('[data-game-filter] select').forEach(select=>{
-    const old=select.value;
+    const old=select.dataset.pendingPersistentValue ?? select.value;
+    delete select.dataset.pendingPersistentValue;
     select.replaceChildren(new Option('全部 α 核心 / β 伴随游戏',''),...games.map(g=>new Option(`${g.game_code} · ${dbGameLabel(g)}`,g.game_code)));
     select.value=games.some(g=>g.game_code===old)?old:'';
     const custom=select.closest('[data-game-filter]')?.querySelector('input');
@@ -142,7 +143,18 @@ async function ensureTabLoaded(tab) {
   const load = TAB_LOADERS[tab];
   if (!load) return;
   loadedTabs.add(tab);
-  try { await refreshDbScope(); await load(); } catch(error) { loadedTabs.delete(tab); console.error('GUCC DB scope:', error); const panel=document.getElementById(tab); const results=panel?.querySelector('[id$="Results"]'); if(results)results.textContent='无法读取 α 核心 / β 伴随游戏范围：'+error.message+'，请重试搜索或刷新页面。'; }
+  try {
+    const results = document.getElementById(tab)?.querySelector('[id$="Results"]');
+    if (tab === 'characters') {
+      // The server independently enforces the active α/β scope. Start the list
+      // and catalog together; render the authoritative list after both settle.
+      if (await load({ scopeReady: refreshDbScope() }) === false) loadedTabs.delete(tab);
+    } else {
+      if (results && !results.children.length) results.textContent = '正在加载资料…';
+      await refreshDbScope();
+      await load();
+    }
+  } catch(error) { loadedTabs.delete(tab); console.error('GUCC DB scope:', error); const panel=document.getElementById(tab); const results=panel?.querySelector('[id$="Results"]'); if(results)results.textContent='无法读取 α 核心 / β 伴随游戏范围：'+error.message+'，请重试搜索或刷新页面。'; }
 }
 
 function syncView() {
@@ -223,6 +235,7 @@ function initAuth() {
 
   $('#logoutBtn').addEventListener('click', async () => {
     await withBusy($('#logoutBtn'), '退出中...', async () => {
+      resetCharacterSearch();
       await signOut();
       loadedTabs.clear();
       resetDbGameOptions();

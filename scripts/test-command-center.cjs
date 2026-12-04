@@ -181,6 +181,24 @@ const read = (relativePath) => fs.readFileSync(path.join(ROOT, relativePath), "u
   assert.match(publisherServer, /http:\/\/localhost:8000/);
   assert.match(publisherServer, /request\.method === "GET" && pathname === "\/api\/health"/);
 
+  const snapshots = await import(pathToFileURL(path.join(ROOT, "apps/command-center/src/character-snapshot.mjs")).href);
+  const map = new Map();
+  const storage = { getItem: k => map.get(k), setItem: (k,v) => map.set(k,v), removeItem: k => map.delete(k) };
+  const now = 1000000, query = { keyword: "", game_code: "", limit: 1000 };
+  const owner = snapshots.snapshotIdentity({user:{id:"owner-a"},access_token:"test",expires_at:(now+120000)/1000},now);
+  assert.equal(owner,"owner-a");
+  assert.equal(snapshots.snapshotIdentity({user:{id:"owner-a"},access_token:"test",expires_at:now/1000},now),"");
+  snapshots.writeCharacterSnapshot(storage,owner,query,characters,[],now);
+  assert.deepEqual(snapshots.readCharacterSnapshot(storage,owner,query,now+1000).rows,characters);
+  assert.equal(snapshots.readCharacterSnapshot(storage,"owner-b",query,now+1000),null);
+  assert.equal(snapshots.readCharacterSnapshot(storage,owner,{...query,game_code:"绝"},now+1000),null);
+  assert.equal(snapshots.readCharacterSnapshot(storage,owner,query,now+300001),null);
+  snapshots.clearCharacterSnapshot(storage);
+  assert.equal(snapshots.readCharacterSnapshot(storage,owner,query,now),null);
+  assert.match(mainSource,/load\(\{ scopeReady: refreshDbScope\(\) \}\)/);
+  assert.match(characterSource,/Promise\.all\(\[API\.searchCharacters\(query\), scope/);
+  assert.match(characterSource,/request === characterSearchSequence/);
+  assert.match(mainSource,/resetCharacterSearch\(\);\s*await signOut\(\)/);
   console.log("Command Center regression tests passed.");
 })().catch((error) => {
   console.error(error);

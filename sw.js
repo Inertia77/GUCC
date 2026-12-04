@@ -1,5 +1,5 @@
-const STATIC_CACHE = "gucc-static-v82";
-const RUNTIME_CACHE = "gucc-runtime-v73";
+const STATIC_CACHE = "gucc-static-v83";
+const RUNTIME_CACHE = "gucc-runtime-v74";
 const RUNTIME_LIMIT = 180;
 let runtimeWrite = Promise.resolve();
 
@@ -113,6 +113,9 @@ const APP_SHELL = [
   "./apps/command-center/src/main.js",
   "./apps/command-center/src/main.js?v=6",
   "./apps/command-center/src/main.js?v=10",
+  "./apps/command-center/src/main.js?v=11",
+  "./apps/command-center/src/character-snapshot.mjs",
+  "./apps/command-center/src/features/characters.js?v=3",
   "./apps/command-center/src/api.js?v=sa1",
   "./apps/command-center/src/api.js",
   "./apps/command-center/src/auth.js",

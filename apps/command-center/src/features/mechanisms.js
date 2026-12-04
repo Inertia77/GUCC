@@ -85,7 +85,7 @@ function ensureMechanismShell() {
         <div class="filter-grid" aria-label="机制搜索条件">
           <input id="mechanismKeyword" class="filter-keyword" aria-label="机制关键字" placeholder="关键字：机制名 / 说明 / 注意事项 / 资源标题" />
           <select id="mechanismGame" class="filter-select mechanism-game-filter" aria-label="机制游戏">
-            <option value="">全部 α 天枢 / β 辅弼游戏</option>
+            <option value="">全部 α 核心 / β 伴随游戏</option>
           </select>
           <select id="mechanismType" class="filter-select" aria-label="机制类型">
             <option value="">全部机制类型</option>
@@ -136,7 +136,7 @@ function hydrateCatalogControls() {
   replaceSelectOptions(
     $('#mechanismGame'),
     gameOptions,
-    '全部 α 天枢 / β 辅弼游戏',
+    '全部 α 核心 / β 伴随游戏',
     (value, label) => `${value} · ${label}`
   );
   replaceSelectOptions(

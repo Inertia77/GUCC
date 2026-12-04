@@ -102,7 +102,19 @@ const sizes = [
         if (w <= 430) {
           const sizes=await p.locator(".launch-card").evaluateAll(els=>els.map(e=>e.getBoundingClientRect().height));
           assert(sizes.every(h=>h<=110),"Portal module entries must stay compact");
-          const orbit=await p.locator(".cp-orbit").boundingBox();assert(orbit.width<=224);
+          const orbit=await p.locator(".cp-orbit").boundingBox();
+          const mission=await p.locator(".cp-orbit-mission").boundingBox();
+          const header=await p.locator(".cp-head").boundingBox();
+          const refresh=await p.locator("#cpRefresh").boundingBox();
+          const heading=await p.locator(".cp-heading").boundingBox();
+          assert(orbit.width<=146&&orbit.width>=94,"Compact readable star dial");
+          assert(mission.x>=orbit.x+orbit.width-1,"Mobile mission must sit beside the orbit, never below it");
+          assert(refresh.x>=heading.x+heading.width-1&&Math.abs((refresh.y+refresh.height/2)-(heading.y+heading.height/2))<=8,"Heading and refresh share one row");
+          assert(header.height<=64,"No empty heading area");
+          const panel=await p.locator(".cp-today").boundingBox();
+          assert(panel.height<=280,"Single-mission compact dashboard must fit 280 CSS px");
+          const counts=await p.locator(".cp-counters").boundingBox();
+          assert(counts.y+counts.height<=h-45,"Status controls must be reachable above the bottom dock on first screen");
         }
         if (w === 390 && sections.taskCardTop != null)
           assert(sections.taskCardTop < 760,

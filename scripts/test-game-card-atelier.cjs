@@ -48,6 +48,7 @@ assert(css.includes("flex-direction:column!important"),"Mobile title and statuse
 assert(helper.includes('data-game-skin="${skin[0]}"'),"Plate must expose resolved skin identity");
 assert(css.includes(':has(> [data-game-skin="AZUR_PROMILIA"])'),"Null game code must resolve to the same Azur visual skin");
 assert(css.includes("Atelier Typography 4.0"),"Display typography missing");
+assert(css.includes("Atelier Typography 4.2"),"Seven-skin title art direction missing");
 const fontManifest=JSON.parse(read("scripts/game-title-fonts.json"));
 for(const skin of ["HSR","ZZZ","WW","ENF","NTE","YYS","AZUR_PROMILIA"]){
  assert(css.includes('font-family:"GUCC Title '+skin+'"'),"Missing self-hosted font "+skin);

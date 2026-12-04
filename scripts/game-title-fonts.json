@@ -111,6 +111,93 @@
       "name": "chakra-petch-LICENSE.txt",
       "path": "fonts/google/chakra-petch/LICENSE",
       "sha": "6b156fb0f3a6f373c6262d4f8f225e7a733a4086"
+    },
+    {
+      "name": "zzz-smiley-cjk.woff2",
+      "path": "SmileySans-Oblique.ttf.woff2",
+      "sha": "0da5a7f1ba45b1f494a822bba85a41bbc676e578",
+      "repo": "deepin-community/fonts-smiley-sans",
+      "revision": "703ea4910e1a7ae72ec66861cd9dd56c15ef273c"
+    },
+    {
+      "name": "smiley-sans-LICENSE.txt",
+      "path": "LICENSE",
+      "sha": "d4511630b94994b2b3eb0c99cec1a11cac804004",
+      "repo": "deepin-community/fonts-smiley-sans",
+      "revision": "703ea4910e1a7ae72ec66861cd9dd56c15ef273c"
+    },
+    {
+      "name": "zzz-bungee-latin.woff2",
+      "path": "fonts/google/bungee/files/bungee-latin-400-normal.woff2",
+      "sha": "68da6f36b81ab361054af167ae22bc78747ad3a2"
+    },
+    {
+      "name": "bungee-LICENSE.txt",
+      "path": "fonts/google/bungee/LICENSE",
+      "sha": "b42865ae7e34bcb55a5e6ce7a80ebf12c3b15ea1"
+    },
+    {
+      "name": "enf-tiejili-cjk.woff2",
+      "path": "fonts/tiejili.woff2",
+      "sha": "74fcb044adf298a5ea8a794fd9909ef5cea7af12",
+      "repo": "joeseesun/qiaomu-cover-fonts",
+      "revision": "415ea71650d6ba896759a2d7fde05ac5317ca3d1"
+    },
+    {
+      "name": "tiejili-LICENSE.txt",
+      "path": "licenses/tiejili.txt",
+      "sha": "4138fbbbf75c988d4bb9022fbb0b21dc9a5428bf",
+      "repo": "joeseesun/qiaomu-cover-fonts",
+      "revision": "415ea71650d6ba896759a2d7fde05ac5317ca3d1"
+    },
+    {
+      "name": "enf-barlow-latin.woff2",
+      "path": "fonts/google/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2",
+      "sha": "3726e9dccc00171c2b54534fc148d5dc5dcfddf7"
+    },
+    {
+      "name": "barlow-condensed-LICENSE.txt",
+      "path": "fonts/google/barlow-condensed/LICENSE",
+      "sha": "d2f2fc55612e4559208ad05e8c6ec617e79ba333"
+    },
+    {
+      "name": "yys-longcang-cjk.woff2",
+      "path": "fonts/google/long-cang/files/long-cang-chinese-simplified-400-normal.woff2",
+      "sha": "895a801941160b8962ebb807e6b811658f3cc5f3"
+    },
+    {
+      "name": "yys-longcang-latin.woff2",
+      "path": "fonts/google/long-cang/files/long-cang-latin-400-normal.woff2",
+      "sha": "f863d2c5df851a6dfefd2be0984288e228399c04"
+    },
+    {
+      "name": "long-cang-LICENSE.txt",
+      "path": "fonts/google/long-cang/LICENSE",
+      "sha": "cd9f7e59de04fefb43dde9faaea9d757d8bd3ba4"
+    },
+    {
+      "name": "azur-wenkai-cjk.woff2",
+      "path": "fonts/wenkai.woff2",
+      "sha": "59231f42559029d59ef7da6fa68c83094aea9d31",
+      "repo": "joeseesun/qiaomu-cover-fonts",
+      "revision": "415ea71650d6ba896759a2d7fde05ac5317ca3d1"
+    },
+    {
+      "name": "wenkai-LICENSE.txt",
+      "path": "licenses/wenkai.txt",
+      "sha": "ff3320156cc2f5ce88190192c3a0e89244c18634",
+      "repo": "joeseesun/qiaomu-cover-fonts",
+      "revision": "415ea71650d6ba896759a2d7fde05ac5317ca3d1"
+    },
+    {
+      "name": "azur-cormorant-latin.woff2",
+      "path": "fonts/google/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2",
+      "sha": "937e0149bfe17cf17eab23524054f4d480031c6a"
+    },
+    {
+      "name": "cormorant-garamond-LICENSE.txt",
+      "path": "fonts/google/cormorant-garamond/LICENSE",
+      "sha": "ddb0b853d7eeff136646bbb132edcda9e8afd2ef"
     }
   ]
 }

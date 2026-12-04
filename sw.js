@@ -1,5 +1,5 @@
-const STATIC_CACHE = "gucc-static-v91";
-const RUNTIME_CACHE = "gucc-runtime-v82";
+const STATIC_CACHE = "gucc-static-v92";
+const RUNTIME_CACHE = "gucc-runtime-v83";
 const RUNTIME_LIMIT = 180;
 let runtimeWrite = Promise.resolve();
 
@@ -251,6 +251,20 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(networkFirst(request));
+    return;
+  }
+
+  // Installation metadata must never be trapped in an old cache. The
+  // canonical manifest URL and old icon URLs remain network-first; only
+  // content-addressed icon files may use cache-first safely.
+  const brandPath = /\/assets\/icons\/gucc-icon(?:-[a-z0-9-]+)?\.(?:svg|png)$/.test(url.pathname);
+  const immutableBrand = /\/assets\/icons\/gucc-icon(?:-[a-z0-9-]+)?\.[a-f0-9]{24}\.(?:svg|png)$/.test(url.pathname);
+  if (url.pathname.endsWith("/manifest.webmanifest") || request.destination === "manifest" || brandPath) {
+    event.respondWith(networkFirst(request));
+    return;
+  }
+  if (immutableBrand) {
+    event.respondWith(cacheFirst(request));
     return;
   }
 

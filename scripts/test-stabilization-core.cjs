@@ -18,6 +18,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    assert.equal(pixels.length,expected*(1+3*expected),"PNG scanlines are valid");
    assert(icon.src.endsWith("?v=3"));
  }
+ const {stampBrand}=require('./build-pages.cjs');
+ const brandMap=new Map([['gucc-icon-192.png','gucc-icon-192.0123456789abcdef01234567.png']]);
+ assert.equal(stampBrand('./assets/icons/gucc-icon-192.png?v=3',brandMap),'./assets/icons/gucc-icon-192.0123456789abcdef01234567.png');
+ assert.equal(stampBrand('other.png',brandMap),'other.png');
  const portal=await import('../assets/creator-portal-core.mjs');
  const projects=portal.normalizeProjects([{projectId:'A',lifecycle:'active',videoCount:1,totalDeliverables:6,confirmedDeliverables:6,totalNodes:6,doneNodes:0},{projectId:'B',lifecycle:'completed',totalDeliverables:6,confirmedDeliverables:0,totalNodes:6,doneNodes:6}]);
  assert.equal(portal.activeTasks(projects).length,1);assert.equal(portal.nextTask(projects[0]).title,'六项成果已确认');assert.equal(portal.nextTask(projects[1]),null);

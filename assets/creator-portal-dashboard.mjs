@@ -14,7 +14,7 @@ function date(value){
   return Number.isNaN(d.valueOf())?"":new Intl.DateTimeFormat("zh-CN",{timeZone:"Asia/Tokyo",month:"2-digit",day:"2-digit"}).format(d);
 }
 function buttons(counts){
-  return filters.filter(([key])=>key==="all").map(([key,label])=>'<button type="button" data-cp-filter="'+key+'" class="'+(selectedFilter===key?"is-selected":"")+'">'+label+' '+(key==="all"?items.length:(counts[key]||0))+'</button>').join("");
+  return filters.filter(([key])=>key==="all").map(([key,label])=>'<button type="button" data-cp-filter="'+key+'" class="'+(selectedFilter===key?"is-selected":"")+'" aria-pressed="'+(selectedFilter===key)+'">'+label+' '+(key==="all"?items.length:(counts[key]||0))+'</button>').join("");
 }
 function taskCard({project,task}){
   return '<a class="cp-task" href="'+url(project.projectId)+'">'+

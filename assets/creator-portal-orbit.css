@@ -86,3 +86,5 @@ body.portal-page.gucc-enhanced :is(.cp-counter,.cp-refresh,.cp-filters button,.l
  body.portal-page.gucc-enhanced .launch-card small{font-size:9px!important}
 }
 @media(prefers-reduced-motion:reduce){body.portal-page.gucc-enhanced *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+body.portal-page.gucc-enhanced .launch-code svg{width:19px;height:19px;filter:drop-shadow(0 0 4px currentColor)}

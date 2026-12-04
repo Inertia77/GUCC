@@ -92,6 +92,7 @@ const sizes = [
         assert.equal(await p.locator(".cp-orbit").count(),1,"One data-driven creator orbit");
         assert.equal(await p.locator(".cp-counter[data-cp-filter]").count(),4,"Lifecycle counts are the filters");
         assert.equal(await p.locator(".cp-filters button").count(),1,"No duplicate lifecycle controls");
+        assert.equal(await p.locator(".launch-code svg").count(),8,"Eight purpose-specific vector icons");
         assert.equal(gameEntry.numberOfCards, 8, "All eight existing navigation destinations remain");
         assert.equal(gameEntry.slotCount, 8, "Game menu visual slots are present");
         assert(gameEntry.heroBottom < gameEntry.taskTop,

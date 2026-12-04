@@ -5,6 +5,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  const portal=await import('../assets/creator-portal-core.mjs');
  const projects=portal.normalizeProjects([{projectId:'A',lifecycle:'active',videoCount:1,totalDeliverables:6,confirmedDeliverables:6,totalNodes:6,doneNodes:0},{projectId:'B',lifecycle:'completed',totalDeliverables:6,confirmedDeliverables:0,totalNodes:6,doneNodes:6}]);
  assert.equal(portal.activeTasks(projects).length,1);assert.equal(portal.nextTask(projects[0]).title,'六项成果已确认');assert.equal(portal.nextTask(projects[1]),null);
+ assert.deepEqual(portal.activeOutcomeProgress(projects),{confirmed:6,total:6,unregistered:0,percent:100});
+ assert.deepEqual(portal.activeOutcomeProgress([{lifecycle:'active',totalDeliverables:12,confirmedDeliverables:3},{lifecycle:'active',totalDeliverables:0},{lifecycle:'archived',totalDeliverables:6,confirmedDeliverables:6}]),{confirmed:3,total:12,unregistered:1,percent:25});
+ assert.deepEqual(portal.activeOutcomeProgress([]),{confirmed:0,total:0,unregistered:0,percent:null});
+ assert.equal(portal.activeOutcomeProgress([{lifecycle:'active',totalDeliverables:6,confirmedDeliverables:9}]).percent,100);
  const date=await import('../apps/command-center/src/date-window.mjs'),now=Date.parse('2026-10-24T12:00:00Z');
  for(const [start,end,status] of [[null,null,'unknown'],[null,'2026-10-23T12:00Z','ended'],['2026-10-25T12:00Z',null,'upcoming'],['2026-10-23T12:00Z',null,'unknown'],['2026-10-23T12:00Z','2026-10-25T12:00Z','current'],['2026-10-25T12:00Z','2026-10-23T12:00Z','invalid']])assert.equal(date.classifyWindow(start,end,now).status,status);
  assert.equal(date.classifyWindow('2026-10-23T12:00:00','2026-10-25T12:00:00',now).status,'unknown');

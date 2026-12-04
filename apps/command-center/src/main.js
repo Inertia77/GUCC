@@ -1,7 +1,7 @@
 import { API, dbGameLabel, loadDbGameOptions, resetDbGameOptions } from './api.js?v=sa1';
 import { isLoggedIn, signIn, signOut } from './auth.js';
 import { getConfigState } from './config-state.js';
-import { initCharacters, searchCharacters, resetCharacterSearch } from './features/characters.js?v=3';
+import { initCharacters, searchCharacters, resetCharacterSearch } from './features/characters.js?v=4';
 import { initParties, searchParties } from './features/parties.js';
 import { initMechanisms, searchMechanisms } from './features/mechanisms.js';
 import { initResources } from './features/resources.js';

@@ -1,6 +1,6 @@
 // Session-only snapshot for the first character-list paint. Never used by
 // duplicate checks, edits, authorization or server-side queries.
-export const CHARACTER_SNAPSHOT_KEY = 'gucc-db-character-snapshot-v1';
+export const CHARACTER_SNAPSHOT_KEY = 'gucc-db-character-snapshot-v2';
 const MAX_AGE_MS = 5 * 60 * 1000;
 const MAX_BYTES = 1000000;
 
@@ -20,10 +20,10 @@ export function readCharacterSnapshot(storage, owner, query, now = Date.now()) {
   } catch { return null; }
 }
 
-export function writeCharacterSnapshot(storage, owner, query, rows, games, now = Date.now()) {
+export function writeCharacterSnapshot(storage, owner, query, rows, games, now = Date.now(), total = null) {
   if (!owner || !Array.isArray(rows) || !Array.isArray(games)) return;
   try {
-    const raw = JSON.stringify({ owner, query: JSON.stringify(query), rows, games, savedAt: now });
+    const raw = JSON.stringify({ owner, query: JSON.stringify(query), rows, games, total, savedAt: now });
     if (raw.length > MAX_BYTES) { clearCharacterSnapshot(storage); return; }
     storage.setItem(CHARACTER_SNAPSHOT_KEY, raw);
   } catch { /* Storage is optional. */ }

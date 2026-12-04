@@ -244,9 +244,16 @@ export function renderProgressiveList(container, rows, renderItem, {
   visibleCount = 0,
   revealId = '',
   itemLabel = '条结果',
-  afterRender = null
+  afterRender = null,
+  remoteTotal = null,
+  loadPage = null,
+  isActive = () => true
 } = {}) {
   if (!container) return;
+  rows = [...rows];
+  let total = remoteTotal ?? rows.length;
+  let pending = false;
+  let loadError = '';
   const targetIndex = revealId
     ? rows.findIndex((row) => String(row.id) === String(revealId))
     : -1;
@@ -262,17 +269,38 @@ export function renderProgressiveList(container, rows, renderItem, {
   container.append(footer);
 
   const updateFooter = () => {
-    const remaining = rows.length - visible;
+    const remaining = Math.max(0, total - visible);
     footer.innerHTML = `
-      <span aria-live="polite">已显示 ${visible} / ${rows.length} ${escapeHtml(itemLabel)}</span>
-      ${remaining > 0 ? `<button type="button" class="secondary" data-load-more>继续显示 ${Math.min(pageSize, remaining)} 条</button>` : ''}`;
-    progressiveState.set(container, { visible, total: rows.length });
+      <span aria-live="polite">已显示 ${visible} / ${total} ${escapeHtml(itemLabel)}</span>
+      ${remaining > 0 ? `<button type="button" class="secondary" data-load-more ${pending || (visible >= rows.length && !loadPage) ? 'disabled' : ''}>${pending ? '加载中…' : (visible >= rows.length && !loadPage ? '正在核对…' : `继续显示 ${Math.min(pageSize, remaining)} 条`)}</button>` : ''}
+      ${loadError ? `<span role="alert">${escapeHtml(loadError)}</span>` : ''}`;
+    progressiveState.set(container, { visible, total });
     afterRender?.();
   };
 
-  footer.addEventListener('click', (event) => {
+  footer.addEventListener('click', async (event) => {
     const button = event.target.closest('[data-load-more]');
-    if (!button) return;
+    if (!button || pending || !isActive() || !footer.isConnected) return;
+    loadError = '';
+    if (visible >= rows.length && visible < total && loadPage) {
+      pending = true;
+      updateFooter();
+      try {
+        const page = await loadPage(rows.length);
+        if (!isActive() || !footer.isConnected) return;
+        const ids = new Set(rows.map(row => String(row.id)));
+        if (!page.rows.length || page.rows.some(row => ids.has(String(row.id)))) {
+          throw new Error('角色资料已变化，请重新搜索后继续。');
+        }
+        rows.push(...page.rows);
+        total = Math.max(rows.length, page.total);
+      } catch (error) {
+        if (isActive() && footer.isConnected) loadError = error.message || '加载失败，请重试。';
+      } finally {
+        pending = false;
+      }
+    }
+    if (!isActive() || !footer.isConnected) return;
     const nextVisible = Math.min(rows.length, visible + pageSize);
     footer.insertAdjacentHTML('beforebegin', rows.slice(visible, nextVisible).map(renderItem).join(''));
     visible = nextVisible;

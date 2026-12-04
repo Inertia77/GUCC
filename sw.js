@@ -1,5 +1,5 @@
-const STATIC_CACHE = "gucc-static-v84";
-const RUNTIME_CACHE = "gucc-runtime-v75";
+const STATIC_CACHE = "gucc-static-v85";
+const RUNTIME_CACHE = "gucc-runtime-v76";
 const RUNTIME_LIMIT = 180;
 let runtimeWrite = Promise.resolve();
 
@@ -114,8 +114,10 @@ const APP_SHELL = [
   "./apps/command-center/src/main.js?v=6",
   "./apps/command-center/src/main.js?v=10",
   "./apps/command-center/src/main.js?v=11",
+  "./apps/command-center/src/main.js?v=12",
   "./apps/command-center/src/character-snapshot.mjs",
   "./apps/command-center/src/features/characters.js?v=3",
+  "./apps/command-center/src/features/characters.js?v=4",
   "./apps/command-center/src/features/character-status-wizard.js?v=2",
   "./apps/command-center/src/fixed-field-options.js?v=2",
   "./apps/command-center/styles/character-status-wizard.css?v=2",

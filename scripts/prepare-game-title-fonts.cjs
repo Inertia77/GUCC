@@ -11,7 +11,9 @@ const hash=b=>crypto.createHash("sha1").update("blob "+b.length+"\0").update(b).
   const target=path.join(out,f.name);
   const existing=await fs.readFile(target).catch(()=>null);
   if(existing&&hash(existing)===f.sha)continue;
-  const url="https://raw.githubusercontent.com/fontsource/font-files/"+manifest.revision+"/"+f.path;
+  const repo=f.repo||"fontsource/font-files",revision=f.revision||manifest.revision;
+  if(!["fontsource/font-files","deepin-community/fonts-smiley-sans","joeseesun/qiaomu-cover-fonts"].includes(repo)||!(/^[a-f0-9]{40}$/).test(revision)||!(/^[a-f0-9]{40}$/).test(f.sha)||!(/^[a-zA-Z0-9/_.-]+$/).test(f.path)||f.path.split("/").includes(".."))throw Error("Unpinned or invalid font source "+f.name);
+  const url="https://raw.githubusercontent.com/"+repo+"/"+revision+"/"+f.path;
   let data;
   for(let i=0;i<3;i++){
    try{const r=await fetch(url,{signal:AbortSignal.timeout(60000)});if(!r.ok)throw Error(String(r.status));data=Buffer.from(await r.arrayBuffer());if(hash(data)!==f.sha)throw Error("Font blob identity mismatch");break;}

@@ -228,7 +228,40 @@ jobs:
               await new Promise(resolve=>setTimeout(resolve,5000));
             }
             if(!verified)throw Error("Pages deployment identity mismatch");
-            for(const path of ["", "apps/video-workspace/production-system/", "apps/publishing-console/", "apps/command-center/", "assets/fonts/game-titles/a-cjk.woff2", "assets/fonts/game-titles/g-cjk.woff2", "sw.js"]){
+            for(const path of ["", "apps/video-workspace/production-system/", "apps/publishing-console/", "apps/command-center/", "sw.js"]){
               const r=await fetch(new URL(path,base),{cache:"no-store"});
               if(!r.ok)throw Error("Production smoke failed: "+path+" "+r.status);
-            }'
+            }
+            // Derive font checks from the actual deployed stylesheet, not retired filenames.
+            const cssUrl=new URL("apps/command-center/styles/game-card-atelier.css",base);
+            cssUrl.searchParams.set("sha",process.env.GITHUB_SHA);
+            const cssResponse=await fetch(cssUrl,{cache:"no-store"});
+            if(!cssResponse.ok)throw Error("Production font stylesheet failed: "+cssResponse.status);
+            const css=await cssResponse.text();
+            const families=["HSR","ZZZ","WW","ENF","NTE","YYS","AZUR_PROMILIA"];
+            const faces=[...css.matchAll(/@font-face\s*\{[^}]*\}/g)].map(m=>m[0]);
+            const resources=new Set();
+            for(const family of families){
+              const matching=faces.filter(face=>face.includes("font-family:\"GUCC Title "+family+"\""));
+              if(!matching.length)throw Error("Missing deployed title family: "+family);
+            }
+            for(const face of faces){
+              for(const match of face.matchAll(/url\("([^"]+\.woff2)"\)/g)){
+                const url=new URL(match[1],cssUrl);
+                if(url.origin!==cssUrl.origin||!url.pathname.startsWith(new URL("assets/fonts/game-titles/",base).pathname))throw Error("Unexpected title font URL: "+url.href);
+                resources.add(url.href);
+              }
+            }
+            if(resources.size<families.length)throw Error("Incomplete deployed title font set");
+            await Promise.all([...resources].map(async url=>{
+              for(let attempt=0;attempt<4;attempt++){
+                const response=await fetch(url,{cache:"no-store"});
+                if(response.ok){
+                  const bytes=new Uint8Array(await response.arrayBuffer());
+                  if(bytes.length>4&&String.fromCharCode(...bytes.slice(0,4))==="wOF2")return;
+                }
+                if(attempt<3)await new Promise(resolve=>setTimeout(resolve,2000));
+              }
+              throw Error("Production title font missing or invalid: "+url);
+            }));
+            console.log("Verified deployed title families: "+families.length+"; WOFF2 resources: "+resources.size);'

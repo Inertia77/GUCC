@@ -131,6 +131,9 @@ let browser;
    assert.equal(selector.azur,'蓝 · β 伴随 · 蓝色星原：旅谣',selector.id);
    assert.equal(selector.zzz,'绝 · α 核心 · 绝区零',selector.id);
  }
+ // Mobile search intentionally collapses advanced filters. Reopen them as a user would.
+ await paged.locator('#characters .filter-mobile-toggle').click();
+ assert(await paged.locator('#charGame').isVisible(),'Game filter must be visible after expanding');
  await paged.locator('#charGame').selectOption('AZUR_PROMILIA');
  await paged.waitForFunction(()=>document.querySelector('#charGame').value==='AZUR_PROMILIA'&&!document.querySelector('#characterResults').hasAttribute('aria-busy'));
  assert.equal(pageCalls.at(-1).game_code,'AZUR_PROMILIA');

@@ -598,7 +598,8 @@ body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mech
 
 /* GUCC DB / Atelier Typography 4.0 — actual self-hosted Chinese display faces.
    Display fonts are scoped to primary titles; statuses, controls and body stay neutral. */
-@font-face{font-family:"GUCC Title HSR";src:url("../../../assets/fonts/game-titles/hsr-engraved-cjk.woff2") format("woff2");font-weight:900;font-style:normal;font-display:swap;}
+/* HSR user-selected REEJI Zhenyan: local-only preference until web embedding and redistribution permission is obtained. No REEJI binaries are downloaded or published. */
+@font-face{font-family:"GUCC Title HSR";src:local("ZhenyanGB-Regular"),local("ZhenyanGB"),local("锐字真言体"),url("../../../assets/fonts/game-titles/hsr-engraved-cjk.woff2") format("woff2");font-weight:900;font-style:normal;font-display:swap;}
 @font-face{font-family:"GUCC Title HSR";src:url("../../../assets/fonts/game-titles/hsr-engraved-latin.woff2") format("woff2");font-weight:900;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
 @font-face{font-family:"GUCC Title ZZZ";src:url("../../../assets/fonts/game-titles/b-cjk.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;}
 @font-face{font-family:"GUCC Title ZZZ";src:url("../../../assets/fonts/game-titles/b-latin.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}

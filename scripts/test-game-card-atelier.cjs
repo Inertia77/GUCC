@@ -62,3 +62,6 @@ for(const name of ["hsr-engraved-cjk.woff2","hsr-engraved-latin.woff2","ww-zhima
 }
 for(const f of fontManifest.files)assert(/^[a-f0-9]{40}$/.test(f.sha),"Unpinned font resource");
 console.log("GUCC DB Atelier typography source contract: 7 themes × 4 record types, CSS precedence, semantic controls PASS.");
+
+assert(css.includes('local("ZhenyanGB-Regular")'),"User-selected HSR local preference missing");
+assert(!fontManifest.files.some(f=>/zhenyan|reeji/i.test(f.name+" "+f.path)),"Do not distribute restricted font without written permission");

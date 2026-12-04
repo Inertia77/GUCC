@@ -1,5 +1,5 @@
-const STATIC_CACHE = "gucc-static-v86";
-const RUNTIME_CACHE = "gucc-runtime-v77";
+const STATIC_CACHE = "gucc-static-v87";
+const RUNTIME_CACHE = "gucc-runtime-v78";
 const RUNTIME_LIMIT = 180;
 let runtimeWrite = Promise.resolve();
 
@@ -116,6 +116,9 @@ const APP_SHELL = [
   "./apps/command-center/src/main.js?v=11",
   "./apps/command-center/src/main.js?v=12",
   "./apps/command-center/src/main.js?v=13",
+  "./apps/command-center/src/main.js?v=14",
+  "./apps/command-center/src/game-filter-label.js",
+  "./apps/command-center/src/db-timing.mjs",
   "./apps/command-center/src/character-snapshot.mjs",
   "./apps/command-center/src/features/characters.js?v=3",
   "./apps/command-center/src/features/characters.js?v=4",

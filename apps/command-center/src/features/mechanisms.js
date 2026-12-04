@@ -1,5 +1,6 @@
 import { renderGameCardPlate } from '../game-card-plate.js';
-import { API, dbGameLabel, dbGameOptions, loadDbGameOptions } from '../api.js?v=sa1';
+import { API, dbGameOptions, loadDbGameOptions } from '../api.js?v=sa1';
+import { gameFilterLabel } from '../game-filter-label.js';
 import {
   $,
   applySavedCardState,
@@ -132,12 +133,12 @@ function replaceSelectOptions(select, options, emptyLabel, formatter = (_value, 
 }
 
 function hydrateCatalogControls() {
-  const gameOptions = dbGameOptions().map(g=>[g.game_code,dbGameLabel(g)]);
+  const gameOptions = dbGameOptions().map(g=>[g.game_code,gameFilterLabel(g)]);
   replaceSelectOptions(
     $('#mechanismGame'),
     gameOptions,
     '全部 α 核心 / β 伴随游戏',
-    (value, label) => `${value} · ${label}`
+    (_value, label) => label
   );
   replaceSelectOptions(
     $('#mechanismType'),
@@ -157,9 +158,9 @@ async function ensureCatalog({ force = false } = {}) {
 }
 
 function renderGameEditorOptions(selected) {
-  const options = dbGameOptions().map(g=>[g.game_code,dbGameLabel(g)]);
+  const options = dbGameOptions().map(g=>[g.game_code,gameFilterLabel(g)]);
   return options.map(([value, label]) => (
-    `<option value="${escapeHtml(value)}"${value === selected ? ' selected' : ''}>${escapeHtml(`${value} · ${label}`)}</option>`
+    `<option value="${escapeHtml(value)}"${value === selected ? ' selected' : ''}>${escapeHtml(label)}</option>`
   )).join('');
 }
 

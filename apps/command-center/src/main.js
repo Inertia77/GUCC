@@ -1,4 +1,6 @@
-import { API, dbGameLabel, loadDbGameOptions, resetDbGameOptions } from './api.js?v=sa1';
+import { API, loadDbGameOptions, resetDbGameOptions } from './api.js?v=sa1';
+import { gameFilterLabel } from './game-filter-label.js';
+import { recordDbTiming, dbTimings, clearDbTimings } from './db-timing.mjs';
 import { isLoggedIn, signIn, signOut } from './auth.js';
 import { getConfigState } from './config-state.js';
 import { initCharacters, searchCharacters, resetCharacterSearch } from './features/characters.js?v=4';
@@ -123,19 +125,13 @@ function initInterfaceThemeSync() {
 
 ensureFinalStyleSheets();
 
-// Presentation aliases are deliberately separate from canonical API values.
-function gameFilterPrefix(game) {
-  const code = String(game.game_code || '');
-  const full = String(game.game_code_full || '');
-  return [code, full].some(v => v.toUpperCase() === 'AZUR_PROMILIA') ? '蓝' : code;
-}
 const loadedTabs = new Set();
 async function refreshDbScope(){
   const games=await loadDbGameOptions();
-  document.querySelectorAll('[data-game-filter] select').forEach(select=>{
+  document.querySelectorAll('[data-game-filter] select, #mechanismGame').forEach(select=>{
     const old=select.dataset.pendingPersistentValue ?? select.value;
     delete select.dataset.pendingPersistentValue;
-    select.replaceChildren(new Option('全部 α 核心 / β 伴随游戏',''),...games.map(g=>new Option(`${gameFilterPrefix(g)} · ${dbGameLabel(g)}`,g.game_code)));
+    select.replaceChildren(new Option('全部 α 核心 / β 伴随游戏',''),...games.map(g=>new Option(gameFilterLabel(g),g.game_code)));
     select.value=games.some(g=>g.game_code===old)?old:'';
     const custom=select.closest('[data-game-filter]')?.querySelector('input');
     if(custom){custom.value='';custom.hidden=true;custom.disabled=true;}
@@ -149,18 +145,23 @@ async function ensureTabLoaded(tab) {
   const load = TAB_LOADERS[tab];
   if (!load) return;
   loadedTabs.add(tab);
+  const startedAt = performance.now();
+  let loaded = false;
   try {
     const results = document.getElementById(tab)?.querySelector('[id$="Results"]');
     if (tab === 'characters') {
       // The server independently enforces the active α/β scope. Start the list
       // and catalog together; render the authoritative list after both settle.
       if (await load({ scopeReady: refreshDbScope() }) === false) loadedTabs.delete(tab);
+      else loaded = true;
     } else {
       if (results && !results.children.length) results.textContent = '正在加载资料…';
       await refreshDbScope();
       await load();
+      loaded = !results?.querySelector('.state.error');
     }
   } catch(error) { loadedTabs.delete(tab); console.error('GUCC DB scope:', error); const panel=document.getElementById(tab); const results=panel?.querySelector('[id$="Results"]'); if(results)results.textContent='无法读取 α 核心 / β 伴随游戏范围：'+error.message+'，请重试搜索或刷新页面。'; }
+  finally { recordDbTiming('页签首次加载 · '+tab, startedAt, loaded); }
 }
 
 function syncView() {
@@ -245,12 +246,21 @@ function initAuth() {
       await signOut();
       loadedTabs.clear();
       resetDbGameOptions();
+      clearDbTimings();
       syncView();
     });
   });
 }
 
 function initDashboard() {
+  const showTimings = () => {
+    const rows = dbTimings();
+    const output = $('#dbTimingResult');
+    if (output) output.textContent = rows.length ? rows.map(r => r.label+' · '+r.duration+' ms'+(r.ok?'':' · 失败')).join('\n') : '暂无测量记录；打开角色、阵容、机制或版本后自动显示。';
+  };
+  document.addEventListener('gucc:db-timing', showTimings);
+  $('#clearDbTimingBtn')?.addEventListener('click', clearDbTimings);
+  showTimings();
   $('#pingBtn').addEventListener('click', () => withBusy($('#pingBtn'), '连接中...', async () => {
     try {
       log($('#pingResult'), await API.ping());

@@ -35,7 +35,7 @@ const {chromium}=require('playwright-core'),{build,stamp}=require('./build-pages
   // use the network even when the URL was cached in the previous generation.
   await page.waitForFunction(()=>navigator.serviceWorker.controller);
   const dbHtml=fs.readFileSync(path.join(out,'new/apps/command-center/index.html'),'utf8');
-  assert(dbHtml.includes('src/main.js?v=13&release='+shaB));
+  assert(dbHtml.includes('src/main.js?v=14&release='+shaB));
   assert(dbHtml.includes('styles/app.css?release='+shaB));
   const css='/apps/command-center/styles/app.css?release=';
   const warmBefore=count(css+shaB),oldBefore=count(css+shaA);

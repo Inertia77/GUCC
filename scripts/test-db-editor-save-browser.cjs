@@ -122,11 +122,11 @@ let browser;
  assert.equal(await paged.locator('#characterResults .item').first().getAttribute('data-item-id'),'paged-54');
  // Every DB game selector must show a localized prefix while preserving its
  // canonical value for the API, theme matching, and saved filters.
- const selectors=await paged.locator('[data-game-filter] select').evaluateAll(els=>els.map(el=>({
+ const selectors=await paged.locator('[data-game-filter] select, #mechanismGame').evaluateAll(els=>els.map(el=>({
    id:el.id,azur:[...el.options].find(o=>o.value==='AZUR_PROMILIA')?.textContent,
    zzz:[...el.options].find(o=>o.value==='绝')?.textContent
  })));
- assert(selectors.length>=4);
+ assert.deepEqual(selectors.map(s=>s.id).sort(),['charGame','mechanismGame','partyGame','versionGame']);
  for(const selector of selectors){
    assert.equal(selector.azur,'蓝 · β 伴随 · 蓝色星原：旅谣',selector.id);
    assert.equal(selector.zzz,'绝 · α 核心 · 绝区零',selector.id);
@@ -135,6 +135,13 @@ let browser;
  await paged.waitForFunction(()=>document.querySelector('#charGame').value==='AZUR_PROMILIA'&&!document.querySelector('#characterResults').hasAttribute('aria-busy'));
  assert.equal(pageCalls.at(-1).game_code,'AZUR_PROMILIA');
  console.log('DB game selector: localized Azur prefix in all filters, canonical API value preserved.');
+ await paged.locator('[data-tab="mechanisms"]').click();
+ await paged.waitForFunction(()=>document.querySelector('#mechanismGame option[value="AZUR_PROMILIA"]')?.textContent==='蓝 · β 伴随 · 蓝色星原：旅谣' && document.querySelector('#mechanismResults').textContent.includes('没有'));
+ await paged.locator('[data-tab="more"]').click();
+ await paged.getByText('加载性能诊断',{exact:true}).click();
+ assert.match(await paged.locator('#dbTimingResult').innerText(),/API · searchCharacters · \d+ ms/);
+ await paged.locator('#clearDbTimingBtn').click();
+ assert.match(await paged.locator('#dbTimingResult').innerText(),/暂无测量记录/);
  await pagingContext.close();
  console.log('DB pagination: verified 24/48/55 rows, on-demand network offsets, unique IDs, and global keyword search.');
  await browser.close();

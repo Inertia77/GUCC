@@ -45,12 +45,15 @@ export async function callApi(action, payload = {}) {
 
 let activeGames = null;
 let activeGamesPending = null;
+// ORBIT-5 display vocabulary; backend db_scope:'SA' remains the stable protocol.
+export const orbitTierLabels=Object.freeze({1:'α 天枢',2:'β 辅弼',3:'γ 游曜',4:'δ 候辰',5:'ε 藏曜'});
+export function dbGameLabel(game){const label=orbitTierLabels[Number(game.play_tier)];return label?label+' · '+game.game_title:game.game_title;}
 export function dbGameOptions(){return activeGames || [];}
 export function resetDbGameOptions(){activeGames=null;activeGamesPending=null;}
 export async function loadDbGameOptions(){
   if(activeGames) return activeGames;
   if(!activeGamesPending) activeGamesPending=callApi('searchVersions',{db_scope:'SA',db_catalog:true}).then(rows=>{
-    if(!Array.isArray(rows)||rows.some(r=>![1,2].includes(Number(r.play_tier))||!r.game_code)) throw new Error('无法读取 S/A 游戏分级');
+    if(!Array.isArray(rows)||rows.some(r=>![1,2].includes(Number(r.play_tier))||!r.game_code)) throw new Error('无法读取 α 天枢 / β 辅弼游戏分级');
     activeGames=rows;return rows;
   }).finally(()=>{activeGamesPending=null;});
   return activeGamesPending;
@@ -59,7 +62,7 @@ function scopedSearch(action,payload){return callApi(action,{...payload,db_scope
 async function scopedSave(action,payload){
   const games=await loadDbGameOptions();
   const code=String(payload.game_code||'').trim().toLowerCase();
-  if(!games.some(g=>[g.game_code,g.game_code_full,g.game_title].some(v=>String(v||'').toLowerCase()===code)))throw new Error('GUCC DB 仅管理 S/A 级游戏，请选择当前管理范围内的游戏');
+  if(!games.some(g=>[g.game_code,g.game_code_full,g.game_title].some(v=>String(v||'').toLowerCase()===code)))throw new Error('GUCC DB 仅管理 α 天枢 / β 辅弼游戏，请选择当前管理范围内的游戏');
   return callApi(action,payload);
 }
 

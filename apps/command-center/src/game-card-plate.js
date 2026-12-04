@@ -26,7 +26,7 @@ const RECORD_KINDS = Object.freeze({
  * It never declares a game state or substitutes for data-backed status badges.
  * Values are internal fixed strings, not user-controlled record data.
  */
-const ORBIT_PLATES=Object.freeze({1:['α 天枢','Πυρήνας'],2:['β 辅弼','Συνοδός']});
+const ORBIT_PLATES=Object.freeze({1:['α 核心','Πυρήνας','天枢'],2:['β 伴随','Συνοδός','辅弼']});
 function orbitPlate(gameCode,catalog){
  const key=String(gameCode??'').trim().toLowerCase();
  if(!key||!Array.isArray(catalog))return '';
@@ -34,7 +34,7 @@ function orbitPlate(gameCode,catalog){
  if(matches.length!==1)return '';
  const tier=Number(matches[0].play_tier),label=ORBIT_PLATES[tier];
  if(!label)return '';
- return `<span class="game-card-plate__orbit" data-orbit-tier="${tier}" title="${label[0]} · ${label[1]}"><b>${label[0]}</b><small lang="el">${label[1]}</small></span>`;
+ return `<span class="game-card-plate__orbit" data-orbit-tier="${tier}" title="${label[0]} · ${label[2]} · ${label[1]}"><b>${label[0]}</b><small lang="el">${label[1]}</small></span>`;
 }
 export function renderGameCardPlate(gameCode, recordKind, catalog=[]) {
   const code = ALIAS[String(gameCode ?? '')] || String(gameCode ?? '');

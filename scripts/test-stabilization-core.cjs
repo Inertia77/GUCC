@@ -18,6 +18,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  for(const test of ['success','failure','cancelled','skipped'])for(const source of ['success','failure','cancelled','skipped'])assert.equal(eligible('push','refs/heads/main',test,source),test==='success'&&source==='success');
  assert(!eligible('pull_request','refs/heads/main','success','success'));assert(!eligible('push','refs/heads/fix/test','success','success'));
  const {stamp}=require('./build-pages.cjs');const sha='a'.repeat(40);const text=stamp('import "./module.mjs?v=2"; <script src="assets/app.js"></script>',sha);assert.equal((text.match(/release=aaaaaaaa/g)||[]).length,2);assert(!stamp('https://api.example.com/path',sha).includes('release='));
+ const dbStamp=stamp('<script src="src/main.js?v=11"></script><link href="styles/app.css">',sha,{dbLocal:true});
+ assert(dbStamp.includes('src/main.js?v=11&release='+sha));
+ assert(dbStamp.includes('styles/app.css?release='+sha));
+ assert(!stamp('styles/app.css',sha).includes('release='));
  // Real worker handlers, isolated CacheStorage: bounds and unrelated cache preservation.
  const handlers={},cacheMap=new Map();
  const caches={keys:async()=>[...cacheMap.keys()],delete:async k=>cacheMap.delete(k),open:async name=>{if(!cacheMap.has(name))cacheMap.set(name,new Map());const cache=cacheMap.get(name);return{put:async(k,v)=>{cache.set(typeof k==='string'?k:k.url,v)},keys:async()=>[...cache.keys()],delete:async k=>cache.delete(k)}}};

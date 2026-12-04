@@ -1,5 +1,5 @@
-const STATIC_CACHE = "gucc-static-v83";
-const RUNTIME_CACHE = "gucc-runtime-v74";
+const STATIC_CACHE = "gucc-static-v84";
+const RUNTIME_CACHE = "gucc-runtime-v75";
 const RUNTIME_LIMIT = 180;
 let runtimeWrite = Promise.resolve();
 
@@ -116,6 +116,16 @@ const APP_SHELL = [
   "./apps/command-center/src/main.js?v=11",
   "./apps/command-center/src/character-snapshot.mjs",
   "./apps/command-center/src/features/characters.js?v=3",
+  "./apps/command-center/src/features/character-status-wizard.js?v=2",
+  "./apps/command-center/src/fixed-field-options.js?v=2",
+  "./apps/command-center/styles/character-status-wizard.css?v=2",
+  "./apps/command-center/styles/search-filters.css?v=2",
+  "./apps/command-center/styles/game-os.css?v=4",
+  "./apps/command-center/styles/interface-chrome.css?v=1",
+  "./assets/gucc-shell.js?v=20261109.1",
+  "./assets/notion-app-links.js?v=20261109.1",
+  "./assets/gucc-uiux-v1.css?v=2",
+  "./assets/pwa-install.js?v=2",
   "./apps/command-center/src/api.js?v=sa1",
   "./apps/command-center/src/api.js",
   "./apps/command-center/src/auth.js",
@@ -229,6 +239,14 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // A deployed worker can reuse only an exact, preinstalled code asset from
+  // its own build SHA. Unknown/unstamped/newer release assets still go to
+  // the network, so a waiting or older worker cannot serve a stale bundle.
+  if (["script", "style"].includes(request.destination) && matchesInstalledRelease(url)) {
+    event.respondWith(installedCodeFirst(request));
+    return;
+  }
+
   // Story Library Markdown is living source data. Never let an old runtime
   // cache permanently win over a freshly merged document or FILE_MANIFEST.
   if (
@@ -242,6 +260,23 @@ self.addEventListener("fetch", (event) => {
 
   event.respondWith(cacheFirst(request));
 });
+
+function matchesInstalledRelease(url) {
+  const release = STATIC_CACHE.match(/^gucc-static-([a-f0-9]{40})$/)?.[1];
+  return Boolean(release && url.searchParams.getAll("release").length === 1
+    && url.searchParams.get("release") === release);
+}
+
+async function installedCodeFirst(request) {
+  // Deliberately check only this worker's precache, not the runtime cache
+  // or any earlier worker cache. The full URL, including query, must match.
+  try {
+    const installed = await caches.open(STATIC_CACHE);
+    const cached = await installed.match(request);
+    if (cached) return cached;
+  } catch { /* CacheStorage unavailable: keep the network path. */ }
+  return networkFirst(request);
+}
 
 function runtimeCacheKey(request) {
   const url = new URL(request.url);

@@ -8,9 +8,10 @@ const {chromium}=require('playwright-core'),{build,stamp}=require('./build-pages
  // its legacy caching/update strategy can be installed and exercised for upgrade.
  const oldSource=fs.readFileSync(path.join(__dirname,'fixtures/legacy-sw.js'),'utf8');
  fs.writeFileSync(path.join(out,'old/sw.js'),stamp(oldSource,shaA).replace('cache.addAll(APP_SHELL)','cache.addAll([...new Set(APP_SHELL)])').replace('gucc-static-v59','gucc-static-'+shaA).replace('gucc-runtime-v50','gucc-runtime-'+shaA));
- let stage='old';
+ let stage='old';const requests=new Map();
+ const count=url=>requests.get(url)||0;
  const server=http.createServer(async(req,res)=>{
-  const url=new URL(req.url,'http://localhost'),name=decodeURIComponent(url.pathname);const file=path.resolve(out,stage,'.'+name+(name.endsWith('/')?'index.html':''));
+  const url=new URL(req.url,'http://localhost');requests.set(url.pathname+url.search,count(url.pathname+url.search)+1);const name=decodeURIComponent(url.pathname);const file=path.resolve(out,stage,'.'+name+(name.endsWith('/')?'index.html':''));
   if(!file.startsWith(path.resolve(out,stage)+path.sep)){res.writeHead(403).end();return;}
   try{const bytes=await fsp.readFile(file);res.writeHead(200,{'Content-Type':({'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.woff2':'font/woff2'})[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(bytes);}catch{console.error('fixture missing',name);res.writeHead(404).end();}
  });
@@ -29,13 +30,33 @@ const {chromium}=require('playwright-core'),{build,stamp}=require('./build-pages
   await page.reload();const release=await page.evaluate(async()=>await (await fetch('/release.json',{cache:'no-store'})).json());assert.equal(release.sha,shaB);assert.equal(await page.evaluate(()=>localStorage.getItem('gucc_creator_os_v2')),'draft-preserve');
   await page.close();page=await context.newPage();await page.goto(origin+'/offline.html');for(let i=0;i<120;i++){if(await page.evaluate(async()=>!(await navigator.serviceWorker.getRegistration())?.waiting))break;await new Promise(resolve=>setTimeout(resolve,250));}
   const activeCaches=await page.evaluate(()=>caches.keys());assert(activeCaches.includes('gucc-static-'+shaB));assert(!activeCaches.includes('gucc-static-'+shaA));
+  // A warm DB stylesheet is already in the exact deployed SHA precache.
+  // The browser must not contact the server for it, but an earlier SHA must
+  // use the network even when the URL was cached in the previous generation.
+  await page.waitForFunction(()=>navigator.serviceWorker.controller);
+  const dbHtml=fs.readFileSync(path.join(out,'new/apps/command-center/index.html'),'utf8');
+  assert(dbHtml.includes('src/main.js?v=11&release='+shaB));
+  assert(dbHtml.includes('styles/app.css?release='+shaB));
+  const css='/apps/command-center/styles/app.css?release=';
+  const warmBefore=count(css+shaB),oldBefore=count(css+shaA);
+  async function loadStyle(url){
+    await page.evaluate(url=>new Promise((resolve,reject)=>{
+      const link=document.createElement('link');link.rel='stylesheet';link.href=url;
+      link.onload=()=>{link.remove();resolve()};link.onerror=()=>reject(Error('Style failed: '+url));
+      document.head.append(link);
+    }),url);
+  }
+  await loadStyle(css+shaB);await loadStyle(css+shaB);
+  assert.equal(count(css+shaB),warmBefore,'Exact deployed SHA stylesheet must be served locally');
+  await loadStyle(css+shaA);
+  assert(count(css+shaA)>oldBefore,'Mismatched SHA must go to network');
   await page.evaluate(async()=>{await fetch('/assets/creator-portal-core.mjs?release='+ 'b'.repeat(40));});
   await context.setOffline(true);await page.reload();assert(await page.title());assert.equal(await page.evaluate(()=>localStorage.getItem('gucc_creator_os_v2')),'draft-preserve');
   const offlineCode=await page.evaluate(async()=>{const r=await fetch('/assets/creator-portal-core.mjs?release='+'b'.repeat(40));return {ok:r.ok,text:await r.text()}});assert(offlineCode.ok);assert(offlineCode.text.includes('confirmedDeliverables'));
   for(const asset of ['apps/publishing-console/publication-records.mjs?v=1&release='+shaB,'apps/command-center/src/date-window.mjs?release='+shaB]){
    const available=await page.evaluate(async asset=>(await fetch('/'+asset)).ok,asset);assert(available,'new module missing from offline shell: '+asset);
   }
-  await fsp.writeFile(path.join(out,'results.json'),JSON.stringify({old:shaA,current:shaB,upgrade:'passed',offline:'passed',draftPreserved:true},null,2));
+  await fsp.writeFile(path.join(out,'results.json'),JSON.stringify({old:shaA,current:shaB,upgrade:'passed',offline:'passed',draftPreserved:true,exactReleaseStyleNetworkRequests:0,mismatchedReleaseUsesNetwork:true},null,2));
   console.log('Real Service Worker upgrade passed: previous worker → waiting → activation, SHA resource identity, offline code and user draft preservation.');
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(e=>{console.error(e);process.exit(1)});

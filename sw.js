@@ -1,5 +1,5 @@
-const STATIC_CACHE = "gucc-static-v87";
-const RUNTIME_CACHE = "gucc-runtime-v78";
+const STATIC_CACHE = "gucc-static-v88";
+const RUNTIME_CACHE = "gucc-runtime-v79";
 const RUNTIME_LIMIT = 180;
 let runtimeWrite = Promise.resolve();
 
@@ -117,6 +117,8 @@ const APP_SHELL = [
   "./apps/command-center/src/main.js?v=12",
   "./apps/command-center/src/main.js?v=13",
   "./apps/command-center/src/main.js?v=14",
+  "./apps/command-center/src/main.js?v=15",
+  "./apps/command-center/src/game-picker.js",
   "./apps/command-center/src/game-filter-label.js",
   "./apps/command-center/src/db-timing.mjs",
   "./apps/command-center/src/character-snapshot.mjs",
@@ -126,6 +128,7 @@ const APP_SHELL = [
   "./apps/command-center/src/fixed-field-options.js?v=2",
   "./apps/command-center/styles/character-status-wizard.css?v=2",
   "./apps/command-center/styles/search-filters.css?v=2",
+  "./apps/command-center/styles/search-filters.css?v=3",
   "./apps/command-center/styles/game-os.css?v=4",
   "./apps/command-center/styles/interface-chrome.css?v=1",
   "./assets/gucc-shell.js?v=20261109.1",

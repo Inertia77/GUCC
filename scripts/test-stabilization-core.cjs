@@ -2,6 +2,22 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 (async()=>{
  const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
+ // Validate actual PNG raster data, not merely filenames.
+ const brandManifest=JSON.parse(require("node:fs").readFileSync(require("node:path").resolve(__dirname,"../manifest.webmanifest"),"utf8"));
+ assert.equal(brandManifest.id,"./","Preserve PWA installation identity");
+ assert.deepEqual(brandManifest.icons.map(icon=>icon.purpose),["any","any","maskable"]);
+ for(const [i,icon] of brandManifest.icons.entries()){
+   const expected=i===0?192:512;
+   const bytes=require("node:fs").readFileSync(require("node:path").resolve(__dirname,"..",icon.src.split("?")[0]));
+   assert.equal(bytes.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
+   assert.equal(bytes.readUInt32BE(16),expected);assert.equal(bytes.readUInt32BE(20),expected);
+   assert.equal(bytes[24],8);assert.equal(bytes[25],2);
+   const chunks=[];let off=8;
+   while(off+12<=bytes.length){const len=bytes.readUInt32BE(off),tag=bytes.toString("ascii",off+4,off+8);if(tag==="IDAT")chunks.push(bytes.subarray(off+8,off+8+len));off+=12+len;if(tag==="IEND")break;}
+   const pixels=require("node:zlib").inflateSync(Buffer.concat(chunks));
+   assert.equal(pixels.length,expected*(1+3*expected),"PNG scanlines are valid");
+   assert(icon.src.endsWith("?v=3"));
+ }
  const portal=await import('../assets/creator-portal-core.mjs');
  const projects=portal.normalizeProjects([{projectId:'A',lifecycle:'active',videoCount:1,totalDeliverables:6,confirmedDeliverables:6,totalNodes:6,doneNodes:0},{projectId:'B',lifecycle:'completed',totalDeliverables:6,confirmedDeliverables:0,totalNodes:6,doneNodes:6}]);
  assert.equal(portal.activeTasks(projects).length,1);assert.equal(portal.nextTask(projects[0]).title,'六项成果已确认');assert.equal(portal.nextTask(projects[1]),null);

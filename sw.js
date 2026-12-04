@@ -1,5 +1,5 @@
-const STATIC_CACHE = "gucc-static-v90";
-const RUNTIME_CACHE = "gucc-runtime-v81";
+const STATIC_CACHE = "gucc-static-v91";
+const RUNTIME_CACHE = "gucc-runtime-v82";
 const RUNTIME_LIMIT = 180;
 let runtimeWrite = Promise.resolve();
 
@@ -89,9 +89,10 @@ const APP_SHELL = [
   "./assets/pwa-install.css",
   "./assets/pwa-install.js",
   "./assets/icons/gucc-icon.svg",
-  "./assets/icons/gucc-icon-192.png?v=2",
-  "./assets/icons/gucc-icon-512.png?v=2",
-  "./assets/icons/gucc-icon-maskable-512.png?v=2",
+  "./assets/icons/gucc-icon.svg?v=6",
+  "./assets/icons/gucc-icon-192.png?v=3",
+  "./assets/icons/gucc-icon-512.png?v=3",
+  "./assets/icons/gucc-icon-maskable-512.png?v=3",
   "./apps/command-center/",
   "./apps/command-center/index.html",
   "./apps/command-center/styles/app.css",

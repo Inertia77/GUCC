@@ -1,11 +1,12 @@
 import { API, loadDbGameOptions, resetDbGameOptions } from './api.js?v=sa1';
 import { gameFilterLabel } from './game-filter-label.js';
+import { initGamePicker } from './game-picker.js';
 import { recordDbTiming, dbTimings, clearDbTimings } from './db-timing.mjs';
 import { isLoggedIn, signIn, signOut } from './auth.js';
 import { getConfigState } from './config-state.js';
 import { initCharacters, searchCharacters, resetCharacterSearch } from './features/characters.js?v=4';
 import { initParties, searchParties } from './features/parties.js';
-import { initMechanisms, searchMechanisms } from './features/mechanisms.js';
+import { initMechanisms, searchMechanisms, resetMechanismCatalog } from './features/mechanisms.js';
 import { initResources } from './features/resources.js';
 import { initVersions, searchVersions } from './features/versions.js';
 import { $, $$, closeActiveDrawer, log, setHidden, withBusy } from './ui.js';
@@ -246,6 +247,7 @@ function initAuth() {
       await signOut();
       loadedTabs.clear();
       resetDbGameOptions();
+      resetMechanismCatalog();
       clearDbTimings();
       syncView();
     });
@@ -303,6 +305,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Persistent filters are restored by the feature initializers above; sync the
   // game-aware chrome only after those values are in place.
   initInterfaceThemeSync();
+  initGamePicker();
 
   // Feature CSS may be injected during initialization. Keep the neutral search UX
   // first, game geometry second, physical material third, shared chrome fourth,

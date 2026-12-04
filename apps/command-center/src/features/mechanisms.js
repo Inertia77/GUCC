@@ -61,6 +61,11 @@ const mechanismTypeKey = (value) => Object.entries(MECHANISM_TYPE_LABELS)
   .find(([, label]) => label === value)?.[0] || value;
 let catalogRows = [];
 let catalogLoaded = false;
+let catalogPending = null;
+let catalogGeneration = 0;
+export function resetMechanismCatalog() {
+  catalogGeneration++; catalogRows=[];catalogLoaded=false;catalogPending=null;
+}
 
 function ensureMechanismStyles() {
   if (document.querySelector('link[data-mechanism-styles]')) return;
@@ -150,11 +155,18 @@ function hydrateCatalogControls() {
 
 async function ensureCatalog({ force = false } = {}) {
   if (catalogLoaded && !force) return catalogRows;
-  await loadDbGameOptions();
-  catalogRows = normalizeRows(await API.searchMechanisms({ limit: MECHANISM_SEARCH_LIMIT }));
-  catalogLoaded = true;
-  hydrateCatalogControls();
-  return catalogRows;
+  if (catalogPending && !force) return catalogPending;
+  const generation=++catalogGeneration;
+  const pending=(async()=>{
+    await loadDbGameOptions();
+    const rows=normalizeRows(await API.searchMechanisms({ limit: MECHANISM_SEARCH_LIMIT }));
+    if(generation!==catalogGeneration)throw new Error('机制目录已切换，请重新搜索。');
+    catalogRows=rows;catalogLoaded=true;hydrateCatalogControls();
+    return catalogRows;
+  })();
+  catalogPending=pending;
+  try{return await pending;}
+  finally{if(catalogPending===pending)catalogPending=null;}
 }
 
 function renderGameEditorOptions(selected) {
@@ -300,14 +312,19 @@ export async function searchMechanisms({ visibleCount = 0, revealId = '' } = {})
   renderListState(container, '查询中...');
 
   try {
-    await ensureCatalog();
+    const freshCatalog = !catalogLoaded;
+    const catalog = await ensureCatalog();
     persistFilters('mechanisms', FILTERS);
-    const rows = await API.searchMechanisms({
+    const query = {
       keyword: $('#mechanismKeyword').value.trim(),
       game_code: $('#mechanismGame').value,
       mechanism_type: $('#mechanismType').value,
       limit: MECHANISM_SEARCH_LIMIT
-    });
+    };
+    // A newly retrieved unfiltered catalog is exactly the unfiltered list.
+    // Manual refresh and every filtered query still use the server.
+    const rows = freshCatalog && !query.keyword && !query.game_code && !query.mechanism_type
+      ? catalog : await API.searchMechanisms(query);
     const list = normalizeRows(rows).filter((row) => matchesStatus(row.research_status, $('#mechanismResearchStatus').value));
 
     if (!list.length) {

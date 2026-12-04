@@ -83,6 +83,7 @@ let browser;
  // next request is made on demand. Keep the existing full-list edit test above.
  const pagingContext=await browser.newContext({serviceWorkers:'block',viewport:{width:390,height:900},hasTouch:true,isMobile:true});
  const pageCalls=[];
+ const mechanismCalls=[];
  const records=Array.from({length:55},(_,i)=>({...character,id:'paged-'+i,character_name:'测试角色 '+i,name:'测试角色 '+i,research_status:i%2?'◯':'✕',build_status:'✕'}));
  await F.routes(pagingContext,{auth:true,cloud:{catalog:[
    {game_code:'绝',game_code_full:'ZZZ',game_title:'绝区零',play_tier:1},
@@ -90,6 +91,7 @@ let browser;
    {game_code:'AZUR_PROMILIA',game_code_full:'AZUR_PROMILIA',game_title:'蓝色星原：旅谣',play_tier:2}
  ],route:async route=>{
    const req=route.request().postDataJSON();
+   if(req.action==='searchMechanisms')mechanismCalls.push(req.payload);
    if(req.action==='searchCharacters'){
      const p=req.payload;pageCalls.push(p);
      const rows=records.filter(row=>(!p.research_status||row.research_status===p.research_status)&&(!p.build_status||row.build_status===p.build_status)&&(!p.keyword||row.name.includes(p.keyword)));
@@ -134,12 +136,27 @@ let browser;
  // Mobile search intentionally collapses advanced filters. Reopen them as a user would.
  await paged.locator('#characters .filter-mobile-toggle').click();
  assert(await paged.locator('#charGame').isVisible(),'Game filter must be visible after expanding');
- await paged.locator('#charGame').selectOption('AZUR_PROMILIA');
+ await paged.locator('#charGame').click();
+ const picker=paged.locator('#dbGamePicker');
+ await picker.waitFor({state:'visible'});
+ assert.equal(await picker.locator('[data-tier="2"] [data-game-value="AZUR_PROMILIA"] strong').innerText(),'蓝色星原：旅谣');
+ assert.equal(await picker.locator('[data-game-value=""][aria-pressed="true"]').count(),1);
+ assert(await picker.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Picker must not overflow mobile viewport');
+ await picker.locator('[data-game-value="AZUR_PROMILIA"]').click();
+ await picker.waitFor({state:'hidden'});
  await paged.waitForFunction(()=>document.querySelector('#charGame').value==='AZUR_PROMILIA'&&!document.querySelector('#characterResults').hasAttribute('aria-busy'));
  assert.equal(pageCalls.at(-1).game_code,'AZUR_PROMILIA');
  console.log('DB game selector: localized Azur prefix in all filters, canonical API value preserved.');
  await paged.locator('[data-tab="mechanisms"]').click();
  await paged.waitForFunction(()=>document.querySelector('#mechanismGame option[value="AZUR_PROMILIA"]')?.textContent==='蓝 · β 伴随 · 蓝色星原：旅谣' && document.querySelector('#mechanismResults').textContent.includes('没有'));
+ assert.equal(mechanismCalls.length,1,'First unfiltered mechanism view must reuse its fresh catalog');
+ await paged.locator('#mechanisms .filter-mobile-toggle').click();
+ await paged.locator('#mechanismGame').focus();
+ await paged.keyboard.press('Enter');
+ await picker.waitFor({state:'visible'});
+ await paged.keyboard.press('Escape');
+ await picker.waitFor({state:'hidden'});
+ assert.equal(await paged.locator('#mechanismGame').inputValue(),'');
  await paged.locator('[data-tab="more"]').click();
  await paged.getByText('加载性能诊断',{exact:true}).click();
  assert.match(await paged.locator('#dbTimingResult').innerText(),/API · searchCharacters · \d+ ms/);

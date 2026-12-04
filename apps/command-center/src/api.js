@@ -46,17 +46,26 @@ export async function callApi(action, payload = {}) {
 
 let activeGames = null;
 let activeGamesPending = null;
+let activeGamesGeneration = 0;
 // ORBIT-5 display vocabulary; backend db_scope:'SA' remains the stable protocol.
 export const orbitTierLabels=Object.freeze({1:'α 核心',2:'β 伴随',3:'γ 自由',4:'δ 观测',5:'ε 休眠'});
 export function dbGameLabel(game){const label=orbitTierLabels[Number(game.play_tier)];return label?label+' · '+game.game_title:game.game_title;}
 export function dbGameOptions(){return activeGames || [];}
-export function resetDbGameOptions(){activeGames=null;activeGamesPending=null;}
+export function resetDbGameOptions(){activeGamesGeneration++;activeGames=null;activeGamesPending=null;}
 export async function loadDbGameOptions(){
   if(activeGames) return activeGames;
-  if(!activeGamesPending) activeGamesPending=callApi('searchVersions',{db_scope:'SA',db_catalog:true}).then(rows=>{
-    if(!Array.isArray(rows)||rows.some(r=>![1,2].includes(Number(r.play_tier))||!r.game_code)) throw new Error('无法读取 α 核心 / β 伴随游戏分级');
-    activeGames=rows;return rows;
-  }).finally(()=>{activeGamesPending=null;});
+  if(!activeGamesPending){
+    const generation=activeGamesGeneration,startedAt=performance.now();let ok=false;
+    const pending=callApi('searchVersions',{db_scope:'SA',db_catalog:true}).then(rows=>{
+      if(generation!==activeGamesGeneration)throw new Error('会话已切换，请重新加载游戏目录');
+      if(!Array.isArray(rows)||rows.some(r=>![1,2].includes(Number(r.play_tier))||!r.game_code)) throw new Error('无法读取 α 核心 / β 伴随游戏分级');
+      activeGames=rows;ok=true;return rows;
+    }).finally(()=>{
+      if(activeGamesPending===pending)activeGamesPending=null;
+      if(generation===activeGamesGeneration)recordDbTiming('API · 游戏目录',startedAt,ok);
+    });
+    activeGamesPending=pending;
+  }
   return activeGamesPending;
 }
 async function scopedSearch(action,payload){

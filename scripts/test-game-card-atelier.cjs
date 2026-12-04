@@ -56,7 +56,7 @@ for(const skin of ["HSR","ZZZ","WW","ENF","NTE","YYS","AZUR_PROMILIA"]){
  assert(css.includes('font-family:"GUCC Title '+skin+'"'),"Missing self-hosted font "+skin);
  assert(css.includes('[data-game-skin="'+skin+'"]'),"Missing resolved typography selector "+skin);
 }
-for(const name of ["hsr-engraved-cjk.woff2","hsr-engraved-latin.woff2","ww-wave-cjk.woff2","ww-wave-latin.woff2","nte-urban-cjk.woff2","nte-urban-latin.woff2"]){
+for(const name of ["hsr-engraved-cjk.woff2","hsr-engraved-latin.woff2","ww-zhimang-cjk.woff2","ww-zhimang-latin.woff2","nte-urban-cjk.woff2","nte-urban-latin.woff2"]){
  assert(fontManifest.files.some(f=>f.name===name),"Missing dedicated display resource "+name);
  assert(css.includes(name),"Dedicated display resource must be used "+name);
 }

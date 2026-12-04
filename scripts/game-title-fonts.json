@@ -33,16 +33,6 @@
       "sha": "f5dc7c6b9037b17ed94d16d34c4ccf7c587d5d37"
     },
     {
-      "path": "fonts/google/noto-sans-sc/files/noto-sans-sc-chinese-simplified-500-normal.woff2",
-      "name": "ww-wave-cjk.woff2",
-      "sha": "5801a8f273573db4953228736150b397f05b15d3"
-    },
-    {
-      "path": "fonts/google/noto-sans-sc/files/noto-sans-sc-latin-500-normal.woff2",
-      "name": "ww-wave-latin.woff2",
-      "sha": "489fc7640d51e103756f0e54414c598cc4373a68"
-    },
-    {
       "path": "fonts/google/zcool-qingke-huangyou/files/zcool-qingke-huangyou-chinese-simplified-400-normal.woff2",
       "name": "d-cjk.woff2",
       "sha": "e8fc12c31e5263d38b89baa97c71d96dca184914"
@@ -198,6 +188,21 @@
       "name": "cormorant-garamond-LICENSE.txt",
       "path": "fonts/google/cormorant-garamond/LICENSE",
       "sha": "ddb0b853d7eeff136646bbb132edcda9e8afd2ef"
+    },
+    {
+      "name": "ww-zhimang-cjk.woff2",
+      "path": "fonts/google/zhi-mang-xing/files/zhi-mang-xing-chinese-simplified-400-normal.woff2",
+      "sha": "181ffee1a4f85a6a2e30cab3084bae3816005383"
+    },
+    {
+      "name": "ww-zhimang-latin.woff2",
+      "path": "fonts/google/zhi-mang-xing/files/zhi-mang-xing-latin-400-normal.woff2",
+      "sha": "714a0df24b76f8458efa13d2934d9ebde845a579"
+    },
+    {
+      "name": "zhi-mang-xing-LICENSE.txt",
+      "path": "fonts/google/zhi-mang-xing/LICENSE",
+      "sha": "05fa31025402eadb50d1fa9d385b474d3eb344b9"
     }
   ]
 }

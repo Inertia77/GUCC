@@ -115,7 +115,7 @@ const modes=[
           if(names[i][0]===null){assert.equal(found[i].skin,"AZUR_PROMILIA","null-code skin identity missing");assert(found[i].glyph.startsWith("polygon("),"Azur compass crest missing");assert(found[i].folioArt.includes("70b9b3"),"Azur meadow motif missing");}
           assert(found[i].titleFont.includes("GUCC Title "+found[i].skin),mode+"/"+width+": title font not applied "+found[i].skin);
           if(found[i].skin==="HSR"){assert.equal(found[i].titleWeight,"900");assert.equal(found[i].titleDecoration,"solid");}
-          if(found[i].skin==="WW"){assert.equal(found[i].titleWeight,"500");assert.match(found[i].titleStyle,/oblique/);assert.equal(found[i].titleDecoration,"dashed");}
+          if(found[i].skin==="WW"){assert.equal(found[i].titleWeight,"400");assert.equal(found[i].titleStyle,"normal");}
           if(found[i].skin==="NTE"){assert.equal(found[i].titleWeight,"900");assert.equal(found[i].titleStyle,"normal");}
           if(["ENF","YYS"].includes(found[i].skin)){
             assert.equal(found[i].titleStyle,"normal","Intrinsic typeface shapes, no synthetic skew");

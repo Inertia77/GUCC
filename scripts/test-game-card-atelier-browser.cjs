@@ -83,6 +83,9 @@ const modes=[
         },result);
         const found=await cards.evaluateAll(nodes=>nodes.map(n=>({
           titleFont:getComputedStyle(n.querySelector(".character-title-primary")||n.querySelector(".version-title > span:last-child:not(.version-no)")||n.querySelector(".item-title")).fontFamily,
+          titleWeight:getComputedStyle(n.querySelector(".character-title-primary")||n.querySelector(".version-title > span:last-child:not(.version-no)")||n.querySelector(".item-title")).fontWeight,
+          titleStyle:getComputedStyle(n.querySelector(".character-title-primary")||n.querySelector(".version-title > span:last-child:not(.version-no)")||n.querySelector(".item-title")).fontStyle,
+          titleDecoration:getComputedStyle(n.querySelector(".character-title-primary")||n.querySelector(".version-title > span:last-child:not(.version-no)")||n.querySelector(".item-title")).textDecorationStyle,
           code:n.dataset.gameCode,
           skin:n.querySelector(".game-card-plate")?.dataset.gameSkin,
           motif:getComputedStyle(n,"::before").backgroundImage,
@@ -111,6 +114,9 @@ const modes=[
           assert(found[i].motif.includes("data:image/svg+xml") && found[i].folioArt.includes("data:image/svg+xml") && found[i].motifOpacity>0,mode+"/"+width+": missing visible motif "+names[i][1]);
           if(names[i][0]===null){assert.equal(found[i].skin,"AZUR_PROMILIA","null-code skin identity missing");assert(found[i].glyph.startsWith("polygon("),"Azur compass crest missing");assert(found[i].folioArt.includes("70b9b3"),"Azur meadow motif missing");}
           assert(found[i].titleFont.includes("GUCC Title "+found[i].skin),mode+"/"+width+": title font not applied "+found[i].skin);
+          if(found[i].skin==="HSR"){assert.equal(found[i].titleWeight,"900");assert.equal(found[i].titleDecoration,"solid");}
+          if(found[i].skin==="WW"){assert.equal(found[i].titleWeight,"500");assert.match(found[i].titleStyle,/oblique/);assert.equal(found[i].titleDecoration,"dashed");}
+          if(found[i].skin==="NTE"){assert.equal(found[i].titleWeight,"900");assert.equal(found[i].titleStyle,"normal");}
           assert.equal(found[i].plateCount,1,mode+"/"+width+": duplicated visual band");
           assert.equal(found[i].platePosition,"absolute",mode+"/"+width+": band must not break card flow");
         }

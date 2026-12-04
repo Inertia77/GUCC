@@ -3,14 +3,14 @@
   "revision": "5a72889057f592bb0659629e38337359f94d53b2",
   "files": [
     {
-      "path": "fonts/google/noto-serif-sc/files/noto-serif-sc-chinese-simplified-600-normal.woff2",
-      "name": "a-cjk.woff2",
-      "sha": "98cf4692e202e2fe74e82381e331e838c4c9d5f1"
+      "path": "fonts/google/noto-serif-sc/files/noto-serif-sc-chinese-simplified-900-normal.woff2",
+      "name": "hsr-engraved-cjk.woff2",
+      "sha": "7a097247e30776919f0e5696186ad6377b6d2725"
     },
     {
-      "path": "fonts/google/noto-serif-sc/files/noto-serif-sc-latin-600-normal.woff2",
-      "name": "a-latin.woff2",
-      "sha": "bf6f44aea493bda9eb0a8cb4fd910ed3d9bedbd9"
+      "path": "fonts/google/cinzel/files/cinzel-latin-900-normal.woff2",
+      "name": "hsr-engraved-latin.woff2",
+      "sha": "01b7714c504a8c1aef657801fc0fe3b2aa556136"
     },
     {
       "path": "fonts/google/noto-serif-sc/LICENSE",
@@ -33,14 +33,14 @@
       "sha": "f5dc7c6b9037b17ed94d16d34c4ccf7c587d5d37"
     },
     {
-      "path": "fonts/google/noto-serif-sc/files/noto-serif-sc-chinese-simplified-400-normal.woff2",
-      "name": "c-cjk.woff2",
-      "sha": "a29fe329f52867a2472d631062e5bc84aa055a96"
+      "path": "fonts/google/noto-sans-sc/files/noto-sans-sc-chinese-simplified-500-normal.woff2",
+      "name": "ww-wave-cjk.woff2",
+      "sha": "5801a8f273573db4953228736150b397f05b15d3"
     },
     {
-      "path": "fonts/google/noto-serif-sc/files/noto-serif-sc-latin-400-normal.woff2",
-      "name": "c-latin.woff2",
-      "sha": "10c0651d3bf19d3b8f67845d221f928b4b1401dd"
+      "path": "fonts/google/noto-sans-sc/files/noto-sans-sc-latin-500-normal.woff2",
+      "name": "ww-wave-latin.woff2",
+      "sha": "489fc7640d51e103756f0e54414c598cc4373a68"
     },
     {
       "path": "fonts/google/zcool-qingke-huangyou/files/zcool-qingke-huangyou-chinese-simplified-400-normal.woff2",
@@ -58,14 +58,14 @@
       "sha": "59511b2779d010941c424abb0b255d4d7273c10c"
     },
     {
-      "path": "fonts/google/noto-sans-sc/files/noto-sans-sc-chinese-simplified-600-normal.woff2",
-      "name": "e-cjk.woff2",
-      "sha": "69e8af1033d0ca38e2f5227b9e48f20964d5a66e"
+      "path": "fonts/google/noto-sans-sc/files/noto-sans-sc-chinese-simplified-900-normal.woff2",
+      "name": "nte-urban-cjk.woff2",
+      "sha": "b12eef6a1b9a93cdf747c717769bc56f83513dc4"
     },
     {
-      "path": "fonts/google/noto-sans-sc/files/noto-sans-sc-latin-600-normal.woff2",
-      "name": "e-latin.woff2",
-      "sha": "1915a3b8bae630848bf9b49390990b8ae63b9e3f"
+      "path": "fonts/google/chakra-petch/files/chakra-petch-latin-700-normal.woff2",
+      "name": "nte-urban-latin.woff2",
+      "sha": "de88f23d8b503ad1be8b07813c822145cde69308"
     },
     {
       "path": "fonts/google/noto-sans-sc/LICENSE",
@@ -101,6 +101,16 @@
       "path": "fonts/google/zcool-xiaowei/LICENSE",
       "name": "zcool-xiaowei-LICENSE.txt",
       "sha": "836a393d10109fe5bbeaffe4cbfb9c94bf3719c5"
+    },
+    {
+      "name": "cinzel-LICENSE.txt",
+      "path": "fonts/google/cinzel/LICENSE",
+      "sha": "5649a819c631deba9efdfa74beaf0b84d9d34959"
+    },
+    {
+      "name": "chakra-petch-LICENSE.txt",
+      "path": "fonts/google/chakra-petch/LICENSE",
+      "sha": "6b156fb0f3a6f373c6262d4f8f225e7a733a4086"
     }
   ]
 }

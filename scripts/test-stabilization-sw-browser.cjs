@@ -4,6 +4,19 @@ const {chromium}=require('playwright-core'),{build,stamp}=require('./build-pages
 (async()=>{
  const out=path.resolve('tmp/stabilization-sw'),shaA='a'.repeat(40),shaB='b'.repeat(40);await fsp.mkdir(out,{recursive:true});
  build(path.join(out,'old'),shaA);build(path.join(out,'new'),shaB);
+ const oldManifest=JSON.parse(fs.readFileSync(path.join(out,'old/manifest.webmanifest'),'utf8'));
+ const newManifest=JSON.parse(fs.readFileSync(path.join(out,'new/manifest.webmanifest'),'utf8'));
+ assert.deepEqual(oldManifest.icons,newManifest.icons,'Unchanged artwork must not trigger identity updates across releases');
+ assert.equal(newManifest.id,'./');
+ for(const icon of newManifest.icons){
+  assert.match(icon.src,/\.[a-f0-9]{24}\.png$/);
+  const bytes=fs.readFileSync(path.join(out,'new',icon.src));
+  const hash=require('node:crypto').createHash('sha256').update(bytes).digest('hex').slice(0,24);
+  assert(icon.src.includes('.'+hash+'.png'),'Icon URL must be derived from its actual bytes');
+ }
+ // Simulate a later manifest response under the stable URL. A controlling
+ // worker must not return the install-time copy while the network is online.
+ newManifest.description+=' / manifest refresh regression';
  // Baseline contains duplicate shell entries; deduplicate only the old fixture so
  // its legacy caching/update strategy can be installed and exercised for upgrade.
  const oldSource=fs.readFileSync(path.join(__dirname,'fixtures/legacy-sw.js'),'utf8');
@@ -13,7 +26,7 @@ const {chromium}=require('playwright-core'),{build,stamp}=require('./build-pages
  const server=http.createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost');requests.set(url.pathname+url.search,count(url.pathname+url.search)+1);const name=decodeURIComponent(url.pathname);const file=path.resolve(out,stage,'.'+name+(name.endsWith('/')?'index.html':''));
   if(!file.startsWith(path.resolve(out,stage)+path.sep)){res.writeHead(403).end();return;}
-  try{const bytes=await fsp.readFile(file);res.writeHead(200,{'Content-Type':({'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.woff2':'font/woff2'})[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(bytes);}catch{console.error('fixture missing',name);res.writeHead(404).end();}
+  try{const bytes=await fsp.readFile(file);res.writeHead(200,{'Content-Type':({'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2'})[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(bytes);}catch{console.error('fixture missing',name);res.writeHead(404).end();}
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;
  const browser=await chromium.launch({headless:true,executablePath:process.env.GUCC_TEST_EXECUTABLE,args:['--no-sandbox','--disable-dev-shm-usage']});
@@ -34,6 +47,18 @@ const {chromium}=require('playwright-core'),{build,stamp}=require('./build-pages
   // The browser must not contact the server for it, but an earlier SHA must
   // use the network even when the URL was cached in the previous generation.
   await page.waitForFunction(()=>navigator.serviceWorker.controller);
+  fs.writeFileSync(path.join(out,'new/manifest.webmanifest'),JSON.stringify(newManifest));
+  const manifestBefore=count('/manifest.webmanifest');
+  const freshManifest=await page.evaluate(async()=>await (await fetch('/manifest.webmanifest')).json());
+  assert.equal(freshManifest.description,newManifest.description,'Installed worker must fetch latest manifest');
+  assert(count('/manifest.webmanifest')>manifestBefore);
+  const iconPath=new URL(newManifest.icons[0].src,origin+'/').pathname;
+  const iconBefore=count(iconPath);
+  await page.evaluate(async url=>{const r=await fetch(url);if(!r.ok)throw Error('Icon unavailable');},iconPath);
+  assert.equal(count(iconPath),iconBefore,'Content-addressed icon must reuse its precache');
+  const legacyIcon='/assets/icons/gucc-icon-192.png?v=3',legacyBefore=count(legacyIcon);
+  await page.evaluate(async url=>{const r=await fetch(url);if(!r.ok)throw Error('Legacy icon unavailable');},legacyIcon);
+  assert(count(legacyIcon)>legacyBefore,'Legacy icon URLs must revalidate online');
   const dbHtml=fs.readFileSync(path.join(out,'new/apps/command-center/index.html'),'utf8');
   assert(dbHtml.includes('src/main.js?v=15&release='+shaB));
   assert(dbHtml.includes('styles/app.css?release='+shaB));
@@ -52,6 +77,9 @@ const {chromium}=require('playwright-core'),{build,stamp}=require('./build-pages
   assert(count(css+shaA)>oldBefore,'Mismatched SHA must go to network');
   await page.evaluate(async()=>{await fetch('/assets/creator-portal-core.mjs?release='+ 'b'.repeat(40));});
   await context.setOffline(true);await page.reload();assert(await page.title());assert.equal(await page.evaluate(()=>localStorage.getItem('gucc_creator_os_v2')),'draft-preserve');
+  const offlineManifest=await page.evaluate(async()=>await (await fetch('/manifest.webmanifest')).json());
+  assert.equal(offlineManifest.description,newManifest.description,'Manifest remains readable offline');
+  assert(await page.evaluate(async url=>(await fetch(url)).ok,iconPath),'Brand icon remains available offline');
   const offlineCode=await page.evaluate(async()=>{const r=await fetch('/assets/creator-portal-core.mjs?release='+'b'.repeat(40));return {ok:r.ok,text:await r.text()}});assert(offlineCode.ok);assert(offlineCode.text.includes('confirmedDeliverables'));
   for(const asset of ['apps/publishing-console/publication-records.mjs?v=1&release='+shaB,'apps/command-center/src/date-window.mjs?release='+shaB]){
    const available=await page.evaluate(async asset=>(await fetch('/'+asset)).ok,asset);assert(available,'new module missing from offline shell: '+asset);

@@ -10,10 +10,30 @@
   let installPrompt = null;
 
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register(new URL("sw.js", root), { scope: root.pathname })
-        .catch((error) => console.warn("GUCC service worker registration failed:", error));
+    let registration = null, lastCheck = 0, checking = false;
+    const CHECK_INTERVAL = 30 * 60 * 1000;
+    async function checkForUpdate() {
+      if (!registration || checking || document.hidden || navigator.onLine === false) return;
+      if (Date.now() - lastCheck < CHECK_INTERVAL) return;
+      lastCheck = Date.now();
+      checking = true;
+      try { await registration.update(); }
+      catch { /* Offline or transient failure: keep current release usable. */ }
+      finally { checking = false; }
+    }
+    window.addEventListener("load", async () => {
+      try {
+        registration = await navigator.serviceWorker.register(new URL("sw.js", root), {
+          scope: root.pathname, updateViaCache: "none"
+        });
+        lastCheck = Date.now();
+        // Never force skipWaiting or reload an open editor. The browser
+        // activates the prepared release at the normal safe lifecycle boundary.
+      } catch (error) { console.warn("GUCC service worker registration failed:", error); }
     });
+    document.addEventListener("visibilitychange", checkForUpdate);
+    window.addEventListener("focus", checkForUpdate);
+    window.addEventListener("online", checkForUpdate);
   }
 
   if (!installButton || isStandalone) return;

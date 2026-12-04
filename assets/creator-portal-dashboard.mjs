@@ -18,8 +18,8 @@ function buttons(counts){
 }
 function taskCard({project,task}){
   return '<a class="cp-task" href="'+url(project.projectId)+'">'+
-  '<span class="cp-task-mark">✦</span><span class="cp-task-copy"><small>'+esc(project.name)+' · '+esc(task.label)+'</small>'+
-  '<strong>'+esc(task.title)+'</strong><span>'+esc(task.reason)+'</span></span>'+
+  '<span class="cp-task-mark" aria-hidden="true">✦</span><span class="cp-task-copy"><small>'+esc(project.name)+'</small>'+
+  '<strong>'+esc(task.title)+'</strong><span class="cp-task-detail">'+esc(task.label)+' · '+esc(task.reason)+'</span></span>'+
   '<span class="cp-task-go">打开 ↗</span></a>';
 }
 function projectCard(p){
@@ -72,10 +72,10 @@ function orbitDial({confirmed,total,unregistered,percent}){
 function render(){
   const counts=countsFor(items),tasks=activeTasks(items),progress=activeOutcomeProgress(items);
   root.innerHTML=
-    '<section class="cp-head"><div><p class="cp-overline">CREATOR / MISSION CONTROL</p><h2>创作星环</h2></div>'+
-    '<div class="cp-head-actions"><button id="cpRefresh" class="cp-refresh" type="button" aria-label="刷新项目">↻ 刷新</button></div></section>'+
-    '<section class="cp-today"><div class="cp-orbit-layout">'+orbitDial(progress)+
-    '<div class="cp-orbit-mission"><div class="cp-section-top"><div><p class="cp-overline">NEXT / ACTION</p><h3>当前制作任务</h3></div><span class="cp-total">'+tasks.length+' 项进行中</span></div>'+
+    '<section class="cp-today"><header class="cp-head"><div class="cp-heading"><p class="cp-overline">MISSION CONTROL</p><h2>创作星环</h2></div>'+
+    '<div class="cp-head-actions"><button id="cpRefresh" class="cp-refresh" type="button" aria-label="刷新项目" title="刷新项目">↻ <span>刷新</span></button></div></header>'+
+    '<div class="cp-orbit-layout">'+orbitDial(progress)+
+    '<div class="cp-orbit-mission"><div class="cp-section-top"><div><h3>当前制作任务</h3></div><span class="cp-total">'+tasks.length+' 项进行中</span></div>'+
     '<div class="cp-task-list">'+(tasks.length?tasks.slice(0,3).map(taskCard).join(""):
       '<div class="cp-calm"><span class="cp-calm-icon">◇</span><span><strong>暂无进行中的视频项目</strong><small>从创作中枢开始新作品。</small></span></div>')+'</div>'+
     (tasks.length>3?'<a class="cp-more-task" href="./apps/video-workspace/production-system/?view=outcomes">其余 '+(tasks.length-3)+' 个进行中项目 ↗</a>':'')+'</div></div></section>'+

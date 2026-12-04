@@ -317,6 +317,7 @@
 <link rel="stylesheet" href="./assets/gucc-premium.css?v=4" data-gucc-premium>
 <link rel="stylesheet" href="assets/gucc-chroma-v1.css?v=1" id="gucc-chroma-final" data-gucc-chroma>
 <link rel="stylesheet" href="./assets/gucc-game-entry-v1.css?v=1" data-gucc-game-entry>
+<link rel="stylesheet" href="./assets/creator-portal-orbit.css?v=1" data-portal-orbit>
 </head>
 <body class="gucc-enhanced portal-page is-locked">
   <section class="gate" id="accessGate" aria-label="访问门禁">
@@ -348,9 +349,8 @@
 
     <section class="intro" aria-labelledby="portalTitle">
       <div class="intro-content">
-        <p class="eyebrow">OPERATION 01 / GAMEUP CREATOR OS</p>
-        <h1 id="portalTitle">创作指挥室。<em>下一部作品，现在开始。</em></h1>
-        <p>继续推进正在制作的视频，或者进入你熟悉的游戏资料与创作工作区。</p>
+        <p class="eyebrow">CREATOR OS / ORBIT COMMAND</p>
+        <h1 id="portalTitle">创作指挥室<em>星环指挥台</em></h1>
         <div class="hero-actions" aria-label="主要行动">
           <a class="hero-enter" href="./apps/video-workspace/production-system/?view=outcomes">进入创作中枢 <span aria-hidden="true">↗</span></a>
           <a class="hero-enter hero-enter-secondary" href="./apps/command-center/">游戏数据库 <span aria-hidden="true">↗</span></a>
@@ -366,20 +366,20 @@
       </div>
     </section>
 
-    <div class="portal-continue"><span>继续制作</span><div data-creator-context></div></div>
+    <div class="portal-continue"><span>当前工作区</span><div data-creator-context></div></div>
     <section class="creator-dashboard" id="creatorDashboard" aria-live="polite">
       <div class="creator-loading">正在读取我的创作…</div>
     </section>
 
     <div class="section-head">
-      <h2>功能终端 / MODULE SELECT</h2>
-      <span>八大功能区 · 选择要进入的系统</span>
+      <h2>功能终端 <small>MODULE SELECT</small></h2>
+      <span>08 · 模块</span>
     </div>
 
     <section class="launch-grid" aria-label="GUCC 常用入口">
       <a class="launch-card" data-hud-slot="01" href="./apps/command-center/" style="--accent: var(--mint)">
         <span class="launch-code">DB</span>
-        <span><strong>DB</strong><small>角色 · 阵容 · 版本 · 数据维护</small></span>
+        <span><strong>游戏数据库</strong><small>角色 · 阵容 · 机制 · 版本</small></span>
         <span class="launch-arrow">›</span>
       </a>
 
@@ -403,12 +403,12 @@
 
       <a class="launch-card" data-hud-slot="05" href="./reference/story-library.html" style="--accent: var(--amber)">
         <span class="launch-code">ST</span>
-        <span><strong>Story</strong><small>五游剧情与世界观资料</small></span>
+        <span><strong>剧情档案</strong><small>剧情 · 世界观</small></span>
         <span class="launch-arrow">›</span>
       </a>
 
       <a class="launch-card" data-hud-slot="06" href="./apps/video-workspace/production-system/?view=knowledge" style="--accent: var(--pink)">
-        <span class="launch-code">LIB</span>
+        <span class="launch-code">KN</span>
         <span><strong>规则与资料</strong><small>规则 · 能力方法 · 公共资料</small></span>
         <span class="launch-arrow">›</span>
       </a>
@@ -496,7 +496,7 @@
   </script>
   <script src="./assets/gucc-shell.js?v=20261109.1" data-root="./" defer></script>
   <script src="./assets/pwa-install.js?v=2" data-root="./"></script>
-  <script type="module" src="./assets/creator-portal-dashboard.mjs?v=1"></script>
+  <script type="module" src="./assets/creator-portal-dashboard.mjs?v=2"></script>
 <script src="./assets/creator-shared-context.js?v=2"></script>
 <script type="module" src="./assets/creator-shared-context-ui.mjs?v=6"></script>
 </body>

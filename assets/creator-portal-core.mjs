@@ -72,3 +72,14 @@ export function nextTask(project){
 export function activeTasks(projects){
   return projects.filter(p=>p.lifecycle==="active").map(project=>({project,task:nextTask(project)})).filter(x=>x.task);
 }
+
+// Only active projects contribute to mission progress. Missing denominators are not 0%.
+export function activeOutcomeProgress(projects){
+  let confirmed=0,total=0,unregistered=0;
+  for(const p of projects){if(p.lifecycle!=="active")continue;
+    const n=Math.max(0,Math.floor(Number(p.totalDeliverables)||0));
+    if(!n){unregistered++;continue;}
+    total+=n;confirmed+=Math.min(n,Math.max(0,Math.floor(Number(p.confirmedDeliverables)||0)));
+  }
+  return {confirmed,total,unregistered,percent:total?Math.floor(confirmed/total*100):null};
+}

@@ -89,12 +89,20 @@ const sizes = [
         assert.match(gameEntry.background, /gradient/, "Portal has an authored game scene");
         assert(gameEntry.enterHeight >= 44, "Portal main action meets touch target");
         assert(gameEntry.link.includes("view=outcomes"), "Portal CTA opens the real project center");
+        assert.equal(await p.locator(".cp-orbit").count(),1,"One data-driven creator orbit");
+        assert.equal(await p.locator(".cp-counter[data-cp-filter]").count(),4,"Lifecycle counts are the filters");
+        assert.equal(await p.locator(".cp-filters button").count(),1,"No duplicate lifecycle controls");
         assert.equal(gameEntry.numberOfCards, 8, "All eight existing navigation destinations remain");
         assert.equal(gameEntry.slotCount, 8, "Game menu visual slots are present");
         assert(gameEntry.heroBottom < gameEntry.taskTop,
           "The atmospheric hero must not obscure actionable production tasks");
         if (w <= 430) assert.equal(gameEntry.columns, 2,
           "Small-screen game menu remains a scannable 2-column grid");
+        if (w <= 430) {
+          const sizes=await p.locator(".launch-card").evaluateAll(els=>els.map(e=>e.getBoundingClientRect().height));
+          assert(sizes.every(h=>h<=110),"Portal module entries must stay compact");
+          const orbit=await p.locator(".cp-orbit").boundingBox();assert(orbit.width<=224);
+        }
         if (w === 390 && sections.taskCardTop != null)
           assert(sections.taskCardTop < 760,
             "390px Portal: current task must be reachable in the first screen");

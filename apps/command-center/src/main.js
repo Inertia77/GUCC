@@ -123,13 +123,19 @@ function initInterfaceThemeSync() {
 
 ensureFinalStyleSheets();
 
+// Presentation aliases are deliberately separate from canonical API values.
+function gameFilterPrefix(game) {
+  const code = String(game.game_code || '');
+  const full = String(game.game_code_full || '');
+  return [code, full].some(v => v.toUpperCase() === 'AZUR_PROMILIA') ? '蓝' : code;
+}
 const loadedTabs = new Set();
 async function refreshDbScope(){
   const games=await loadDbGameOptions();
   document.querySelectorAll('[data-game-filter] select').forEach(select=>{
     const old=select.dataset.pendingPersistentValue ?? select.value;
     delete select.dataset.pendingPersistentValue;
-    select.replaceChildren(new Option('全部 α 核心 / β 伴随游戏',''),...games.map(g=>new Option(`${g.game_code} · ${dbGameLabel(g)}`,g.game_code)));
+    select.replaceChildren(new Option('全部 α 核心 / β 伴随游戏',''),...games.map(g=>new Option(`${gameFilterPrefix(g)} · ${dbGameLabel(g)}`,g.game_code)));
     select.value=games.some(g=>g.game_code===old)?old:'';
     const custom=select.closest('[data-game-filter]')?.querySelector('input');
     if(custom){custom.value='';custom.hidden=true;custom.disabled=true;}

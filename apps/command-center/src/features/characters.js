@@ -40,6 +40,7 @@ import {
 
 const DEFAULT_LINK_RELATION_TYPE = 'official_profile';
 const CHARACTER_SEARCH_LIMIT = 1000;
+const CHARACTER_PAGE_SIZE = 24;
 const FILTERS = {
   '#charKeyword': 'cq',
   '#charGame': 'cg',
@@ -313,16 +314,21 @@ export function resetCharacterSearch() {
   const container = $('#characterResults');
   if (container) container.replaceChildren();
 }
-function characterQuery({ pending = false } = {}) {
+function characterQuery({ pending = false, paged = false } = {}) {
   const select = $('#charGame');
   return {
     keyword: $('#charKeyword').value.trim(),
     game_code: pending && select.dataset.pendingPersistentValue != null
       ? select.dataset.pendingPersistentValue : readGameFilter('#charGame', '#charGameCustom'),
-    limit: CHARACTER_SEARCH_LIMIT
+    limit: paged ? CHARACTER_PAGE_SIZE : CHARACTER_SEARCH_LIMIT,
+    ...(paged ? { page_mode: true, offset: 0, research_status: $('#charResearchStatus').value, build_status: $('#charBuildStatus').value } : {})
   };
 }
-function renderCharacterRows(rows, games, { visibleCount = 0, revealId = '' } = {}) {
+function decodeCharacterPage(value, offset) {
+  if (!value || !Array.isArray(value.rows) || !Number.isSafeInteger(value.total) || value.total < 0 || value.offset !== offset || value.rows.length > CHARACTER_PAGE_SIZE || (value.rows.length && value.total < offset + value.rows.length)) throw new Error('角色分页响应异常，请重新搜索。');
+  return value;
+}
+function renderCharacterRows(rows, games, { visibleCount = 0, revealId = '', remoteTotal = null, loadPage = null, isActive = () => true } = {}) {
   const container = $('#characterResults');
   const controls = $('#characterResultControls');
   const list = normalizeRows(rows).filter((row) => (
@@ -368,6 +374,9 @@ function renderCharacterRows(rows, games, { visibleCount = 0, revealId = '' } = 
       visibleCount,
       revealId,
       itemLabel: '个角色',
+      remoteTotal,
+      loadPage,
+      isActive,
       afterRender: () => applySavedCardState(container, COLLAPSE_KEY)
     });
     controls.hidden = false;
@@ -385,14 +394,16 @@ export async function searchCharacters({ visibleCount = 0, revealId = '', scopeR
     pending.finally(() => { if (initialScopeReady === pending) initialScopeReady = null; }).catch(() => {});
   }
   const scope = initialScopeReady;
-  let query = characterQuery({ pending: Boolean(scope) });
+  // Preserve the full-list contract for save/delete reveal and position restoration.
+  const paged = !visibleCount && !revealId;
+  let query = characterQuery({ pending: Boolean(scope), paged });
   const storage = snapshotStorage();
   const cacheOwner = snapshotIdentity(getSession());
   const cached = scopeReady ? readCharacterSnapshot(storage, cacheOwner, query) : null;
   if (!scopeReady) clearCharacterSnapshot(storage);
   controls.hidden = true;
   if (cached) {
-    renderCharacterRows(cached.rows, cached.games, { visibleCount, revealId });
+    renderCharacterRows(cached.rows, cached.games, { visibleCount, revealId, remoteTotal: cached.total ?? null, isActive: active });
     const status = document.createElement('div');
     status.className = 'card state';
     status.dataset.characterRefresh = '';
@@ -408,24 +419,35 @@ export async function searchCharacters({ visibleCount = 0, revealId = '', scopeR
     // character request behind the separate dropdown catalog.
     const [firstRows] = await Promise.all([API.searchCharacters(query), scope || Promise.resolve()]);
     if (!active()) return false;
-    const actual = characterQuery();
-    const rows = JSON.stringify(actual) === JSON.stringify(query)
+    const actual = characterQuery({ paged });
+    let rows = JSON.stringify(actual) === JSON.stringify(query)
       ? firstRows : await API.searchCharacters(actual);
+    // Old servers and isolated fixtures may still return arrays. Never treat
+    // a truncated legacy first page as the entire catalog.
+    if (paged && Array.isArray(rows) && rows.length === CHARACTER_PAGE_SIZE) {
+      rows = await API.searchCharacters(characterQuery());
+    }
     if (!active()) return false;
     query = actual;
     persistFilters('characters', FILTERS);
     const games = dbGameOptions();
-    const fresh = normalizeRows(rows);
-    const identical = cached && cached.query === JSON.stringify(query)
+    const page = paged && !Array.isArray(rows) ? decodeCharacterPage(rows, 0) : null;
+    const fresh = normalizeRows(page ? page.rows : rows);
+    const remoteTotal = page?.total ?? null;
+    const loadPage = page ? async (offset) => {
+      const next = decodeCharacterPage(await API.searchCharacters({ ...query, offset }), offset);
+      return { rows: next.rows, total: next.total };
+    } : null;
+    const identical = !page && cached && cached.query === JSON.stringify(query)
       && JSON.stringify(cached.rows) === JSON.stringify(fresh)
       && JSON.stringify(cached.games) === JSON.stringify(games);
     if (identical) {
       container.querySelector('[data-character-refresh]')?.remove();
     } else {
       const shown = cached ? container.querySelectorAll('.item').length : 0;
-      renderCharacterRows(fresh, games, { visibleCount: Math.max(visibleCount, shown), revealId });
+      renderCharacterRows(fresh, games, { visibleCount: Math.max(visibleCount, shown), revealId, remoteTotal, loadPage, isActive: active });
     }
-    writeCharacterSnapshot(storage, snapshotIdentity(getSession()), query, fresh, games);
+    writeCharacterSnapshot(storage, snapshotIdentity(getSession()), query, fresh, games, Date.now(), remoteTotal);
     return true;
   } catch (error) {
     if (!active()) {

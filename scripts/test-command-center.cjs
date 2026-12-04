@@ -199,6 +199,12 @@ const read = (relativePath) => fs.readFileSync(path.join(ROOT, relativePath), "u
   assert.match(characterSource,/Promise\.all\(\[API\.searchCharacters\(query\), scope/);
   assert.match(characterSource,/request === characterSearchSequence/);
   assert.match(mainSource,/resetCharacterSearch\(\);\s*await signOut\(\)/);
+  assert.match(characterSource,/page_mode: true/);
+  assert.match(characterSource,/API\.searchCharacters\(\{ \.\.\.query, offset \}\)/);
+  assert.match(characterSource,/const paged = !visibleCount && !revealId/);
+  assert.match(read("apps/command-center/src/ui.js"),/await loadPage\(rows\.length\)/);
+  snapshots.writeCharacterSnapshot(storage,owner,query,characters,[],now,588);
+  assert.equal(snapshots.readCharacterSnapshot(storage,owner,query,now).total,588);
   console.log("Command Center regression tests passed.");
 })().catch((error) => {
   console.error(error);

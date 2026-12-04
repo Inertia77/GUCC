@@ -79,6 +79,45 @@ let browser;
   await page.screenshot({path:path.join(out,'saved-'+width+'.png'),animations:'disabled'});
   await context.close();
  }
+ // Real browser pagination: first request must fetch only 24, then the
+ // next request is made on demand. Keep the existing full-list edit test above.
+ const pagingContext=await browser.newContext({serviceWorkers:'block',viewport:{width:390,height:900},hasTouch:true,isMobile:true});
+ const pageCalls=[];
+ const records=Array.from({length:55},(_,i)=>({...character,id:'paged-'+i,character_name:'测试角色 '+i,name:'测试角色 '+i,research_status:i%2?'◯':'✕',build_status:'✕'}));
+ await F.routes(pagingContext,{auth:true,cloud:{route:async route=>{
+   const req=route.request().postDataJSON();
+   if(req.action==='searchCharacters'){
+     const p=req.payload;pageCalls.push(p);
+     const rows=records.filter(row=>(!p.research_status||row.research_status===p.research_status)&&(!p.build_status||row.build_status===p.build_status)&&(!p.keyword||row.name.includes(p.keyword)));
+     if(p.page_mode)return route.fulfill({json:{ok:true,data:{rows:rows.slice(p.offset,p.offset+p.limit),total:rows.length,offset:p.offset}}});
+     return route.fulfill({json:{ok:true,data:rows}});
+   }
+   return route.fulfill({json:{ok:true,data:[]}});
+ }}});
+ const paged=await pagingContext.newPage();
+ await paged.goto('https://gucc.test/apps/command-center/',{waitUntil:'domcontentloaded'});
+ await paged.locator('#characterResults .item').first().waitFor();
+ assert.equal(await paged.locator('#characterResults .item').count(),24);
+ assert.equal(pageCalls.length,1,'No eager full-catalog download');
+ assert.equal(pageCalls[0].limit,24);
+ assert.equal(pageCalls[0].offset,0);
+ assert.match(await paged.locator('#characterResults [data-list-progress]').innerText(),/24 \/ 55/);
+ await paged.locator('#characterResults [data-load-more]').click();
+ await paged.waitForFunction(()=>document.querySelectorAll('#characterResults .item').length===48);
+ assert.equal(pageCalls[1].offset,24);
+ await paged.locator('#characterResults [data-load-more]').click();
+ await paged.waitForFunction(()=>document.querySelectorAll('#characterResults .item').length===55);
+ assert.equal(pageCalls[2].offset,48);
+ assert.equal(await paged.locator('#characterResults [data-load-more]').count(),0);
+ assert.equal(new Set(await paged.locator('#characterResults .item').evaluateAll(els=>els.map(e=>e.dataset.itemId))).size,55);
+ await paged.locator('#charKeyword').fill('测试角色 54');
+ await paged.locator('#searchCharBtn').click();
+ await paged.waitForFunction(()=>document.querySelectorAll('#characterResults .item').length===1);
+ assert.equal(pageCalls.at(-1).offset,0);
+ assert.equal(pageCalls.at(-1).keyword,'测试角色 54');
+ assert.equal(await paged.locator('#characterResults .item').first().getAttribute('data-item-id'),'paged-54');
+ await pagingContext.close();
+ console.log('DB pagination: verified 24/48/55 rows, on-demand network offsets, unique IDs, and global keyword search.');
  await browser.close();
  console.log('DB editor Save: verified actual click, native invalid feedback, API rejection visibility, retriable successful save at 390/1440.');
 })().catch(async error=>{console.error(error);await browser?.close();process.exitCode=1});

@@ -1,4 +1,4 @@
-import { API, loadDbGameOptions, resetDbGameOptions } from './api.js?v=sa1';
+import { API, dbGameLabel, loadDbGameOptions, resetDbGameOptions } from './api.js?v=sa1';
 import { isLoggedIn, signIn, signOut } from './auth.js';
 import { getConfigState } from './config-state.js';
 import { initCharacters, searchCharacters } from './features/characters.js?v=2';
@@ -128,7 +128,7 @@ async function refreshDbScope(){
   const games=await loadDbGameOptions();
   document.querySelectorAll('[data-game-filter] select').forEach(select=>{
     const old=select.value;
-    select.replaceChildren(new Option('全部 S/A 游戏',''),...games.map(g=>new Option(`${g.game_code} · ${g.game_title}`,g.game_code)));
+    select.replaceChildren(new Option('全部 α 天枢 / β 辅弼游戏',''),...games.map(g=>new Option(`${g.game_code} · ${dbGameLabel(g)}`,g.game_code)));
     select.value=games.some(g=>g.game_code===old)?old:'';
     const custom=select.closest('[data-game-filter]')?.querySelector('input');
     if(custom){custom.value='';custom.hidden=true;custom.disabled=true;}
@@ -142,7 +142,7 @@ async function ensureTabLoaded(tab) {
   const load = TAB_LOADERS[tab];
   if (!load) return;
   loadedTabs.add(tab);
-  try { await refreshDbScope(); await load(); } catch(error) { loadedTabs.delete(tab); console.error('GUCC DB scope:', error); const panel=document.getElementById(tab); const results=panel?.querySelector('[id$="Results"]'); if(results)results.textContent='无法读取 S/A 游戏范围：'+error.message+'，请重试搜索或刷新页面。'; }
+  try { await refreshDbScope(); await load(); } catch(error) { loadedTabs.delete(tab); console.error('GUCC DB scope:', error); const panel=document.getElementById(tab); const results=panel?.querySelector('[id$="Results"]'); if(results)results.textContent='无法读取 α 天枢 / β 辅弼游戏范围：'+error.message+'，请重试搜索或刷新页面。'; }
 }
 
 function syncView() {

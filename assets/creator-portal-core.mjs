@@ -37,6 +37,15 @@ export function nextTask(project){
   if(project.totalDeliverables>0&&project.confirmedDeliverables===project.totalDeliverables)return {
     title:"六项成果已确认",reason:"可继续修改，或在项目档案自行标记完成",label:"收尾确认",owner:"你"
   };
+  const d=project.nextDeliverable;
+  const names={script:"脚本",subtitle:"字幕",visual:"画面",sound:"音频",cover:"封面",publish:"发布资料"};
+  const statuses={review:"待审核",blocked:"需要处理",in_progress:"制作中",not_started:"待开始"};
+  if(d&&typeof d.videoId==="string"&&d.videoId&&Object.hasOwn(names,d.key)&&Object.hasOwn(statuses,d.status))return {
+    title:names[d.key]+" · "+statuses[d.status],
+    reason:String(d.videoTitle||"当前视频"),
+    label:statuses[d.status],owner:d.status==="review"?"你":"你 / AI",
+    videoId:d.videoId,deliverable:d.key,view:"outcomes"
+  };
   if(project.totalDeliverables>0)return {
     title:`继续制作 · 正式成果 ${project.confirmedDeliverables}/${project.totalDeliverables}`,
     reason:`${project.videoCount} 条视频分别记录六项成果`,label:"制作中",owner:"你 / AI"
@@ -70,7 +79,7 @@ export function nextTask(project){
   };
 }
 export function activeTasks(projects){
-  const priority={"需要人工确认":0,"待审核":0,"收尾确认":1,"制作中":2,"下一节点":2,"流程编排":3,"待继续":4,"待立项":5};
+  const priority={"需要人工确认":0,"待审核":0,"需要处理":0,"收尾确认":1,"制作中":2,"下一节点":2,"待开始":3,"流程编排":3,"待继续":4,"待立项":5};
   return projects.filter(p=>p.lifecycle==="active").map(project=>({project,task:nextTask(project)})).filter(x=>x.task).sort((a,b)=>(priority[a.task.label]??9)-(priority[b.task.label]??9)||String(a.project.updatedAt||"").localeCompare(String(b.project.updatedAt||""))||a.project.projectId.localeCompare(b.project.projectId));
 }
 

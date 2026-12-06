@@ -17,7 +17,10 @@ function buttons(counts){
   return filters.filter(([key])=>key==="all").map(([key,label])=>'<button type="button" data-cp-filter="'+key+'" class="'+(selectedFilter===key?"is-selected":"")+'" aria-pressed="'+(selectedFilter===key)+'">'+label+' '+(key==="all"?items.length:(counts[key]||0))+'</button>').join("");
 }
 function taskCard({project,task}){
-  return '<a class="cp-task" href="'+url(project.projectId)+'&amp;view=outcomes">'+
+  const params=new URLSearchParams({project:project.projectId,view:task.view||"outcomes"});
+  if(task.videoId)params.set("video",task.videoId);
+  if(task.deliverable)params.set("outcome",task.deliverable);
+  return '<a class="cp-task" href="./apps/video-workspace/production-system/?'+esc(params.toString())+'">'+
   '<span class="cp-task-mark" aria-hidden="true">✦</span><span class="cp-task-copy"><small>'+esc(project.name)+'</small>'+
   '<strong>'+esc(task.title)+'</strong><span class="cp-task-detail">'+esc(task.label)+' · '+esc(task.reason)+'</span></span>'+
   '<span class="cp-task-go">打开 ↗</span></a>';

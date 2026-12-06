@@ -24,6 +24,7 @@ let activeView=["outcomes","creation","release","knowledge"].includes(entryParam
 let creationMode=entryParams.get("mode")==="dynamic"?"dynamic":"fixed";
 let referenceTab=["core","capabilities","libraries"].includes(entryParams.get("ref"))?entryParams.get("ref"):"core";
 let selectedOutcomeVideoKey="";
+let pendingOutcomeLink=linkedProjectId&&Outcomes.IDS.includes(entryParams.get("outcome"))&&entryParams.get("video")?{project:linkedProjectId,video:entryParams.get("video"),key:entryParams.get("outcome")}:null;
 let outcomePendingOnly=false;
 
 let toastTimer;
@@ -408,7 +409,8 @@ function outcomeVideo(p){
   const videos=projectVideos(p);
   if(!videos.length)return null;
   const ctx=window.GuccCreatorContext?.read?.();
-  return videos.find(v=>v.key===selectedOutcomeVideoKey)||
+  return (pendingOutcomeLink?.project===p?.projectId?videos.find(v=>!v.inferred&&v.key===pendingOutcomeLink.video):null)||
+    videos.find(v=>v.key===selectedOutcomeVideoKey)||
     videos.find(v=>v.key===ctx?.videoId&&p?.projectId===ctx?.projectId)||
     videos.find(v=>v.branch===selectedBranch||v.key===selectedBranch)||videos[0];
 }
@@ -510,6 +512,7 @@ function renderOutcomeBoard(){
     '<button type="button" data-outcome-video="'+esc(v.key)+'" class="'+(v.key===selectedOutcomeVideoKey?"active":"")+'">'+esc(v.name)+'</button>'
   ).join("");
   $("outcomeVideoTabs").querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>{
+    pendingOutcomeLink=null;
     selectedOutcomeVideoKey=button.dataset.outcomeVideo;
     const v=projectVideos(current()).find(x=>x.key===selectedOutcomeVideoKey);
     window.GuccCreatorContext?.set({projectId:p.projectId,videoId:v?.inferred?"":v?.key||""});
@@ -572,7 +575,7 @@ function renderOutcomeBoard(){
     const label=total.loaded?Outcomes.LABELS[status]||"待核对":error?"暂不可读":"正在读取";
     const file=Outcomes.evidenceLabel(rec);
     const note=rec?.review_note||"";
-    return '<article class="outcome-card" data-status="'+esc(status||"loading")+'">'+
+    return '<article class="outcome-card" data-deliverable-key="'+esc(item.id)+'" data-status="'+esc(status||"loading")+'">'+
       '<div class="outcome-card-head"><span class="outcome-card-id">OUTCOME / '+esc(item.no)+'</span>'+
       '<span class="outcome-status" data-status="'+esc(status||"loading")+'">'+esc(label)+'</span></div>'+
       '<h3>'+esc(item.name)+'</h3><p>'+esc(item.output)+'</p>'+
@@ -586,6 +589,11 @@ function renderOutcomeBoard(){
   $("outcomeCards").querySelector("[data-show-all-outcomes]")?.addEventListener("click",()=>{outcomePendingOnly=false;renderOutcomeBoard();});
   $("outcomeCards").querySelectorAll("[data-outcome-edit]").forEach(button=>
     button.addEventListener("click",()=>void openCanonicalOutcomeEditor(button.dataset.outcomeEdit)));
+  if(total.loaded&&pendingOutcomeLink?.project===p.projectId&&pendingOutcomeLink.video===video.key){
+    const target=Array.from($("outcomeCards").querySelectorAll("[data-deliverable-key]")).find(card=>card.dataset.deliverableKey===pendingOutcomeLink.key);
+    pendingOutcomeLink=null;
+    if(target){target.classList.add("outcome-deep-target");requestAnimationFrame(()=>{if(target.isConnected)target.scrollIntoView({block:"nearest",behavior:"auto"});});}
+  }
 }
 async function openCanonicalOutcomeEditor(id){
   const p=current(),v=outcomeVideo(p),ui=window.GuccCreatorContextUI;

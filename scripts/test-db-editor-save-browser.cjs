@@ -88,7 +88,7 @@ let browser;
  await F.routes(pagingContext,{auth:true,cloud:{catalog:[
    {game_code:'绝',game_code_full:'ZZZ',game_title:'绝区零',play_tier:1},
    {game_code:'鸣',game_code_full:'WW',game_title:'鸣潮',play_tier:1},
-   {game_code:'AZUR_PROMILIA',game_code_full:'AZUR_PROMILIA',game_title:'蓝色星原：旅谣',play_tier:2}
+   {game_code:'AZUR_PROMILIA',game_code_full:'AZUR_PROMILIA',game_title:'蓝色星原：旅谣',play_tier:3}
  ],route:async route=>{
    const req=route.request().postDataJSON();
    if(req.action==='searchMechanisms')mechanismCalls.push(req.payload);
@@ -139,7 +139,7 @@ let browser;
  await paged.locator('#charGame').click();
  const picker=paged.locator('#dbGamePicker');
  await picker.waitFor({state:'visible'});
- assert.equal(await picker.locator('[data-tier="2"] [data-game-value="AZUR_PROMILIA"] strong').innerText(),'蓝色星原：旅谣');
+ assert.equal(await picker.locator('[data-tier="3"] [data-game-value="AZUR_PROMILIA"] strong').innerText(),'蓝色星原：旅谣');
  assert.equal(await picker.locator('[data-game-value=""][aria-pressed="true"]').count(),1);
  assert(await picker.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Picker must not overflow mobile viewport');
  await picker.locator('[data-game-value="AZUR_PROMILIA"]').click();

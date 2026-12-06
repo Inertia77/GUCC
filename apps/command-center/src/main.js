@@ -132,7 +132,7 @@ async function refreshDbScope(){
   document.querySelectorAll('[data-game-filter] select, #mechanismGame').forEach(select=>{
     const old=select.dataset.pendingPersistentValue ?? select.value;
     delete select.dataset.pendingPersistentValue;
-    select.replaceChildren(new Option('全部 α 核心 / β 伴随游戏',''),...games.map(g=>new Option(gameFilterLabel(g),g.game_code)));
+    select.replaceChildren(new Option('全部 α 核心 / β 伴随 / γ 自由游戏',''),...games.map(g=>new Option(gameFilterLabel(g),g.game_code)));
     select.value=games.some(g=>g.game_code===old)?old:'';
     const custom=select.closest('[data-game-filter]')?.querySelector('input');
     if(custom){custom.value='';custom.hidden=true;custom.disabled=true;}
@@ -161,7 +161,7 @@ async function ensureTabLoaded(tab) {
       await load();
       loaded = !results?.querySelector('.state.error');
     }
-  } catch(error) { loadedTabs.delete(tab); console.error('GUCC DB scope:', error); const panel=document.getElementById(tab); const results=panel?.querySelector('[id$="Results"]'); if(results)results.textContent='无法读取 α 核心 / β 伴随游戏范围：'+error.message+'，请重试搜索或刷新页面。'; }
+  } catch(error) { loadedTabs.delete(tab); console.error('GUCC DB scope:', error); const panel=document.getElementById(tab); const results=panel?.querySelector('[id$="Results"]'); if(results)results.textContent='无法读取 α 核心 / β 伴随 / γ 自由游戏范围：'+error.message+'，请重试搜索或刷新页面。'; }
   finally { recordDbTiming('页签首次加载 · '+tab, startedAt, loaded); }
 }
 

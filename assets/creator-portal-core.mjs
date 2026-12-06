@@ -70,7 +70,8 @@ export function nextTask(project){
   };
 }
 export function activeTasks(projects){
-  return projects.filter(p=>p.lifecycle==="active").map(project=>({project,task:nextTask(project)})).filter(x=>x.task);
+  const priority={"需要人工确认":0,"待审核":0,"收尾确认":1,"制作中":2,"下一节点":2,"流程编排":3,"待继续":4,"待立项":5};
+  return projects.filter(p=>p.lifecycle==="active").map(project=>({project,task:nextTask(project)})).filter(x=>x.task).sort((a,b)=>(priority[a.task.label]??9)-(priority[b.task.label]??9)||String(a.project.updatedAt||"").localeCompare(String(b.project.updatedAt||""))||a.project.projectId.localeCompare(b.project.projectId));
 }
 
 // Only active projects contribute to mission progress. Missing denominators are not 0%.

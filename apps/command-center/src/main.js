@@ -151,7 +151,7 @@ async function ensureTabLoaded(tab) {
   try {
     const results = document.getElementById(tab)?.querySelector('[id$="Results"]');
     if (tab === 'characters') {
-      // The server independently enforces the active α/β scope. Start the list
+      // The server independently enforces the active α/β/γ scope. Start the list
       // and catalog together; render the authoritative list after both settle.
       if (await load({ scopeReady: refreshDbScope() }) === false) loadedTabs.delete(tab);
       else loaded = true;

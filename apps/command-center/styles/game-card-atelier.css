@@ -643,3 +643,6 @@ body.command-center-page.gucc-enhanced .item[data-card-kind] .game-card-plate__o
 
 
 body.command-center-page.gucc-enhanced .item[data-card-kind] .game-card-plate__orbit[data-orbit-tier="3"]{color:#bce5ff;border-color:#77b4e4aa}
+
+/* Research cross-navigation uses existing DB query URLs, no new state store. */
+.db-related-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 12px}.db-related-links a{display:inline-flex;align-items:center;min-height:32px;padding:5px 9px;border:1px solid var(--folio-accent,#60748a);border-radius:6px;color:inherit;font-size:12px;line-height:1.4;text-decoration:none}.db-related-links a:hover,.db-related-links a:focus-visible{background:#819dc325;outline-offset:2px}.db-related-links a:active{opacity:.8}

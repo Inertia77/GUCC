@@ -292,7 +292,7 @@ export async function searchParties({ visibleCount = 0, revealId = '' } = {}) {
         </div>
         <div class="item-content" data-card-content>
           <div class="item-content-title">阵容详情</div>
-          <div class="hint">成员：${escapeHtml((row.members || []).map((member) => member.name || member.member_name_raw).join(' / '))}</div>
+          <nav class="db-related-links" aria-label="阵容成员研究"><span class="hint">成员：</span>${(row.members||[]).filter(member=>member.name||member.member_name_raw).map(member=>'<a href="?tab=characters&amp;cg='+encodeURIComponent(row.game_code||'')+'&amp;cq='+encodeURIComponent(member.name||member.member_name_raw)+'&amp;crs=&amp;cbs=&amp;cgx=">'+escapeHtml(member.name||member.member_name_raw)+' ↗</a>').join('')}</nav>
           ${renderRichText(row.description || '')}
           ${renderLinks(row.links || row.resources)}
         </div>

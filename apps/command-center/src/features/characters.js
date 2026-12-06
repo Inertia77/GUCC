@@ -367,6 +367,11 @@ function renderCharacterRows(rows, games, { visibleCount = 0, revealId = '', rem
         </div>
         <div class="item-content" data-card-content>
           <div class="item-content-title">角色详情</div>
+          <nav class="db-related-links" aria-label="关联研究">
+            <a href="?tab=parties&amp;pg=${encodeURIComponent(row.game_code||row.game_title||'')}&amp;pq=${encodeURIComponent(row.character_name||row.name||'')}&amp;ps=&amp;pgx=">查询关联阵容 ↗</a>
+            <a href="?tab=versions&amp;vg=${encodeURIComponent(row.game_code||row.game_title||'')}&amp;vq=${encodeURIComponent(row.character_name||row.name||'')}&amp;vgx=">查询角色卡池与版本 ↗</a>
+            <a href="?tab=mechanisms&amp;mg=${encodeURIComponent(row.game_code||row.game_title||'')}&amp;mk=&amp;mt=&amp;mr=">同游戏机制 ↗</a>
+          </nav>
           ${renderCharacterNotes(row)}
           ${renderLinks(row.links || row.resources, { highlightRelationType: DEFAULT_LINK_RELATION_TYPE })}
         </div>

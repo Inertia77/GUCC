@@ -58,6 +58,7 @@ const modes=[
       await routes(context,{auth:true,cloud:{route:async route=>{
         const request=route.request().postDataJSON();
         const action=String(request?.action||"");
+        if(action==="searchVersions"&&request.payload?.db_overview===true)return route.fulfill({json:{ok:true,data:[{game_code:"终",game_title:"明日方舟：终末地",play_tier:3,characters:5,parties:2,mechanisms:3,versions:4,missing_release_date:1,missing_mechanism_verification:2,matrix:[{research:"◯",build:"△",count:5}]}]}});
         if(/^(save|create|update|delete)/i.test(action)) writes.push(action);
         return route.fulfill({json:{ok:true,data:rows[action]||[]}});
       }}});
@@ -66,6 +67,14 @@ const modes=[
       await page.goto("https://gucc.test/apps/command-center/");
       await page.waitForSelector("#mainView:not(.hidden)");
       await page.waitForFunction(()=>!!document.getElementById("gucc-game-card-atelier-final")?.sheet);
+      if(width===390){
+        await page.locator("#dbResearchOverview summary").click();
+        await page.locator(".db-overview-matrix").waitFor();
+        assert.equal(await page.locator(".db-overview-grid strong").first().innerText(),"5");
+        assert((await page.locator(".db-overview-matrix a").allTextContents()).includes("5"),"Matrix must represent server totals");
+        assert((await page.locator(".db-overview-matrix a").filter({hasText:/^5$/}).getAttribute("href")).includes("crs="));
+        await page.locator("#dbResearchOverview summary").click();
+      }
       for(const [mode,tab,result,kind]of modes){
         await page.locator(tab).click();
         await page.waitForFunction(({selector,count})=>document.querySelectorAll(selector+" > .item").length===count,{selector:result,count:names.length});

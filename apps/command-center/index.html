@@ -64,6 +64,11 @@
       </form>
 
       <section id="mainView" class="hidden">
+        <details class="db-research-overview card compact" id="dbResearchOverview">
+          <summary><span><strong>游戏研究总览</strong><small>α 核心 · β 伴随 · γ 自由 / 全量真实统计</small></span><span aria-hidden="true">↗</span></summary>
+          <div class="db-overview-toolbar"><label>研究对象 <select id="dbOverviewGame" aria-label="研究总览游戏"><option value="">全部游戏</option></select></label><button type="button" id="dbOverviewRefresh" class="secondary">刷新统计</button></div>
+          <div id="dbOverviewContent" aria-live="polite">展开后读取数据库。</div>
+        </details>
         <nav class="tabs" aria-label="主要功能" role="tablist">
           <button id="tab-characters" type="button" data-tab="characters" class="active" role="tab" aria-controls="characters" aria-selected="true">角色</button>
           <button id="tab-parties" type="button" data-tab="parties" role="tab" aria-controls="parties" aria-selected="false">阵容</button>

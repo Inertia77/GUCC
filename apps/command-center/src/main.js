@@ -126,6 +126,56 @@ function initInterfaceThemeSync() {
 
 ensureFinalStyleSheets();
 
+// On-demand aggregate: independent of card pagination and session catalog caching.
+function initResearchOverview(){
+  const panel=$('#dbResearchOverview'),select=$('#dbOverviewGame'),out=$('#dbOverviewContent'),refresh=$('#dbOverviewRefresh');
+  if(!panel||!select||!out||!refresh)return;
+  let data=null,seq=0;
+  const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=String(text);if(cls)e.className=cls;return e;};
+  function link(text,tab,params={}){
+    const a=node('a',text,'db-overview-link');
+    a.href='?'+new URLSearchParams({tab,...params}).toString();return a;
+  }
+  function render(){
+    if(!data)return;
+    const game=select.value,rows=data.filter(g=>!game||g.game_code===game);
+    const total=key=>rows.reduce((n,g)=>n+Number(g[key]||0),0);
+    const card=node('div',null,'db-overview-grid');
+    for(const [key,label,tab,filter] of [['characters','角色','characters','cg'],['parties','阵容','parties','pg'],['mechanisms','机制','mechanisms','mg'],['versions','版本','versions','vg']]){
+      const defaults={characters:{cq:'',crs:'',cbs:'',cgx:''},parties:{pq:'',ps:'',pgx:''},mechanisms:{mk:'',mt:'',mr:''},versions:{vq:'',vgx:''}}[tab];
+      const a=link('',tab,{...defaults,[filter]:game});a.append(node('strong',total(key)),node('small',label));card.append(a);
+    }
+    const gaps=node('p',null,'db-overview-gaps');
+    gaps.textContent='待核对：上线日期未登记 '+total('missing_release_date')+' 条 · 机制核验时间未登记 '+total('missing_mechanism_verification')+' 条。缺少记录不代表事实错误。';
+    const title=node('h3','角色研究 × 养成');
+    const states=['◯','△','✕','対象外'];
+    const count=(research,build)=>rows.reduce((n,g)=>n+(g.matrix||[]).reduce((sum,m)=>sum+(m.research===research&&m.build===build?Number(m.count||0):0),0),0);
+    const table=node('table',null,'db-overview-matrix');
+    const head=node('thead'),hr=node('tr');hr.append(node('th','研究 / 养成'));for(const state of states)hr.append(node('th',state));head.append(hr);table.append(head);
+    const body=node('tbody');
+    for(const research of states){const tr=node('tr');const th=node('th',research);th.scope='row';tr.append(th);for(const build of states){const td=node('td');const n=count(research,build);td.append(link(n,'characters',{cg:game,cq:'',cgx:'',crs:research,cbs:build}));tr.append(td);}body.append(tr);}table.append(body);
+    const counted=states.reduce((n,r)=>n+states.reduce((s,b)=>s+count(r,b),0),0);
+    const note=node('small','矩阵以真实状态统计；未归类 '+Math.max(0,total('characters')-counted)+' 条。点按数字查看相应角色。','hint');
+    out.replaceChildren(card,gaps,title,table,note);
+  }
+  async function load(){
+    if(!isLoggedIn())return;
+    const run=++seq;refresh.disabled=true;out.setAttribute('aria-busy','true');
+    if(!data)out.textContent='正在核对数据库统计…';
+    try{
+      const result=await API.searchVersions({db_overview:true});
+      if(run!==seq||!isLoggedIn())return;
+      if(!Array.isArray(result)||result.some(g=>![1,2,3].includes(Number(g.play_tier))||!g.game_code||!Array.isArray(g.matrix)||['characters','parties','mechanisms','versions','missing_release_date','missing_mechanism_verification'].some(k=>!Number.isSafeInteger(Number(g[k]))||Number(g[k])<0)))throw Error('统计响应不完整');
+      data=result;const previous=select.value;
+      select.replaceChildren(new Option('全部游戏',''),...data.map(g=>new Option(gameFilterLabel(g),g.game_code)));
+      select.value=data.some(g=>g.game_code===previous)?previous:'';
+      render();
+    }catch(e){if(run===seq){data=null;out.textContent='统计读取失败：'+(e.message||e)+'。请刷新重试。';}}
+    finally{if(run===seq){refresh.disabled=false;out.removeAttribute('aria-busy');}}
+  }
+  panel.addEventListener('toggle',()=>{if(panel.open)void load();});
+  refresh.addEventListener('click',()=>void load());select.addEventListener('change',render);
+}
 const loadedTabs = new Set();
 async function refreshDbScope(){
   const games=await loadDbGameOptions();
@@ -306,6 +356,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // game-aware chrome only after those values are in place.
   initInterfaceThemeSync();
   initGamePicker();
+  initResearchOverview();
 
   // Feature CSS may be injected during initialization. Keep the neutral search UX
   // first, game geometry second, physical material third, shared chrome fourth,

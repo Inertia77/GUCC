@@ -59,3 +59,6 @@ assert(!css.includes('local("ZhenyanGB-Regular")'));
 assert(helper.includes("3:['γ 自由'"),"Tier 3 must be visible");
 assert(read("apps/command-center/src/api.js").includes("db_scope:'SAG'"));
 console.log("GUCC shared typography: 7 skins × 4 types; 1 shared family; SAG scope PASS.");
+
+assert(html.includes('id="dbResearchOverview"'));
+assert(main.includes("db_overview:true"),"Overview must use server aggregate");

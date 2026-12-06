@@ -58,6 +58,7 @@ const modes=[
       await routes(context,{auth:true,cloud:{route:async route=>{
         const request=route.request().postDataJSON();
         const action=String(request?.action||"");
+        if(action==="searchVersions"&&request.payload?.db_overview===true)return route.fulfill({json:{ok:true,data:[{game_code:"终",game_title:"明日方舟：终末地",play_tier:3,characters:5,parties:2,mechanisms:3,versions:4,missing_release_date:1,missing_mechanism_verification:2,matrix:[{research:"◯",build:"△",count:5}]}]}});
         if(/^(save|create|update|delete)/i.test(action)) writes.push(action);
         return route.fulfill({json:{ok:true,data:rows[action]||[]}});
       }}});
@@ -66,6 +67,14 @@ const modes=[
       await page.goto("https://gucc.test/apps/command-center/");
       await page.waitForSelector("#mainView:not(.hidden)");
       await page.waitForFunction(()=>!!document.getElementById("gucc-game-card-atelier-final")?.sheet);
+      if(width===390){
+        await page.locator("#dbResearchOverview summary").click();
+        await page.locator(".db-overview-matrix").waitFor();
+        assert.equal(await page.locator(".db-overview-grid strong").first().innerText(),"5");
+        assert((await page.locator(".db-overview-matrix a").allTextContents()).includes("5"),"Matrix must represent server totals");
+        assert((await page.locator(".db-overview-matrix a").filter({hasText:/^5$/}).getAttribute("href")).includes("crs="));
+        await page.locator("#dbResearchOverview summary").click();
+      }
       for(const [mode,tab,result,kind]of modes){
         await page.locator(tab).click();
         await page.waitForFunction(({selector,count})=>document.querySelectorAll(selector+" > .item").length===count,{selector:result,count:names.length});
@@ -108,25 +117,18 @@ const modes=[
           assert.equal(found[i].code,names[i][0]||"",mode+"/"+width+": game code drift");
           assert.equal(found[i].plateName,names[i][1],mode+"/"+width+": missing title");
           assert.equal(found[i].kind,kind,mode+"/"+width+": incorrect kind");
-          const expectedTier=names[i][0]===null?null:["终","阴"].includes(names[i][0])?"2":"1";
+          const expectedTier=names[i][0]===null?null:["终","阴"].includes(names[i][0])?"3":"1";
           assert.equal(found[i].orbitTier,expectedTier,"ORBIT-5 must follow catalog, never guess missing rank");
-          assert.equal(found[i].orbitName,expectedTier==="1"?"α 核心":expectedTier==="2"?"β 伴随":null);
+          assert.equal(found[i].orbitName,expectedTier==="1"?"α 核心":expectedTier==="2"?"β 伴随":expectedTier==="3"?"γ 自由":null);
           assert(found[i].motif.includes("data:image/svg+xml") && found[i].folioArt.includes("data:image/svg+xml") && found[i].motifOpacity>0,mode+"/"+width+": missing visible motif "+names[i][1]);
           if(names[i][0]===null){assert.equal(found[i].skin,"AZUR_PROMILIA","null-code skin identity missing");assert(found[i].glyph.startsWith("polygon("),"Azur compass crest missing");assert(found[i].folioArt.includes("70b9b3"),"Azur meadow motif missing");}
-          assert(found[i].titleFont.includes("GUCC Title "+found[i].skin),mode+"/"+width+": title font not applied "+found[i].skin);
-          if(found[i].skin==="HSR"){assert.equal(found[i].titleWeight,"900");assert.equal(found[i].titleDecoration,"solid");}
-          if(found[i].skin==="WW"){assert.equal(found[i].titleWeight,"400");assert.equal(found[i].titleStyle,"normal");}
-          if(found[i].skin==="NTE"){assert.equal(found[i].titleWeight,"900");assert.equal(found[i].titleStyle,"normal");}
-          if(["ENF","YYS"].includes(found[i].skin)){
-            assert.equal(found[i].titleStyle,"normal","Intrinsic typeface shapes, no synthetic skew");
-            assert(found[i].titleFont.includes("GUCC Original "+found[i].skin),"Preserve original display fallback for rare glyphs");
-          }
-          if(found[i].skin==="ZZZ"){assert.match(found[i].titleStyle,/oblique 7deg/);assert(!found[i].titleFont.includes("GUCC Original ZZZ"));}
-          if(found[i].skin==="AZUR_PROMILIA"){assert(!found[i].titleFont.includes("GUCC Original AZUR_PROMILIA"));}
+          assert(found[i].titleFont.includes("GUCC Card Title"),mode+"/"+width+": shared title font not applied");
+          assert.equal(found[i].titleWeight,"400");
+          assert.match(found[i].titleStyle,/oblique 7deg/);
           assert.equal(found[i].plateCount,1,mode+"/"+width+": duplicated visual band");
           assert.equal(found[i].platePosition,"absolute",mode+"/"+width+": band must not break card flow");
         }
-        assert.equal(new Set(found.map(x=>x.titleFont)).size,names.length,"Seven distinct display families required");
+        assert.equal(new Set(found.map(x=>x.titleFont)).size,1,"One shared display family required");
         assert.equal(new Set(found.map(x=>x.rendered)).size,names.length,mode+"/"+width+": skins must not be recolors of one background");
         if(mode==="versions"){
           const details=await cards.evaluateAll(nodes=>nodes.map(card=>{

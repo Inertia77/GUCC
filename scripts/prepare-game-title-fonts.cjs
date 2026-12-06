@@ -12,7 +12,7 @@ const hash=b=>crypto.createHash("sha1").update("blob "+b.length+"\0").update(b).
   const existing=await fs.readFile(target).catch(()=>null);
   if(existing&&hash(existing)===f.sha)continue;
   const repo=f.repo||"fontsource/font-files",revision=f.revision||manifest.revision;
-  if(!["fontsource/font-files","deepin-community/fonts-smiley-sans","joeseesun/qiaomu-cover-fonts"].includes(repo)||!(/^[a-f0-9]{40}$/).test(revision)||!(/^[a-f0-9]{40}$/).test(f.sha)||!(/^[a-zA-Z0-9/_.-]+$/).test(f.path)||f.path.split("/").includes(".."))throw Error("Unpinned or invalid font source "+f.name);
+  if(!["fontsource/font-files"].includes(repo)||!(/^[a-f0-9]{40}$/).test(revision)||!(/^[a-f0-9]{40}$/).test(f.sha)||!(/^[a-zA-Z0-9/_.-]+$/).test(f.path)||f.path.split("/").includes(".."))throw Error("Unpinned or invalid font source "+f.name);
   const url="https://raw.githubusercontent.com/"+repo+"/"+revision+"/"+f.path;
   let data;
   for(let i=0;i<3;i++){

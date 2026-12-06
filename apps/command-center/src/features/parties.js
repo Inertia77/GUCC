@@ -173,7 +173,7 @@ function openEditor(data = {}) {
     <form id="partyForm" class="editor-form">
       <div class="editor-body form-grid">
         <input type="hidden" name="id" value="${escapeHtml(data.id || '')}" />
-        <label>游戏 code <select name="game_code" data-autofocus required><option value="">请选择 α 核心 / β 伴随游戏</option>${dbGameOptions().map(g=>'<option value="'+escapeHtml(g.game_code)+'"'+([g.game_code,g.game_code_full,g.game_title].includes(data.game_code)?' selected':'')+'>'+escapeHtml(dbGameLabel(g))+'</option>').join('')}</select></label>
+        <label>游戏 code <select name="game_code" data-autofocus required><option value="">请选择 α 核心 / β 伴随 / γ 自由游戏</option>${dbGameOptions().map(g=>'<option value="'+escapeHtml(g.game_code)+'"'+([g.game_code,g.game_code_full,g.game_title].includes(data.game_code)?' selected':'')+'>'+escapeHtml(dbGameLabel(g))+'</option>').join('')}</select></label>
         <label class="wide">简要描述 <input name="summary" required value="${escapeHtml(data.summary || '')}" /></label>
         <label>类型 <input name="party_type" value="${escapeHtml(data.party_type || '')}" /></label>
         <label>研究状态
@@ -292,7 +292,7 @@ export async function searchParties({ visibleCount = 0, revealId = '' } = {}) {
         </div>
         <div class="item-content" data-card-content>
           <div class="item-content-title">阵容详情</div>
-          <div class="hint">成员：${escapeHtml((row.members || []).map((member) => member.name || member.member_name_raw).join(' / '))}</div>
+          <nav class="db-related-links" aria-label="阵容成员研究"><span class="hint">成员：</span>${(row.members||[]).filter(member=>member.name||member.member_name_raw).map(member=>'<a href="?tab=characters&amp;cg='+encodeURIComponent(row.game_code||'')+'&amp;cq='+encodeURIComponent(member.name||member.member_name_raw)+'&amp;crs=&amp;cbs=&amp;cgx=">'+escapeHtml(member.name||member.member_name_raw)+' ↗</a>').join('')}</nav>
           ${renderRichText(row.description || '')}
           ${renderLinks(row.links || row.resources)}
         </div>

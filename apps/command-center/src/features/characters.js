@@ -198,7 +198,7 @@ function openEditor(data = {}) {
     <form id="charForm" class="editor-form">
       <div class="editor-body form-grid">
         <input type="hidden" name="id" value="${escapeHtml(data.id || '')}" />
-        <label>游戏 code / short_code <select name="game_code" data-autofocus required><option value="">请选择 α 核心 / β 伴随游戏</option>${dbGameOptions().map(g=>'<option value="'+escapeHtml(g.game_code)+'"'+([g.game_code,g.game_code_full,g.game_title].includes(data.game_code)?' selected':'')+'>'+escapeHtml(dbGameLabel(g))+'</option>').join('')}</select></label>
+        <label>游戏 code / short_code <select name="game_code" data-autofocus required><option value="">请选择 α 核心 / β 伴随 / γ 自由游戏</option>${dbGameOptions().map(g=>'<option value="'+escapeHtml(g.game_code)+'"'+([g.game_code,g.game_code_full,g.game_title].includes(data.game_code)?' selected':'')+'>'+escapeHtml(dbGameLabel(g))+'</option>').join('')}</select></label>
         <label>中文主名 / 游戏常用名 <input name="name" required value="${escapeHtml(data.name || data.character_name || '')}" placeholder="例：庄方宜 / 洛克茜 / 雪御前" /></label>
         <label>中文全名 <input name="full_name" value="${escapeHtml(data.full_name || data.character_full_name || data.name || data.character_name || '')}" placeholder="可与主名一致；例：庄方宜 / 源雪姬" /></label>
         <label>上线时间 <input type="date" name="release_date" value="${escapeHtml(data.release_date || '')}" /></label>
@@ -367,6 +367,11 @@ function renderCharacterRows(rows, games, { visibleCount = 0, revealId = '', rem
         </div>
         <div class="item-content" data-card-content>
           <div class="item-content-title">角色详情</div>
+          <nav class="db-related-links" aria-label="关联研究">
+            <a href="?tab=parties&amp;pg=${encodeURIComponent(row.game_code||row.game_title||'')}&amp;pq=${encodeURIComponent(row.character_name||row.name||'')}&amp;ps=&amp;pgx=">查询关联阵容 ↗</a>
+            <a href="?tab=versions&amp;vg=${encodeURIComponent(row.game_code||row.game_title||'')}&amp;vq=${encodeURIComponent(row.character_name||row.name||'')}&amp;vgx=">查询角色卡池与版本 ↗</a>
+            <a href="?tab=mechanisms&amp;mg=${encodeURIComponent(row.game_code||row.game_title||'')}&amp;mk=&amp;mt=&amp;mr=">同游戏机制 ↗</a>
+          </nav>
           ${renderCharacterNotes(row)}
           ${renderLinks(row.links || row.resources, { highlightRelationType: DEFAULT_LINK_RELATION_TYPE })}
         </div>

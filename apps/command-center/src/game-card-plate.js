@@ -26,7 +26,7 @@ const RECORD_KINDS = Object.freeze({
  * It never declares a game state or substitutes for data-backed status badges.
  * Values are internal fixed strings, not user-controlled record data.
  */
-const ORBIT_PLATES=Object.freeze({1:['α 核心','Πυρήνας','天枢'],2:['β 伴随','Συνοδός','辅弼']});
+const ORBIT_PLATES=Object.freeze({1:['α 核心','Πυρήνας','天枢'],2:['β 伴随','Συνοδός','辅弼'],3:['γ 自由','Ελευθερία','自由']});
 function orbitPlate(gameCode,catalog){
  const key=String(gameCode??'').trim().toLowerCase();
  if(!key||!Array.isArray(catalog))return '';

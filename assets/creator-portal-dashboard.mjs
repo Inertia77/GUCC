@@ -17,7 +17,10 @@ function buttons(counts){
   return filters.filter(([key])=>key==="all").map(([key,label])=>'<button type="button" data-cp-filter="'+key+'" class="'+(selectedFilter===key?"is-selected":"")+'" aria-pressed="'+(selectedFilter===key)+'">'+label+' '+(key==="all"?items.length:(counts[key]||0))+'</button>').join("");
 }
 function taskCard({project,task}){
-  return '<a class="cp-task" href="'+url(project.projectId)+'">'+
+  const params=new URLSearchParams({project:project.projectId,view:task.view||"outcomes"});
+  if(task.videoId)params.set("video",task.videoId);
+  if(task.deliverable)params.set("outcome",task.deliverable);
+  return '<a class="cp-task" href="./apps/video-workspace/production-system/?'+esc(params.toString())+'">'+
   '<span class="cp-task-mark" aria-hidden="true">✦</span><span class="cp-task-copy"><small>'+esc(project.name)+'</small>'+
   '<strong>'+esc(task.title)+'</strong><span class="cp-task-detail">'+esc(task.label)+' · '+esc(task.reason)+'</span></span>'+
   '<span class="cp-task-go">打开 ↗</span></a>';
@@ -119,7 +122,8 @@ async function load(){
   if(!root)return;
   const run=++epoch,session=getSession();
   if(!session?.access_token&&!session?.refresh_token){login();return;}
-  root.innerHTML='<div class="cp-loading">正在从 Supabase 核对项目状态…</div>';
+  if(!items.length)root.innerHTML='<div class="cp-loading">正在从 Supabase 核对项目状态…</div>';
+  else root.setAttribute("aria-busy","true");
   try{
     const token=await getAccessToken();
     const response=await fetch(API,{method:"POST",headers:{
@@ -131,6 +135,7 @@ async function load(){
     if(run!==epoch)return;
     items=fresh;render();
   }catch(err){if(run===epoch)errorView(err);}
+  finally{if(run===epoch)root.removeAttribute("aria-busy");}
 }
 window.addEventListener("storage",e=>{
   if(["gameup_session_v5","gucc_creator_os_v2"].includes(e.key))void load();

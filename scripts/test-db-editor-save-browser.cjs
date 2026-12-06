@@ -88,7 +88,7 @@ let browser;
  await F.routes(pagingContext,{auth:true,cloud:{catalog:[
    {game_code:'绝',game_code_full:'ZZZ',game_title:'绝区零',play_tier:1},
    {game_code:'鸣',game_code_full:'WW',game_title:'鸣潮',play_tier:1},
-   {game_code:'AZUR_PROMILIA',game_code_full:'AZUR_PROMILIA',game_title:'蓝色星原：旅谣',play_tier:2}
+   {game_code:'AZUR_PROMILIA',game_code_full:'AZUR_PROMILIA',game_title:'蓝色星原：旅谣',play_tier:3}
  ],route:async route=>{
    const req=route.request().postDataJSON();
    if(req.action==='searchMechanisms')mechanismCalls.push(req.payload);
@@ -130,7 +130,7 @@ let browser;
  })));
  assert.deepEqual(selectors.map(s=>s.id).sort(),['charGame','mechanismGame','partyGame','versionGame']);
  for(const selector of selectors){
-   assert.equal(selector.azur,'蓝 · β 伴随 · 蓝色星原：旅谣',selector.id);
+   assert.equal(selector.azur,'蓝 · γ 自由 · 蓝色星原：旅谣',selector.id);
    assert.equal(selector.zzz,'绝 · α 核心 · 绝区零',selector.id);
  }
  // Mobile search intentionally collapses advanced filters. Reopen them as a user would.
@@ -139,7 +139,7 @@ let browser;
  await paged.locator('#charGame').click();
  const picker=paged.locator('#dbGamePicker');
  await picker.waitFor({state:'visible'});
- assert.equal(await picker.locator('[data-tier="2"] [data-game-value="AZUR_PROMILIA"] strong').innerText(),'蓝色星原：旅谣');
+ assert.equal(await picker.locator('[data-tier="3"] [data-game-value="AZUR_PROMILIA"] strong').innerText(),'蓝色星原：旅谣');
  assert.equal(await picker.locator('[data-game-value=""][aria-pressed="true"]').count(),1);
  assert(await picker.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Picker must not overflow mobile viewport');
  await picker.locator('[data-game-value="AZUR_PROMILIA"]').click();
@@ -148,7 +148,7 @@ let browser;
  assert.equal(pageCalls.at(-1).game_code,'AZUR_PROMILIA');
  console.log('DB game selector: localized Azur prefix in all filters, canonical API value preserved.');
  await paged.locator('[data-tab="mechanisms"]').click();
- await paged.waitForFunction(()=>document.querySelector('#mechanismGame option[value="AZUR_PROMILIA"]')?.textContent==='蓝 · β 伴随 · 蓝色星原：旅谣' && document.querySelector('#mechanismResults').textContent.includes('没有'));
+ await paged.waitForFunction(()=>document.querySelector('#mechanismGame option[value="AZUR_PROMILIA"]')?.textContent==='蓝 · γ 自由 · 蓝色星原：旅谣' && document.querySelector('#mechanismResults').textContent.includes('没有'));
  assert.equal(mechanismCalls.length,1,'First unfiltered mechanism view must reuse its fresh catalog');
  await paged.locator('#mechanisms .filter-mobile-toggle').click();
  await paged.locator('#mechanismGame').focus();

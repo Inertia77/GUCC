@@ -36,7 +36,7 @@ export function initGamePicker() {
     current=select;content.replaceChildren();
     title.textContent=select.getAttribute('aria-label')||'选择游戏';
     const catalog=new Map(dbGameOptions().map(g=>[g.game_code,g]));
-    const groups=new Map([['all',[]],['1',[]],['2',[]],['other',[]]]);
+    const groups=new Map([['all',[]],['1',[]],['2',[]],['3',[]],['other',[]]]);
     for(const option of select.options){
       if(option.disabled)continue;
       const game=catalog.get(option.value);
@@ -48,7 +48,7 @@ export function initGamePicker() {
     for(const [key,rows] of groups){
       if(!rows.length)continue;
       const section=el('section','db-picker-group');
-      const groupTitle=key==='all'?'全部范围':key==='1'?'α 核心':key==='2'?'β 伴随':'其他';
+      const groupTitle=key==='all'?'全部范围':key==='1'?'α 核心':key==='2'?'β 伴随':key==='3'?'γ 自由':'其他';
       section.dataset.tier=key;
       section.append(el('h3','db-picker-group-title',groupTitle));
       const grid=el('div','db-picker-grid');
@@ -58,10 +58,10 @@ export function initGamePicker() {
         button.dataset.gameValue=option.value;
         button.setAttribute('aria-pressed',String(selected));
         button.style.setProperty('--picker-accent',ACCENTS[option.value]||'#9aadd3');
-        const prefix=option.value===''?'◎':option.value==='AZUR_PROMILIA'?'蓝':option.textContent.split(' · ')[0];
+        const prefix=option.value===''?'◎':option.value==='AZUR_PROMILIA'?'蓝':(game?.game_title||option.textContent).slice(0,1);
         const emblem=el('span','db-picker-emblem',prefix);emblem.setAttribute('aria-hidden','true');
         const labels=el('span','db-picker-labels');
-        labels.append(el('strong','',option.value===''?'全部游戏':game?.game_title||option.textContent),el('small','',option.value===''?'α 核心 / β 伴随':groupTitle));
+        labels.append(el('strong','',option.value===''?'全部游戏':game?.game_title||option.textContent),el('small','',option.value===''?'α 核心 / β 伴随 / γ 自由':groupTitle));
         const mark=el('span','db-picker-mark',selected?'✓':'›');mark.setAttribute('aria-hidden','true');
         button.append(emblem,labels,mark);
         button.addEventListener('click',()=>{

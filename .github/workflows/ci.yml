@@ -238,11 +238,11 @@ jobs:
             const cssResponse=await fetch(cssUrl,{cache:"no-store"});
             if(!cssResponse.ok)throw Error("Production font stylesheet failed: "+cssResponse.status);
             const css=await cssResponse.text();
-            const families=["HSR","ZZZ","WW","ENF","NTE","YYS","AZUR_PROMILIA"];
+            const families=["GUCC Card Title"];
             const faces=[...css.matchAll(/@font-face\s*\{[^}]*\}/g)].map(m=>m[0]);
             const resources=new Set();
             for(const family of families){
-              const matching=faces.filter(face=>face.includes("font-family:\"GUCC Title "+family+"\""));
+              const matching=faces.filter(face=>face.includes("font-family:\""+family+"\""));
               if(!matching.length)throw Error("Missing deployed title family: "+family);
             }
             for(const face of faces){
@@ -252,7 +252,7 @@ jobs:
                 resources.add(url.href);
               }
             }
-            if(resources.size<families.length)throw Error("Incomplete deployed title font set");
+            if(resources.size!==2)throw Error("Shared title font must have CJK and Latin resources");
             await Promise.all([...resources].map(async url=>{
               for(let attempt=0;attempt<4;attempt++){
                 const response=await fetch(url,{cache:"no-store"});

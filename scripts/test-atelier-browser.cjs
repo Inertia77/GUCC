@@ -79,7 +79,7 @@ const sizes = [
             heroBottom: heroRect.bottom,
             taskTop: taskRect?.top,
             enterHeight: enter?.getBoundingClientRect().height,
-            link: enter?.getAttribute("href"),
+            command: enter?.hasAttribute("data-gucc-command"),
             numberOfCards: cards.length,
             slotCount: cards.filter((c) => c.hasAttribute("data-hud-slot")).length,
             columns: getComputedStyle(document.querySelector(".launch-grid")).gridTemplateColumns.split(" ").length,
@@ -88,7 +88,11 @@ const sizes = [
         assert.equal(gameEntry.sceneHidden, "true", "Portal scene is decorative and inaccessible");
         assert.match(gameEntry.background, /gradient/, "Portal has an authored game scene");
         assert(gameEntry.enterHeight >= 44, "Portal main action meets touch target");
-        assert(gameEntry.link.includes("view=outcomes"), "Portal CTA opens the real project center");
+        assert(gameEntry.command, "Portal CTA opens shared command palette");
+        await p.locator(".hero-enter").click();
+        await p.locator("#guccCommandPalette[open]").waitFor();
+        assert(await p.locator("#guccCommandResults a").filter({hasText:"继续上次创作"}).isVisible());
+        await p.keyboard.press("Escape");
         assert.equal(await p.locator(".cp-orbit").count(),1,"One data-driven creator orbit");
         if(w===390){
           const icons=await p.evaluate(async()=>{

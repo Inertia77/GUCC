@@ -163,7 +163,7 @@
     more: {
       title: '系统与维护',
       hint: '低频入口',
-      items: [childRoutes.query, childRoutes.schema, childRoutes.setup]
+      items: [{icon:'⌕',label:'快速搜索',note:'跨模块搜索与快捷操作',href:'#guccCommandPalette',command:true},childRoutes.query, childRoutes.schema, childRoutes.setup]
     }
   };
 
@@ -457,6 +457,76 @@
     return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[key]}</svg>`;
   };
 
+  // Command palette deliberately uses existing authenticated pages and filters.
+  // It never reads private data directly or writes an unverified project context.
+  const creatorRoute = (view, extra = {}) => {
+    const u = new URL(creatorHome);
+    u.searchParams.set('view', view);
+    try {
+      const ctx = JSON.parse(localStorage.getItem('gucc_creator_active_context_v1') || '{}');
+      const valid = v => typeof v === 'string' && v.length > 0 && v.length <= 240 && !/[\u0000-\u001f\u007f/?#&<>]/.test(v);
+      if (valid(ctx.projectId)) {
+        u.searchParams.set('project', ctx.projectId);
+        if (valid(ctx.videoId)) u.searchParams.set('video', ctx.videoId);
+      }
+    } catch {}
+    for (const [key, value] of Object.entries(extra)) u.searchParams.set(key,value);
+    return u.href;
+  };
+  const initCommandPalette = () => {
+    if (document.getElementById('guccCommandPalette') || window.top !== window || !window.HTMLDialogElement) return;
+    const dialog = document.createElement('dialog');
+    dialog.id='guccCommandPalette'; dialog.className='gucc-command-palette';
+    dialog.setAttribute('aria-labelledby','guccCommandTitle');
+    dialog.innerHTML='<header><div><small>GUCC / COMMAND</small><h2 id="guccCommandTitle">快速搜索与操作</h2></div><button type="button" data-command-close aria-label="关闭搜索">关闭</button></header><input id="guccCommandQuery" type="search" autocomplete="off" placeholder="输入角色、阵容、机制、版本或功能…" aria-label="输入搜索词"><p class="gucc-command-note">搜索会进入相应数据库或资料库，不在这里复制私人资料。</p><nav id="guccCommandResults" aria-label="快捷操作"></nav>';
+    document.body.append(dialog);
+    const input=dialog.querySelector('input'),results=dialog.querySelector('nav');
+    const db=(tab,key,q,empty)=> {
+      const u=new URL('apps/command-center/',normalizedRoot);
+      u.search=new URLSearchParams({tab,...empty,[key]:q}).toString();return u.href;
+    };
+    const routes=[
+      ['角色','角色研究 · 角色名 / 查找','characters','cq',{cg:'',cgx:'',crs:'',cbs:''}],
+      ['阵容','阵容研究 · 成员 / 配队','parties','pq',{pg:'',pgx:'',ps:''}],
+      ['机制','机制百科 · 战斗 / 机制','mechanisms','mk',{mg:'',mt:'',mr:''}],
+      ['版本','版本与卡池 · 角色 / 排期','versions','vq',{vg:'',vgx:''}]
+    ];
+    function populate(){
+      const q=input.value.trim();
+      const records=routes.map(([label,note,tab,key,empty])=>({label:q?'搜索'+label+'：'+q:label+'数据库',note,url:()=>db(tab,key,q,empty)}));
+      const story=new URL('reference/story-library.html',normalizedRoot);if(q)story.searchParams.set('q',q);
+      records.push({label:q?'搜索剧情资料：'+q:'剧情资料库',note:'剧情 / 版本 / 角色',url:()=>story.href});
+      const actions=[
+        {label:'继续上次创作',note:'当前项目与视频 / 项目中枢',url:()=>creatorRoute('outcomes')},
+        {label:'打开创作工作台',note:'固定 Prompt / 灵活编排',url:()=>creatorRoute('creation')},
+        {label:'登记新选题',note:'快速录入视频想法',url:()=>creatorRoute('outcomes',{newProject:'1'})},
+        {label:'发布与复盘',note:'当前视频 / 发布资料',url:()=>creatorRoute('release')},
+        {label:'规则与资料',note:'创作规范 / 能力',url:()=>creatorRoute('knowledge')},
+        {label:'返回指挥台',note:'首页 / 星环',url:()=>normalizedRoot},
+        {label:'资源库',note:'外部资料 / Notion',url:()=>new URL('reference/resource-library.html',normalizedRoot).href},
+        {label:'系统指南',note:'维护 / 部署 / 设置',url:()=>new URL('docs/supabase-setup.html',normalizedRoot).href}
+      ];
+      const matched=actions.filter(a=>!q||(a.label+' '+a.note).toLowerCase().includes(q.toLowerCase()));
+      results.replaceChildren(...[...matched,...records].map(a=>{
+        const link=document.createElement('a');link.href=a.url();
+        const title=document.createElement('strong');title.textContent=a.label;
+        const note=document.createElement('small');note.textContent=a.note;
+        link.append(title,note);return link;
+      }));
+    }
+    let previous=null;
+    function open(){
+      if(dialog.open||document.body.classList.contains('is-locked')||document.querySelector('dialog[open]')||document.body.classList.contains('editor-open'))return;
+      previous=document.activeElement; input.value='';populate();dialog.showModal();input.focus();
+    }
+    dialog.querySelector('[data-command-close]').addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('close',()=>previous?.focus?.({preventScroll:true}));
+    input.addEventListener('input',populate);
+    input.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();results.querySelector('a')?.focus();}else if(e.key==='Enter'){e.preventDefault();results.querySelector('a')?.click();}});
+    results.addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();const links=[...results.querySelectorAll('a')],i=links.indexOf(document.activeElement);if(e.key==='ArrowUp'&&i===0)input.focus();else links[(i+(e.key==='ArrowDown'?1:-1)+links.length)%links.length]?.focus();});
+    document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!e.altKey){if(document.body.classList.contains('is-locked'))return;e.preventDefault();if(dialog.open)dialog.close();else open();}});
+    document.addEventListener('click',e=>{if(!e.target.closest('[data-gucc-command]'))return;e.preventDefault();open();});
+  };
   const enhance = () => {
     if (!document.body) return;
     ensureStyles();
@@ -467,6 +537,7 @@
     enhancePortalLaunch();
     enhanceCommandCenterFilters();
     enhanceWorkspaceNavigation();
+    initCommandPalette();
 
     const existingDock = document.querySelector('.gucc-shell-dock');
     if (existingDock?.dataset.shellVersion === '6') return;
@@ -528,7 +599,7 @@
         </div>
         <div class="gucc-shell-menu-grid">
           ${group.items.map((item) => `
-            <a class="gucc-shell-menu-item${item.active ? ' is-active' : ''}" href="${item.href}"${item.active ? ' aria-current="page"' : ''}>
+            <a class="gucc-shell-menu-item${item.active ? ' is-active' : ''}" href="${item.href}"${item.command?' data-gucc-command':''}${item.active ? ' aria-current="page"' : ''}>
               <b aria-hidden="true">${escapeHtml(item.icon)}</b>
               <span><strong>${escapeHtml(item.label)}</strong><small>${escapeHtml(item.note)}</small></span>
             </a>`).join('')}
@@ -549,6 +620,7 @@
         }
         return;
       }
+      if(event.target.closest('[data-gucc-command]')){closeMenu();return;}
       const trigger = event.target.closest('.gucc-shell-trigger');
       if (!trigger) return;
       event.preventDefault();

@@ -140,3 +140,39 @@ html:has(body.creator-os-page){scroll-padding-block:96px 110px}
     padding-top: 12px;
   }
 }
+
+/* Nexus learning controls: compact when closed, readable evidence when open. */
+body .nexus-learning{margin:0 0 12px;padding:0;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.nexus-learning>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;min-height:48px;font-weight:700;color:var(--ch-text,#f4f5ff)}
+.nexus-learning>summary::-webkit-details-marker{display:none}
+.nexus-learning>summary::after{content:"+";color:var(--ch-iris,#a6a3ff);font-size:18px;font-weight:400;flex:none}
+.nexus-learning[open]>summary::after{content:"−"}
+.nexus-learning[open]>summary{border-bottom:1px solid var(--line,#34384b)}
+.nexus-learning-body{padding:12px 16px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-width:0}
+.nexus-learning-status{margin:0;min-width:0;line-height:1.55;color:var(--muted,#b6bad0);font-size:13px}
+.nexus-learning-content{grid-column:1/-1;display:grid;gap:10px;min-width:0}
+.nexus-learning-content:empty{display:none}
+.nexus-learning-choice,.nexus-learning-card,.nexus-learning-form{padding:12px;border:1px solid var(--line,#34384b);border-radius:8px;background:rgba(255,255,255,.025);min-width:0}
+.nexus-learning-choice{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:8px;cursor:pointer}
+.nexus-learning-choice input[type="checkbox"]{width:18px;height:18px;min-height:0;accent-color:var(--ch-iris,#a6a3ff)}
+.nexus-learning-choice span{font-weight:650}
+.nexus-learning-choice p{grid-column:2;margin:0}
+.nexus-learning-choice p,.nexus-learning-card p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;color:var(--muted,#b6bad0)}
+.nexus-learning-card[data-status="ACCEPTED"]{border-left:3px solid #69c6a6}
+.nexus-learning-card[data-status="REJECTED"]{border-left:3px solid #8990aa}
+.nexus-learning-card[data-status="PROPOSED"]{border-left:3px solid #d4af70}
+.nexus-learning-card .button{margin:6px 8px 0 0}
+.nexus-learning-form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+.nexus-learning-form>strong,.nexus-learning-form>label:nth-of-type(n+3),.nexus-learning-form>button{grid-column:1/-1}
+.nexus-learning-form label{display:grid;gap:6px;min-width:0}
+.nexus-learning-form label span{font-size:12px;color:var(--muted,#b6bad0)}
+.nexus-learning-form :is(select,textarea){width:100%;min-width:0;max-width:100%}
+.nexus-learning-form textarea{min-height:88px;resize:vertical}
+.nexus-learning :is(button,summary,input,select,textarea):focus-visible{outline:2px solid var(--ch-iris,#a6a3ff);outline-offset:2px}
+@media(max-width:600px){
+ .nexus-learning-body,.nexus-learning-form{grid-template-columns:minmax(0,1fr)}
+ .nexus-learning-body{padding:10px}
+ .nexus-learning-refresh{justify-self:start}
+ .nexus-learning-form>label{grid-column:1/-1}
+ .nexus-learning .button{white-space:normal;max-width:100%;min-height:44px}
+}

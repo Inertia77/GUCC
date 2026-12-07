@@ -8,6 +8,7 @@
 
 - `story-library/00-index.md`
 - `story-library/90-maintenance-guide.md`
+- `story-library/91-coverage-audit-20261207.md`
 - `story-library/99-source-log.md`
 - `story-library/FILE_MANIFEST.md`
 - `story-library/README.md`

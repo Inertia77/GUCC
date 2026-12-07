@@ -845,7 +845,9 @@
 
   function interactionRate(snapshot) {
     if (!snapshot.views) return null;
-    const interactions = [snapshot.likes, snapshot.comments, snapshot.shares, snapshot.saves].reduce((sum, value) => sum + (Number(value) || 0), 0);
+    const values=[snapshot.likes,snapshot.comments,snapshot.shares,snapshot.saves];
+    if(values.some(value=>value==null||value===""||!Number.isFinite(Number(value))))return null;
+    const interactions=values.reduce((sum,value)=>sum+Number(value),0);
     return interactions / snapshot.views * 100;
   }
 
@@ -902,6 +904,7 @@
       `- 点赞 / 评论 / 分享 / 收藏：${formatMetric(snapshot.likes)} / ${formatMetric(snapshot.comments)} / ${formatMetric(snapshot.shares)} / ${formatMetric(snapshot.saves)}`,
       `- 互动率（本地计算）：${formatMetric(interactionRate(snapshot), "%")}`,
       `- 新增关注：${formatMetric(snapshot.followers)}`,
+      `- 正式发布关联：${snapshot.publicationId || "未关联"}`,
       `- 观察备注：${snapshot.note || "无"}`,
       ""
     ].join("\n");
@@ -913,13 +916,13 @@
       `- 项目简称：${state.project.shortName || ""}`,
       `- 游戏 / 主题：${state.project.game || ""}`,
       `- 计划发布时间：${state.common.publishAt || "未填写"} ${state.common.timezone || ""}`,
-      "", "## 正式发布记录", ""
+      "", "## 本地发布单登记（尚未代表云端正式发布）", ""
     ];
     enabledKeys().forEach((key) => {
       const execution = state.execution[key];
       lines.push(`- ${Rules.PLATFORMS[key].label}：${execution.status}｜${execution.postUrl || "未登记链接"}｜ID ${execution.postId || "未登记"}`);
     });
-    lines.push("", "## 数据快照", "");
+    lines.push("", "## 本地数据快照（保留发布关联；需核验云端同步）", "");
     if (state.snapshots.length) state.snapshots.forEach((snapshot) => lines.push(snapshotMarkdown(snapshot)));
     else lines.push("尚未录入数据。", "");
     if (includePrompt) {

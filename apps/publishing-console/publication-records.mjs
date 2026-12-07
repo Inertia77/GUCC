@@ -3,10 +3,11 @@ import {getSession,getAccessToken} from '../command-center/src/auth.js';
 const api=window.GuccPublishDrafts;
 const platformNames=window.GuccPublishingRules.PLATFORMS;
 const identities=d=>JSON.stringify([d?.project?.creatorProjectId||'',d?.project?.videoId||'']);
-let currentKey='',history=[],epoch=0,busy=false,pending=new Map();
+let currentKey='',history=[],epoch=0,busy=false,reviewBusy=false,pending=new Map();
 const msg=document.createElement('p');msg.className='publication-record-feedback';msg.setAttribute('role','status');
 document.querySelector('#executionList')?.after(msg);
-function say(value){msg.textContent=value;}
+const reviewMsg=document.createElement('p');reviewMsg.className='publication-record-feedback';reviewMsg.setAttribute('role','status');
+function say(value){msg.textContent=value;reviewMsg.textContent=value;}
 async function rpc(name,body){
  if(!getSession())throw Error('请先登录 GUCC，编辑仍保留在本浏览器');
  const token=await getAccessToken(),r=await fetch(CONFIG.SUPABASE_URL.replace(/\/+$/,'')+'/rest/v1/rpc/'+name,{
@@ -15,6 +16,28 @@ async function rpc(name,body){
 }
 function context(){const d=api.current();return {key:identities(d),projectId:d.project.creatorProjectId,videoId:d.project.videoId,draft:d};}
 function latest(platform){return history.find(p=>p.metadata?.platformKey===platform);}
+const reviewPanel=document.createElement('section');reviewPanel.className='panel publication-review-panel';reviewPanel.id='publicationReviewPanel';
+reviewPanel.setAttribute('aria-label','正式发布与云端复盘');
+document.querySelector('#view-review .review-layout')?.before(reviewPanel);
+const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])])):value;
+const same=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
+function reviewRows(){return history.filter(p=>p.status==='PUBLISHED').flatMap(p=>(Array.isArray(p.manual_review_snapshots)?p.manual_review_snapshots:[]).filter(s=>s?.publicationId===p.publication_id&&s.platform===p.metadata?.platformKey).map(s=>({publication:p,snapshot:s})));}
+function renderReviewStatus(){
+ const ctx=context(),ready=currentKey===ctx.key&&Boolean(ctx.projectId&&ctx.videoId);
+ const cloud=ready?reviewRows():[],local=ctx.draft.snapshots||[],synced=local.filter(s=>cloud.some(r=>same(r.snapshot,s))).length;
+ const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!=null)n.textContent=String(txt);if(cls)n.className=cls;return n};
+ const head=el('h3','发布与复盘 · 真实记录');
+ const summary=el('div',null,'publication-review-stats');
+ for(const [label,count] of [['正式发布平台',ready?new Set(history.filter(p=>p.status==='PUBLISHED').map(p=>p.metadata?.platformKey)).size:'—'],['本地快照',local.length],['云端快照',ready?cloud.length:'—'],['本地已核验同步',ready?synced:'—']]){
+  const card=el('div',null,'publication-review-stat');card.append(el('strong',count),el('small',label));summary.append(card);
+ }
+ const note=el('p',ready?(history.some(p=>p.status==='PUBLISHED')?'正式发布按人工登记的真实记录统计；本地快照须绑定正式发布后才能同步。':'尚无正式发布记录。先在逐平台执行中登记实际作品链接或 ID；历史草稿不等于已投稿。'):'尚未核验此视频云端发布记录；本地数据保留。','metric-note');
+ const refresh=el('button','重新核验云端','button subtle');refresh.type='button';refresh.disabled=reviewBusy;refresh.addEventListener('click',()=>void load());
+ const details=el('details');details.append(el('summary','云端复盘历史（'+cloud.length+' 条）'));
+ for(const {publication,snapshot} of cloud){const row=el('div',null,'publication-review-history');row.append(el('strong',platformNames[publication.metadata.platformKey]?.label||snapshot.platform),el('span',(snapshot.window||'自定义')+' · '+(snapshot.at||snapshot.capturedAt||'时间未登记')+' JST'),el('span','播放 '+(snapshot.views??'—')+' · 点赞 '+(snapshot.likes??'—')+' · 新增关注 '+(snapshot.followers??'—')));details.append(row);}
+ if(!cloud.length)details.append(el('p','暂无已核验的云端快照。'));
+ reviewPanel.replaceChildren(head,summary,note,refresh,details,reviewMsg);
+}
 function render(){
  document.querySelectorAll('[data-record-publication]').forEach(el=>el.remove());
  const ctx=context();
@@ -43,16 +66,17 @@ function render(){
  const selectedPlatform=document.querySelector('#snapshotPlatform')?.value;
  for(const row of history.filter(p=>p.status==='PUBLISHED'&&p.metadata?.platformKey===selectedPlatform))select.add(new Option(`${platformNames[row.metadata.platformKey]?.label} · ${row.post_id||row.post_url||row.publication_id} · ${new Date(row.created_at).toLocaleString('zh-CN',{timeZone:'Asia/Tokyo'})}`,row.publication_id));
  if([...select.options].some(o=>o.value===previous))select.value=previous;
+ renderReviewStatus();
 }
 async function load(){
  const ctx=context(),run=++epoch;if(!ctx.projectId||!ctx.videoId){currentKey=ctx.key;history=[];render();return;}
- if(!getSession()){say('登录后可以登记正式发布结果；当前发布单保留在本机');return;}
+ if(!getSession()){currentKey='';history=[];render();say('登录后可以登记正式发布结果；当前发布单保留在本机');return;}
  try{
   const rows=await rpc('creator_publication_history',{p_project_id:ctx.projectId,p_video_id:ctx.videoId});
   if(run!==epoch||context().key!==ctx.key)return;
   if(!Array.isArray(rows)||rows.some(r=>r.project_id!==ctx.projectId||r.video_id!==ctx.videoId))throw Error('云端发布记录身份不匹配');
   history=rows;currentKey=ctx.key;render();
- }catch(e){if(run===epoch)say(e.message);}
+ }catch(e){if(run===epoch){currentKey='';history=[];render();say(e.message);}}
 }
 async function record(platform){
  if(busy)return;const ctx=context(),ex=ctx.draft.execution[platform];
@@ -71,20 +95,27 @@ async function record(platform){
 }
 const syncReview=document.createElement('button');syncReview.type='button';syncReview.className='button subtle';syncReview.textContent='同步已关联的复盘快照';document.querySelector('#snapshotForm')?.after(syncReview);
 syncReview.addEventListener('click',async()=>{
- const ctx=context(),snapshots=ctx.draft.snapshots.filter(s=>s.publicationId);syncReview.disabled=true;
+ if(reviewBusy)return;
+ const ctx=context(),snapshots=ctx.draft.snapshots.filter(s=>s.publicationId);
+ if(currentKey!==ctx.key){say('请先核验此视频的云端发布记录');return;}
+ reviewBusy=true;syncReview.disabled=true;
  try{
   for(const snapshot of snapshots){
    if(!history.some(p=>p.publication_id===snapshot.publicationId&&p.status==='PUBLISHED'&&p.metadata?.platformKey===snapshot.platform))throw Error('快照关联的发布记录或平台不匹配');
    await rpc('creator_record_performance',{p_project_id:ctx.projectId,p_video_id:ctx.videoId,p_publication_id:snapshot.publicationId,p_snapshot:snapshot});
   }
-  say(snapshots.length?`已核对并同步 ${snapshots.length} 条复盘快照`:'请先选择正式发布记录，再录入快照');
+  if(context().key!==ctx.key)return;
+  await load();
+  if(context().key!==ctx.key)return;
+  const verified=currentKey===ctx.key&&snapshots.every(s=>reviewRows().some(r=>same(r.snapshot,s)));
+  say(snapshots.length?(verified?`云端回读确认 ${snapshots.length} 条复盘快照`:'已提交快照，但云端回读尚未确认，请重新核验'):'请先选择正式发布记录，再录入快照');
  }catch(e){say('复盘同步未完成：'+e.message+'。本地快照已保留。');}
- finally{syncReview.disabled=false;}
+ finally{reviewBusy=false;syncReview.disabled=false;renderReviewStatus();}
 });
 document.querySelector('#snapshotPlatform')?.addEventListener('change',render);
 let timer;window.addEventListener('gucc-publish-draft-saved',()=>{
  const changed=context().key!==currentKey;
- if(changed){history=[];render();}
+ if(changed){currentKey='';history=[];render();}else renderReviewStatus();
  clearTimeout(timer);timer=setTimeout(load,changed?0:500);
 });
 await load();

@@ -394,3 +394,6 @@ td strong { color: var(--text); }
 /* Publishing Console owns manual accounting controls. */
 .publication-record-actions{grid-column:1 / -1;display:flex;align-items:center;flex-wrap:wrap;gap:10px;min-width:0;border-top:1px solid var(--line, #33443f);padding-top:12px}
 .publication-record-actions small,.publication-record-feedback{overflow-wrap:anywhere;color:var(--muted,#adc0b8);line-height:1.6}
+
+/* Nexus publication review: local draft, formal publication and verified cloud history remain distinct. */
+.publication-review-panel{margin:0 0 14px}.publication-review-panel h3{margin:0 0 12px}.publication-review-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.publication-review-stat{display:grid;gap:4px;padding:12px 8px;border:1px solid #748cab55;border-radius:8px}.publication-review-stat strong{font-size:24px;font-variant-numeric:tabular-nums}.publication-review-stat small{font-size:12px;opacity:.85}.publication-review-panel details{margin-top:10px}.publication-review-history{display:grid;gap:4px;border-top:1px solid #748cab44;padding:10px 0;overflow-wrap:anywhere}.publication-review-history span{font-size:12px}.publication-review-panel .publication-record-feedback{min-height:1.4em;font-size:12px}@media(max-width:540px){.publication-review-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}

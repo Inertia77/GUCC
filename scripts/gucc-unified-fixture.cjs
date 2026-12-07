@@ -74,6 +74,7 @@ function fixture() {
     }
   };
 
+  const reviewPublication={project_id:"A",video_id:"FIONI",publication_id:"fixture-publication",status:"PUBLISHED",metadata:{platformKey:"bilibili"},post_id:"fixture-post",created_at:"2026-12-01T00:00:00Z",manual_review_snapshots:[]};
   async function install(context) {
     const guard = await fs.readFile(
         path.join(root, "assets/access-guard.js"),
@@ -145,6 +146,15 @@ function fixture() {
               },
             },
           });
+        }
+        if(name==="rpc/creator_publication_history"){
+          const pub=reviewPublication;
+          return route.fulfill({json:data.p_project_id==="A"&&data.p_video_id==="FIONI"?[pub]:[]});
+        }
+        if(name==="rpc/creator_record_performance"){
+          if(data.p_project_id!=="A"||data.p_video_id!=="FIONI"||data.p_publication_id!==reviewPublication.publication_id)return route.fulfill({status:403,json:{message:"PUBLISHED_RECORD_REQUIRED"}});
+          if(!reviewPublication.manual_review_snapshots.some(s=>s.id===data.p_snapshot.id))reviewPublication.manual_review_snapshots.push(structuredClone(data.p_snapshot));
+          return route.fulfill({json:{publication_id:data.p_publication_id,report:data.p_snapshot}});
         }
         if (name === "creator_os_publish_drafts")
           return route.fulfill({ json: [] });

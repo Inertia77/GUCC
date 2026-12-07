@@ -245,6 +245,34 @@ const {fixture}=require("./gucc-unified-fixture.cjs");
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    await ctx.close();
   }
+  // Learning loop: isolated evidence, explicit human review, accepted-only reuse.
+  {
+   const F=fixture(),ctx=await b.newContext({serviceWorkers:"block",viewport:{width:1440,height:900}});await F.install(ctx);await ctx.grantPermissions(["clipboard-read","clipboard-write"]);
+   const rows=[{learning_id:"accepted-1",project_id:"B",performance_report_id:"report-other",status:"ACCEPTED",learning_key:"fixture-accepted",category:"开头",proposal:{recommendation:"先讲结论"}},{learning_id:"rejected-1",project_id:"B",performance_report_id:"report-other",status:"REJECTED",learning_key:"fixture-rejected",category:"开头",proposal:{recommendation:"不可复用"}}];
+   const calls=[];
+   await ctx.route("**/functions/v1/creator-project-api",async route=>{
+    const req=route.request().postDataJSON();calls.push(req);
+    if(req.action==="acceptedLearnings")return route.fulfill({json:{learnings:rows}});
+    if(req.action==="getProject")return route.fulfill({json:{project:{project_id:req.projectId},publications:[{publication_id:"pub1",video_id:"FIONI",status:"PUBLISHED"},{publication_id:"pub2",video_id:"SEVERIAN",status:"PUBLISHED"}],performanceReports:[{project_id:"A",publication_id:"pub1",performance_report_id:"report1",report_key:"本视频报告"},{project_id:"A",publication_id:"pub2",performance_report_id:"report2",report_key:"其他视频报告"}],learnings:rows}});
+    if(req.action==="saveLearningProposal"){rows.push({learning_id:"proposal1",project_id:req.projectId,performance_report_id:req.performanceReportId,status:"PROPOSED",learning_key:req.learningKey,category:req.category,proposal:req.proposal});return route.fulfill({json:{humanReviewRequired:true}});}
+    if(req.action==="reviewLearning"){assert.equal(req.humanConfirmed,true);assert.equal(req.source,"human_ui");rows.find(x=>x.learning_id===req.learningId).status=req.decision;return route.fulfill({json:{ok:true}});}
+    return route.fulfill({status:404,json:{error:"unmocked action"}});
+   });
+   const p=await ctx.newPage();const failures=[];p.on("pageerror",e=>failures.push(e.message));p.on("dialog",d=>d.accept());
+   await p.goto(F.origin+"/apps/video-workspace/production-system/?project=A&video=FIONI&view=release");
+   await p.waitForFunction(()=>window.GuccCreatorContext?.read().videoId==="FIONI");
+   const review=p.locator("#creatorLearningReview");await review.locator("summary").click();
+   await review.getByLabel("关联正式复盘报告").waitFor();assert.equal(await review.getByLabel("关联正式复盘报告").locator("option").count(),1);
+   await review.getByLabel("观察证据").fill("真实报告的指标与限制");await review.getByLabel("经验提案").fill("开头先给结论");
+   await review.getByRole("button",{name:"保存待审核经验"}).click();await review.getByRole("button",{name:"接受经验",exact:true}).click();
+   await review.getByText("选题 · ACCEPTED",{exact:true}).waitFor();
+   assert.equal(calls.find(x=>x.action==="saveLearningProposal").performanceReportId,"report1");
+   await p.locator('.os-nav [data-view="creation"]').click();const reuse=p.locator("#creatorLearningReuse");await reuse.locator("summary").click();
+   await reuse.getByText("先讲结论",{exact:false}).waitFor();assert.equal(await reuse.getByText("fixture-rejected",{exact:false}).count(),0);
+   await reuse.locator('input[type="checkbox"]').first().check();await reuse.getByRole("button",{name:"复制所选经验至创作 Prompt"}).click();await reuse.getByText("已复制 1 条经验",{exact:false}).waitFor();
+   const copied=await p.evaluate(()=>navigator.clipboard.readText());assert(copied.includes("先讲结论")&&!copied.includes("不可复用"));
+   assert.deepEqual(failures,[]);await ctx.close();
+  }
   console.log("Four-workspace browser acceptance passed: desktop/mobile, fixed cover assistant, flexible flow, release review, reference tabs.");
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

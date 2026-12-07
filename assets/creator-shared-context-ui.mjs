@@ -1157,12 +1157,17 @@ const dialog = element("dialog", { className: "gcc-sheet gcc-dialog" }),
   form = element("form"),
   dialogTitle = element("h2"),
   nameInput = element("input", { required: true, maxLength: 240 }),
+  ideaInput = element("textarea",{placeholder:"选填：目标、切入点、限制",rows:3}),
+  serverInput = element("input",{placeholder:"例如：国际服"}),
+  typeInput = element("select"),
   gameInput = element("input", { placeholder: "例如：绝区零" }),
   versionInput = element("input", { placeholder: "例如：3.3" }),
   idInput = element("input", {
     placeholder: "留空自动生成；旧分支请输入原标识",
   }),
   dialogMessage = element("p");
+for(const [id,label] of [["UNKNOWN","未定"],["guide","正式攻略"],["mechanism","机制专题"],["rotation","实战/排轴"],["preview","前瞻解析"],["decision","抽卡/决策"],["story","人物/剧情"],["creative","创意内容"],["rerun","复刻重评"]])typeInput.append(option(id,label));
+const ideaField=field("视频想法（选填）",ideaInput),serverField=field("区服（选填）",serverInput),typeField=field("类型（选填）",typeInput),advanced=button("高级立项 / 详细编排 ↗",()=>{dialog.close();if(window.GuccCreatorOS?.openAdvancedProject)window.GuccCreatorOS.openAdvancedProject();else location.href=new URL(pages.creator+"?advancedProject=1",base).href;});
 const gameField = field("游戏", gameInput),
   versionField = field("版本", versionInput),
   idField = field("视频标识", idInput);
@@ -1170,8 +1175,12 @@ let adding = false;
 form.append(
   dialogTitle,
   field("名称", nameInput),
+  ideaField,
   gameField,
   versionField,
+  serverField,
+  typeField,
+  advanced,
   idField,
   dialogMessage,
   element("div", { className: "gcc-actions" }, [
@@ -1193,6 +1202,8 @@ function openCreation(isVideo, legacy = "") {
   dialogTitle.textContent = isVideo
     ? "添加视频 · 保留原有制作记录"
     : "创建统一创作项目";
+  ideaField.hidden=serverField.hidden=typeField.hidden=advanced.hidden=isVideo;
+  nameInput.maxLength=isVideo?240:160;
   gameField.hidden = isVideo;
   versionField.hidden = isVideo;
   idField.hidden = !isVideo;
@@ -1201,7 +1212,7 @@ function openCreation(isVideo, legacy = "") {
   idInput.value = legacy;
   dialogMessage.textContent = legacy
     ? "此标识来自旧流程。核对视频身份后登记，旧节点、Lock 与文件不会被改写。"
-    : "只需创建一次，各创作工具共用这个项目。";
+    : "填写项目名称即可创建，默认建立第一条视频与六项成果。各创作工具共享此项目。";
   dialog.showModal();
 }
 async function orchestrator() {
@@ -1271,9 +1282,10 @@ form.addEventListener("submit", async (event) => {
       const p = O.createProject({
         projectId,
         name: nameInput.value.trim(),
-        idea: nameInput.value.trim(),
+        idea: ideaInput.value.trim()||nameInput.value.trim(),
         game: gameInput.value.trim(),
         version: versionInput.value.trim(),
+        server:serverInput.value.trim(),productType:typeInput.value,
         workflowMode: "six",
         videos: [{ videoId, branch: videoId, name: nameInput.value.trim() }],
       });
@@ -1405,6 +1417,8 @@ window.GuccCreatorWorkspace = {
 window.GuccCreatorContextUI = {
   reload: load,
   openSwitcher,
+  openNewProject:()=>{if(!getSession()&&window.GuccCreatorOS?.openAdvancedProject)return window.GuccCreatorOS.openAdvancedProject();openCreation(false);},
+  openAddVideo:async id=>{if(!getSession()||!id)return;await load({projectId:id,videoId:""});if(project.value===id&&snapshot)openCreation(true);else openSwitcher();},
   openOutcome,
   selected: () => ({ projectId: project.value, videoId: video.value }),
 };
@@ -1436,3 +1450,5 @@ window.addEventListener("gucc:creator-cloud-ready", () => {
   if (!active.projectId) void load();
 });
 void load();
+
+window.dispatchEvent(new CustomEvent("gucc:creator-context-ui-ready"));

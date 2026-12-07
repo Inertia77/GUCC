@@ -35,7 +35,7 @@ function projectCard(p){
     '<strong>'+esc(p.name)+'</strong><span class="cp-project-next">下一步：'+esc(task?.title||"查看项目")+(task?.videoId?' · '+esc(task.reason):"")+'</span></div>'+
     '<div class="cp-project-side"><strong class="cp-project-percent">'+(progress===null?"—":progress+"%")+'</strong><span>'+(total?"正式成果 "+done+"/"+total:"待登记视频")+'</span>'+
     (total?'<div class="cp-progress"><i style="width:'+progress+'%"></i></div>':"")+
-    '<small>更新 '+esc(date(p.updatedAt))+'</small></div><div class="cp-project-actions"><button type="button" class="cp-focus-project" data-orbit-focus="'+esc(p.projectId)+'" aria-pressed="'+(orbitFocus===p.projectId)+'" aria-label="聚焦 '+esc(p.name)+' 的星轨" title="聚焦星轨">◎</button><a class="cp-open-project" href="'+workspace+'?'+esc(params.toString())+'" aria-label="打开 '+esc(p.name)+'">↗</a></div></article>';
+    '<small>更新 '+esc(date(p.updatedAt))+'</small></div><div class="cp-project-actions"><button type="button" class="cp-focus-project" data-orbit-focus="'+esc(p.projectId)+'" aria-pressed="'+(orbitFocus===p.projectId)+'" aria-label="聚焦 '+esc(p.name)+' 的星轨" title="聚焦星轨">◎</button><a class="cp-open-project cp-rename-project" href="'+workspace+'?project='+encodeURIComponent(p.projectId)+'&amp;view=outcomes&amp;editProject=1" aria-label="修改 '+esc(p.name)+' 的标题" title="修改项目标题">✎</a><a class="cp-open-project" href="'+workspace+'?'+esc(params.toString())+'" aria-label="打开 '+esc(p.name)+'">↗</a></div></article>';
 }
 function orbitDial(model){
   const {selected,activeCount,focusName,tracks,groups,page}=model;

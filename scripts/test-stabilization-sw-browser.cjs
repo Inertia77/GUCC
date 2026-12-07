@@ -4,6 +4,18 @@ const {chromium}=require('playwright-core'),{build,stamp}=require('./build-pages
 (async()=>{
  const out=path.resolve('tmp/stabilization-sw'),shaA='a'.repeat(40),shaB='b'.repeat(40);await fsp.mkdir(out,{recursive:true});
  build(path.join(out,'old'),shaA);build(path.join(out,'new'),shaB);
+ // Contract: every directly linked local code asset of the four primary entry pages
+ // must match an exact installed release URL, not merely a path without its version.
+ const builtWorker=fs.readFileSync(path.join(out,'new/sw.js'),'utf8');
+ const shellSection=builtWorker.match(/const APP_SHELL = \[([\s\S]*?)\n\];/)[1];
+ const installed=new Set([...shellSection.matchAll(/"([^"]+)"/g)].map(m=>new URL(m[1],'https://gucc.test/').href));
+ for(const entry of ['index.html','apps/video-workspace/production-system/index.html','apps/publishing-console/index.html','reference/story-library.html']){
+  const html=fs.readFileSync(path.join(out,'new',entry),'utf8');
+  for(const m of html.matchAll(/(?:src|href)="([^"]+\.(?:m?js|css)(?:\?[^"]*)?)"/g)){
+   const url=new URL(m[1],'https://gucc.test/'+entry);
+   if(url.origin==='https://gucc.test')assert(installed.has(url.href),'Missing exact current entry asset: '+entry+' → '+url.href);
+  }
+ }
  const oldManifest=JSON.parse(fs.readFileSync(path.join(out,'old/manifest.webmanifest'),'utf8'));
  const newManifest=JSON.parse(fs.readFileSync(path.join(out,'new/manifest.webmanifest'),'utf8'));
  assert.deepEqual(oldManifest.icons,newManifest.icons,'Unchanged artwork must not trigger identity updates across releases');
@@ -81,7 +93,7 @@ const {chromium}=require('playwright-core'),{build,stamp}=require('./build-pages
   assert.equal(offlineManifest.description,newManifest.description,'Manifest remains readable offline');
   assert(await page.evaluate(async url=>(await fetch(url)).ok,iconPath),'Brand icon remains available offline');
   const offlineCode=await page.evaluate(async()=>{const r=await fetch('/assets/creator-portal-core.mjs?release='+'b'.repeat(40));return {ok:r.ok,text:await r.text()}});assert(offlineCode.ok);assert(offlineCode.text.includes('confirmedDeliverables'));
-  for(const asset of ['apps/publishing-console/publication-records.mjs?v=1&release='+shaB,'apps/command-center/src/date-window.mjs?release='+shaB]){
+  for(const asset of ['apps/publishing-console/publication-records.mjs?v=1&release='+shaB,'apps/command-center/src/date-window.mjs?release='+shaB,'apps/video-workspace/production-system/creator-learning-loop.mjs?v=1&release='+shaB,'apps/publishing-console/styles.css?v=2&release='+shaB,'reference/story-library/story-library/91-coverage-audit-20261207.md']){
    const available=await page.evaluate(async asset=>(await fetch('/'+asset)).ok,asset);assert(available,'new module missing from offline shell: '+asset);
   }
   await fsp.writeFile(path.join(out,'results.json'),JSON.stringify({old:shaA,current:shaB,upgrade:'passed',offline:'passed',draftPreserved:true,exactReleaseStyleNetworkRequests:0,mismatchedReleaseUsesNetwork:true},null,2));

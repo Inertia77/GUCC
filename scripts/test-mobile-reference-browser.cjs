@@ -74,6 +74,24 @@ let browser;
   }
  }
  if(verify){
+  // Slow catalog must not gate reading or overwrite a newer selection.
+  let releaseCatalog, catalogSeen=false;const gate=new Promise(resolve=>{releaseCatalog=resolve});
+  const delayed=async route=>{catalogSeen=true;await gate;await route.fallback();};
+  await c.route('**/FILE_MANIFEST.md?catalog=*',delayed);
+  try{
+   await p.setViewportSize({width:390,height:844});
+   await p.goto('https://gucc.test/reference/story-library.html?doc=games/zenless-zone-zero/README.md');
+   await p.waitForFunction(()=>document.querySelector('#doc h1')?.textContent.includes('绝区零'));
+   assert(catalogSeen,'Live manifest request must run in parallel');
+   await p.locator('#libraryNavToggle').click();
+   await p.locator('#search').fill('世界观总览');
+   await p.locator('.doc-link[data-path*="zenless-zone-zero/00-overview.md"]').click();
+   await p.waitForFunction(()=>document.querySelector('#doc h1')&&document.querySelector('#readerPath').textContent.includes('00-overview.md'));
+   releaseCatalog();
+   await p.waitForFunction(()=>document.querySelector('#catalogNote').textContent.includes('新文件优先显示正文标题'));
+   assert.match(await p.locator('#readerPath').textContent(),/zenless-zone-zero\/00-overview\.md/);
+   assert.match(new URL(p.url()).searchParams.get('doc'),/zenless-zone-zero\/00-overview\.md/);
+  }finally{releaseCatalog();await c.unroute('**/FILE_MANIFEST.md?catalog=*',delayed);}
   await p.setViewportSize({width:390,height:844});await go('story');
   await p.locator('#libraryNavToggle').click();assert.equal(await p.locator('#libraryNavToggle').getAttribute('aria-expanded'),'true');await shot('story-catalog-390');
   await p.locator('#search').fill('时间线');const target=p.locator('.doc-link').filter({hasText:'时间线'}).first();await target.click();await p.waitForFunction(()=>document.querySelector('#readerTitle').textContent.includes('时间线'));assert.equal(await p.locator('#libraryNavToggle').getAttribute('aria-expanded'),'false');await shot('story-reading-390');

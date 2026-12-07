@@ -8,7 +8,7 @@ const root=path.resolve(__dirname,'..');
   await db.exec(fs.readFileSync(path.join(__dirname,'fixtures/stabilization-schema.sql'),'utf8'));
   const migrations=['20261024143442_creator_os_stabilization.sql','20261024143448_creator_manual_publication_records.sql','20261024143502_creator_identity_guard.sql'];
   for(const f of migrations)await db.exec(fs.readFileSync(path.join(root,'supabase/migrations',f),'utf8'));
-  await db.exec(fs.readFileSync(path.join(root,'supabase/sql/creator_video_title_rename.sql'),'utf8'));
+  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261207135624_creator_video_title_rename.sql'),'utf8'));
   const owner='00000000-0000-4000-8000-000000000001',other='00000000-0000-4000-8000-000000000002';
   await db.exec(`insert into auth.users values('${owner}'),('${other}'); insert into public.app_users(user_id,email) values('${owner}','owner@example.invalid');
    insert into public.creator_projects(project_id,owner_user_id,name,project_type,current_state) values('P','${owner}','Local test','STANDARD_VIDEO','IDEA');

@@ -57,6 +57,8 @@ function readJSON(k, f = {}) {
 const owner = () => getSession()?.user?.id || "local";
 const draftStore = () => `gucc_outcome_editor_${owner()}`;
 const recentKey = () => `gucc_creator_recents_${owner()}`;
+const lastVideoKey=()=>`gucc_creator_last_video_${owner()}`;
+const lastVideoFor=id=>readJSON(lastVideoKey(),{})[id]||"";
 async function request(path, { method = "GET", body, headers = {} } = {}) {
   const token = await getAccessToken();
   const r = await fetch(API + path, {
@@ -1043,7 +1045,8 @@ function populateProjects(selected = project.value) {
   project.value = list.some((p) => p.projectId === selected) ? selected : "";
 }
 search.addEventListener("input", () => populateProjects());
-async function selectProject(id, requested = "") {
+async function selectProject(id, requested = undefined) {
+  if(requested===undefined)requested=lastVideoFor(id);
   const ticket = ++selectionEpoch;
   apply.disabled = true;
   snapshot = null;
@@ -1137,6 +1140,7 @@ async function activate({ automatic = false } = {}) {
         ...readJSON(recentKey(), []).filter((x) => x !== ctx.projectId),
       ].slice(0, 12);
       localStorage.setItem(recentKey(), JSON.stringify(recent));
+      if(ctx.videoId){const remembered=readJSON(lastVideoKey(),{});remembered[ctx.projectId]=ctx.videoId;localStorage.setItem(lastVideoKey(),JSON.stringify(remembered));}
     }
     await loadOutcomes(ctx);
     status.textContent = ctx.projectId
@@ -1336,7 +1340,7 @@ async function load(desired) {
         ? saved
         : C.clean({});
     project.value = wanted.projectId;
-    await selectProject(wanted.projectId, wanted.videoId);
+    await selectProject(wanted.projectId, wanted.videoId||lastVideoFor(wanted.projectId));
     if (ticket !== listingEpoch) return;
     linksFor(wanted);
     if (wanted.projectId) await activate({ automatic: true });
@@ -1418,7 +1422,7 @@ window.GuccCreatorContextUI = {
   reload: load,
   openSwitcher,
   openNewProject:()=>{if(!getSession()&&window.GuccCreatorOS?.openAdvancedProject)return window.GuccCreatorOS.openAdvancedProject();openCreation(false);},
-  openAddVideo:async id=>{if(!getSession()||!id)return;await load({projectId:id,videoId:""});if(project.value===id&&snapshot)openCreation(true);else openSwitcher();},
+  openAddVideo:async id=>{if(!getSession()||!id)return;await load({projectId:id,videoId:lastVideoFor(id)});if(project.value===id&&snapshot)openCreation(true);else openSwitcher();},
   openOutcome,
   selected: () => ({ projectId: project.value, videoId: video.value }),
 };

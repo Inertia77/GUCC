@@ -74,7 +74,7 @@
         <div class="outcomes-methods"><button type="button" class="button secondary" id="boardFixedPrompt">开始制作 · 选择方式 ↗</button><button type="button" class="button ghost" id="boardDynamicPrompt">灵活编排 ↗</button></div>
       </div>
       <div class="outcomes-toolbar">
-        <div class="outcome-project-picker"><div class="outcome-title-row"><label for="outcomeProjectSelect">当前项目</label><button type="button" id="outcomeRenameProject" class="text-action" aria-label="修改当前项目标题" title="修改项目标题" disabled>✎ 改名</button></div><select id="outcomeProjectSelect" aria-label="选择管理的项目"></select></div>
+        <div class="outcome-project-picker"><label for="outcomeProjectSelect">当前项目</label><div class="outcome-title-row"><select id="outcomeProjectSelect" aria-label="选择管理的项目"></select><button type="button" id="outcomeRenameProject" class="text-action" aria-label="修改当前项目标题" title="修改项目标题" disabled>✎</button></div></div>
         <div class="outcomes-project-meta" id="outcomeProjectMeta" aria-live="polite"></div>
         <button class="button primary" type="button" id="outcomeNewProject">＋ 新建项目</button>
         <details class="outcomes-more">
@@ -87,7 +87,7 @@
       </div>
       <nav id="activeProjectTabs" class="active-project-tabs" aria-label="切换进行中项目" hidden></nav>
       <div class="outcomes-video-line"><span class="micro">当前视频</span><div class="outcomes-video-tabs" id="outcomeVideoTabs" role="group" aria-label="选择视频"></div>
-        <button class="text-action" type="button" id="outcomeVideoStyleBtn" disabled>✦ 剪辑风格</button><button class="text-action" type="button" id="outcomeAddVideo">＋ 登记视频 ↗</button>
+        <button class="text-action" type="button" id="outcomeRenameVideo" aria-label="修改当前视频标题" title="修改当前视频标题" disabled>✎ 改名</button><button class="text-action" type="button" id="outcomeVideoStyleBtn" disabled>✦ 剪辑风格</button><button class="text-action" type="button" id="outcomeAddVideo">＋ 登记视频 ↗</button>
       </div>
       <section class="creator-next-panel" id="outcomeNextAction" aria-label="下一步建议" aria-live="polite">
         <div class="creator-next-copy"><span class="micro">NEXT / CURRENT VIDEO</span><h3>正在读取项目状态</h3><p>仅以已经核验的正式成果状态提供下一步操作。</p></div>
@@ -381,6 +381,7 @@
   </form>
 </dialog>
 
+<dialog id="renameVideoDialog" aria-label="修改视频标题"><form id="renameVideoForm" class="dialog-card"><div class="panel-head"><h2>修改视频标题</h2><button type="button" data-close-rename-video class="icon-button" aria-label="关闭">×</button></div><p>仅修改显示名称，视频 ID、成果、制作记录、文件路径和锁定状态保持原样。</p><label>视频标题<input id="renameVideoName" name="name" maxlength="240" required></label><footer><button type="button" data-close-rename-video class="button ghost">取消</button><button type="submit" class="button primary">保存修改</button></footer></form></dialog>
 <dialog id="editProjectDialog" aria-label="编辑项目资料">
   <form id="editProjectForm" class="dialog-card">
     <div class="panel-head">

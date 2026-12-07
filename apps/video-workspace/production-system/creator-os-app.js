@@ -323,7 +323,7 @@ function projectVideos(p){
   const videos=Outcomes.videos(p);
   for(const row of portfolioVideos.get(p?.projectId)||[]){
     const found=videos.find(v=>v.key===row.video_id||v.branch===row.legacy_branch);
-    if(found){found.key=row.video_id;found.inferred=false;found.name=row.title||found.name;}
+    if(found){const explicit=(p?.videos||[]).find(v=>v.videoId===row.video_id);const renamed=(p?.history||[]).some(h=>h.action==="VIDEO_TITLE_EDITED"&&h.videoId===row.video_id&&h.name===explicit?.name);found.key=row.video_id;found.inferred=false;found.name=(renamed?explicit?.name:row.title)||found.name;}
     else videos.push({key:row.video_id,branch:row.legacy_branch||row.video_id,name:row.title||row.video_id});
   }
   return videos;
@@ -493,6 +493,7 @@ function renderOutcomeBoard(){
   const selectedProject=current();
   $("outcomePendingToggle").disabled=true;
   $("outcomeRenameProject").disabled=!selectedProject||Boolean(selectedProject.deletedAt);
+  $("outcomeRenameVideo").disabled=true;
   renderActiveProjectTabs();
   $("outcomeFoldersBtn").disabled=!selectedProject||selectedProject.status==="TEST_FIXTURE"||Boolean(selectedProject.deletedAt);
   const sel=$("outcomeProjectSelect");
@@ -530,6 +531,7 @@ function renderOutcomeBoard(){
     window.GuccCreatorContext?.set({projectId:p.projectId,videoId:v?.inferred?"":v?.key||""});
     rememberPosition();renderOutcomeBoard();
   }));
+  $("outcomeRenameVideo").disabled=!video||Boolean(video.inferred||p.deletedAt||p.archivedAt)||!(p.videos||[]).some(v=>v.videoId===video.key);
   $("outcomeAddVideo").disabled=Boolean(p.deletedAt||p.archivedAt);
   $("outcomeVideoStyleBtn").disabled=!video||Boolean(p.deletedAt||p.archivedAt);
   if(!video){
@@ -1164,6 +1166,9 @@ window.addEventListener("gucc:workspace-project-created",e=>{portfolioEpoch++;po
 function openUnifiedNewProject(){const ui=window.GuccCreatorContextUI;if(ui?.openNewProject)ui.openNewProject();else $("createDialog").showModal();}
 $("outcomeNewProject").addEventListener("click",openUnifiedNewProject);
 $("outcomeRenameProject").addEventListener("click",openProjectEditor);
+$("outcomeRenameVideo").addEventListener("click",()=>{const p=current(),v=outcomeVideo(p);if(!p||!v||v.inferred||p.archivedAt||p.deletedAt)return;const d=$("renameVideoDialog");d.dataset.projectId=p.projectId;d.dataset.videoId=v.key;d.dataset.original=v.name;$("renameVideoName").value=v.name;d.showModal();});
+$("renameVideoDialog").querySelectorAll("[data-close-rename-video]").forEach(b=>b.addEventListener("click",()=>$("renameVideoDialog").close()));
+$("renameVideoForm").addEventListener("submit",e=>{e.preventDefault();const d=$("renameVideoDialog"),p=current(),v=outcomeVideo(p);if(!p||p.projectId!==d.dataset.projectId||v?.key!==d.dataset.videoId||v.name!==d.dataset.original||p.deletedAt||p.archivedAt)return notify("视频已变化，请重新打开");const name=$("renameVideoName").value.trim();if(!name)return;const record=(p.videos||[]).find(x=>x.videoId===v.key);if(!record)return notify("请先核对正式视频身份");if(v.name!==name){record.name=name;p.history||=[];p.history.push({at:new Date().toISOString(),action:"VIDEO_TITLE_EDITED",videoId:v.key,name});save();render();notify("视频名称已保存本机，正在尝试云同步");}d.close();});
 $("outcomeAddVideo").addEventListener("click",()=>{const p=current();if(!p||p.deletedAt||p.archivedAt)return;const ui=window.GuccCreatorContextUI;if(ui?.openAddVideo)void ui.openAddVideo(p.projectId);else $("addVideoDialog").showModal();});
 $("outcomeVideoStyleBtn").addEventListener("click",()=>{
   const p=current(),video=p&&outcomeVideo(p);
@@ -1237,7 +1242,7 @@ $("archiveCurrentProject").addEventListener("click",()=>{
 $("deleteCurrentProject").addEventListener("click",()=>{
   const p=current();if(!p||p.status==="TEST_FIXTURE")return;
   if(p.deletedAt){
-    if(!window.confirm("恢复已弃置项目此项目？"))return;
+    if(!window.confirm("恢复这个已弃置项目？"))return;
     p.deletedAt=null;
     save();render();notify("项目已恢复");return;
   }

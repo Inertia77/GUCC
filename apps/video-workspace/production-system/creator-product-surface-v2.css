@@ -533,3 +533,6 @@ body.creator-os-page .outcome-project-picker{min-width:0;display:grid;gap:4px}bo
 
 /* Keep title and pencil on the same line, including the narrowest screens. */
 body.creator-os-page #view-outcomes .outcome-title-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;align-items:stretch}body.creator-os-page #view-outcomes .outcome-title-row button{min-width:44px;min-height:44px;border:1px solid var(--product-border);border-radius:9px;font-size:18px}body.creator-os-page #view-outcomes .outcome-project-picker select{min-height:44px}body.creator-os-page #outcomeRenameVideo{color:#c8bfff;min-height:36px} @media(max-width:760px){body.creator-os-page #view-outcomes .outcomes-toolbar>.outcome-project-picker{grid-column:1/-1;grid-row:1}body.creator-os-page #view-outcomes .active-project-tabs:not([hidden]){padding:4px 0;gap:5px}}
+
+/* Shared project switcher is available in every workspace. */
+body.creator-os-page .os-main>.active-project-tabs:not([hidden]){margin:0 0 12px;padding:3px 0 7px;max-width:100%;box-sizing:border-box}body.creator-os-page .os-main>.active-project-tabs button{flex-basis:clamp(132px,24%,230px)}@media(max-width:760px){body.creator-os-page .os-main>.active-project-tabs:not([hidden]){margin-bottom:5px;padding-bottom:5px}body.creator-os-page .os-main>.active-project-tabs button{min-height:44px;padding:5px 9px}}

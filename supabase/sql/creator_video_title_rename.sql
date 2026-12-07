@@ -20,7 +20,13 @@ BEGIN
     WHERE x->>'videoId'=v->>'videoId' LIMIT 1;
    new_title:=nullif(btrim(coalesce(nullif(v->>'name',''),v->>'title','')),'');
    -- Do not silently reconcile legacy mismatches or overwrite a canonical title on an unchanged snapshot.
-   IF old_title IS NOT NULL AND new_title IS NOT NULL AND new_title IS DISTINCT FROM old_title THEN
+   IF old_title IS NOT NULL AND new_title IS NOT NULL AND new_title IS DISTINCT FROM old_title
+      AND EXISTS (
+        SELECT 1 FROM jsonb_array_elements(coalesce(new.project_data->'history','[]')) h
+        WHERE h->>'action'='VIDEO_TITLE_EDITED' AND h->>'videoId'=v->>'videoId'
+          AND h->>'name'=new_title AND nullif(h->>'requestId','') IS NOT NULL
+          AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(coalesce(old.project_data->'history','[]')) prev WHERE prev->>'requestId'=h->>'requestId')
+      ) THEN
     IF length(new_title)>240 THEN RAISE EXCEPTION 'INVALID_VIDEO_TITLE' USING ERRCODE='22023'; END IF;
     UPDATE public.creator_video_workspaces
     SET title=new_title

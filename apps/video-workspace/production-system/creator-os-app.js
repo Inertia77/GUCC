@@ -15,9 +15,11 @@ let migration=[];
 let officialProjectRecords=new Map();
 let storageCorrupt=false;
 let store=load();
-const linkedProjectId=new URLSearchParams(window.location.search).get("project")||"";
+let linkedProjectId=new URLSearchParams(window.location.search).get("project")||"";
 if(linkedProjectId&&store.projects.some(p=>p.projectId===linkedProjectId)){
   store.selectedProjectId=linkedProjectId;
+  // A resolved entry link is not an instruction to reselect on every cloud refresh.
+  linkedProjectId="";
 }
 const entryParams=new URLSearchParams(window.location.search);
 let activeView=["outcomes","creation","release","knowledge"].includes(entryParams.get("view"))?entryParams.get("view"):"outcomes";
@@ -25,7 +27,7 @@ let creationMode=entryParams.get("mode")==="dynamic"?"dynamic":"fixed";
 let referenceTab=["core","capabilities","libraries"].includes(entryParams.get("ref"))?entryParams.get("ref"):"core";
 let selectedOutcomeVideoKey=entryParams.get("video")||"";
 let pendingStudioTask=null;
-let pendingOutcomeLink=linkedProjectId&&Outcomes.IDS.includes(entryParams.get("outcome"))&&entryParams.get("video")?{project:linkedProjectId,video:entryParams.get("video"),key:entryParams.get("outcome")}:null;
+let pendingOutcomeLink=entryParams.get("project")&&Outcomes.IDS.includes(entryParams.get("outcome"))&&entryParams.get("video")?{project:entryParams.get("project"),video:entryParams.get("video"),key:entryParams.get("outcome")}:null;
 let outcomePendingOnly=false;
 
 let toastTimer;
@@ -33,13 +35,13 @@ let flowExpanded=false;
 let selectedBranch="";
 let selectedNodePrompt="";
 let editInitialFields=null;
-let pendingRenameLink=entryParams.get("editProject")==="1"?linkedProjectId:"";
+let pendingRenameLink=entryParams.get("editProject")==="1"?entryParams.get("project")||"":"";
 const POSITION_KEY="gucc_creator_project_positions_v1";
 function positions(){try{return JSON.parse(localStorage.getItem(POSITION_KEY)||"{}")||{};}catch{return {};}}
 function positionFor(id){return positions()[id]||{};}
 function rememberPosition(){const p=current();if(!p||projectLife(p)!=="active")return;try{const all=positions();const ctx=window.GuccCreatorContext?.read?.();all[p.projectId]={...all[p.projectId],videoId:selectedOutcomeVideoKey||(ctx?.projectId===p.projectId?ctx.videoId:"")||all[p.projectId]?.videoId||"",branch:selectedBranch,view:activeView,mode:creationMode,reference:referenceTab};localStorage.setItem(POSITION_KEY,JSON.stringify(all));}catch{}}
 function rememberOutcome(key){const p=current();if(!p)return;rememberPosition();try{const all=positions();all[p.projectId]={...all[p.projectId],outcome:key};localStorage.setItem(POSITION_KEY,JSON.stringify(all));}catch{}}
-function switchProject(id,{resume=true}={}){const p=store.projects.find(x=>x.projectId===id&&x.status!=="TEST_FIXTURE");if(!p)return false;if(id===store.selectedProjectId)return true;rememberPosition();pendingOutcomeLink=null;pendingStudioTask=null;store.selectedProjectId=id;const pos=positionFor(id),videos=projectVideos(p);const v=videos.find(v=>!v.inferred&&v.key===pos.videoId)||videos.find(v=>!v.inferred);selectedOutcomeVideoKey=v?.key||"";selectedBranch=v?.branch||"";flowExpanded=false;outcomePendingOnly=false;if(resume&&projectLife(p)==="active"&&["outcomes","creation","release","knowledge"].includes(pos.view)){activeView=pos.view;creationMode=pos.mode==="dynamic"?"dynamic":"fixed";referenceTab=["core","capabilities","libraries"].includes(pos.reference)?pos.reference:"core";}if(resume&&activeView==="outcomes"&&v&&Outcomes.IDS.includes(pos.outcome))pendingOutcomeLink={project:id,video:v.key,key:pos.outcome};$("artifactPreview").textContent="";save(false);window.GuccCreatorContext?.set({projectId:id,videoId:v?.key||""});const u=new URL(location.href);u.searchParams.set("project",id);if(v)u.searchParams.set("video",v.key);else u.searchParams.delete("video");u.searchParams.set("view",activeView);if(activeView==="creation")u.searchParams.set("mode",creationMode);else u.searchParams.delete("mode");u.searchParams.delete("outcome");window.history.replaceState(window.history.state,"",u.pathname+u.search+u.hash);render();return true;}
+function switchProject(id,{resume=true}={}){const p=store.projects.find(x=>x.projectId===id&&x.status!=="TEST_FIXTURE");if(!p)return false;if(id===store.selectedProjectId)return true;linkedProjectId="";pendingRenameLink="";rememberPosition();pendingOutcomeLink=null;pendingStudioTask=null;store.selectedProjectId=id;const pos=positionFor(id),videos=projectVideos(p);const v=videos.find(v=>!v.inferred&&v.key===pos.videoId)||videos.find(v=>!v.inferred);selectedOutcomeVideoKey=v?.key||"";selectedBranch=v?.branch||"";flowExpanded=false;outcomePendingOnly=false;if(resume&&projectLife(p)==="active"&&["outcomes","creation","release","knowledge"].includes(pos.view)){activeView=pos.view;creationMode=pos.mode==="dynamic"?"dynamic":"fixed";referenceTab=["core","capabilities","libraries"].includes(pos.reference)?pos.reference:"core";}if(resume&&activeView==="outcomes"&&v&&Outcomes.IDS.includes(pos.outcome))pendingOutcomeLink={project:id,video:v.key,key:pos.outcome};$("artifactPreview").textContent="";save(false);window.GuccCreatorContext?.set({projectId:id,videoId:v?.key||""});const u=new URL(location.href);u.searchParams.set("project",id);if(v)u.searchParams.set("video",v.key);else u.searchParams.delete("video");u.searchParams.set("view",activeView);if(activeView==="creation")u.searchParams.set("mode",creationMode);else u.searchParams.delete("mode");u.searchParams.delete("outcome");window.history.replaceState(window.history.state,"",u.pathname+u.search+u.hash);render();return true;}
 function maybeOpenRename(){if(pendingRenameLink&&current()?.projectId===pendingRenameLink){pendingRenameLink="";const u=new URL(location.href);u.searchParams.delete("editProject");window.history.replaceState(window.history.state,"",u.pathname+u.search+u.hash);openProjectEditor();}}
 
 function provisionalProjectName(data){
@@ -118,6 +120,7 @@ function currentTaskFor(p){
 function render(){
   renderNav();
   renderProjectBar();
+  renderActiveProjectTabs();
   renderSystem();
   if(activeView==="outcomes"){renderProjectPortfolio();renderOutcomeBoard();renderProjects();}
   if(activeView==="knowledge"){
@@ -1168,7 +1171,7 @@ $("outcomeNewProject").addEventListener("click",openUnifiedNewProject);
 $("outcomeRenameProject").addEventListener("click",openProjectEditor);
 $("outcomeRenameVideo").addEventListener("click",()=>{const p=current(),v=outcomeVideo(p);if(!p||!v||v.inferred||p.archivedAt||p.deletedAt)return;const d=$("renameVideoDialog");d.dataset.projectId=p.projectId;d.dataset.videoId=v.key;d.dataset.original=v.name;$("renameVideoName").value=v.name;d.showModal();});
 $("renameVideoDialog").querySelectorAll("[data-close-rename-video]").forEach(b=>b.addEventListener("click",()=>$("renameVideoDialog").close()));
-$("renameVideoForm").addEventListener("submit",e=>{e.preventDefault();const d=$("renameVideoDialog"),p=current(),v=outcomeVideo(p);if(!p||p.projectId!==d.dataset.projectId||v?.key!==d.dataset.videoId||v.name!==d.dataset.original||p.deletedAt||p.archivedAt)return notify("视频已变化，请重新打开");const name=$("renameVideoName").value.trim();if(!name)return;const record=(p.videos||[]).find(x=>x.videoId===v.key);if(!record)return notify("请先核对正式视频身份");if(v.name!==name){record.name=name;p.history||=[];p.history.push({at:new Date().toISOString(),action:"VIDEO_TITLE_EDITED",videoId:v.key,name});save();render();notify("视频名称已保存本机，正在尝试云同步");}d.close();});
+$("renameVideoForm").addEventListener("submit",e=>{e.preventDefault();const d=$("renameVideoDialog"),p=current(),v=outcomeVideo(p);if(!p||p.projectId!==d.dataset.projectId||v?.key!==d.dataset.videoId||v.name!==d.dataset.original||p.deletedAt||p.archivedAt)return notify("视频已变化，请重新打开");const name=$("renameVideoName").value.trim();if(!name)return;const record=(p.videos||[]).find(x=>x.videoId===v.key);if(!record)return notify("请先核对正式视频身份");if(v.name!==name){record.name=name;p.history||=[];p.history.push({at:new Date().toISOString(),action:"VIDEO_TITLE_EDITED",videoId:v.key,name,requestId:crypto.randomUUID()});save();render();notify("视频名称已保存本机，正在尝试云同步");}d.close();});
 $("outcomeAddVideo").addEventListener("click",()=>{const p=current();if(!p||p.deletedAt||p.archivedAt)return;const ui=window.GuccCreatorContextUI;if(ui?.openAddVideo)void ui.openAddVideo(p.projectId);else $("addVideoDialog").showModal();});
 $("outcomeVideoStyleBtn").addEventListener("click",()=>{
   const p=current(),video=p&&outcomeVideo(p);
@@ -1405,12 +1408,12 @@ window.GuccCreatorWorkspaceAdapter={
   let found=store.projects.find(p=>p.projectId===ctx.projectId&&!p.deletedAt);
   if(!found&&snapshot){window.GuccCreatorOS?.putProject(snapshot,{fromCloud:true});found=store.projects.find(p=>p.projectId===ctx.projectId);}
   if(!found)return false; // Never create a phantom project from a URL or selector.
-  if(store.selectedProjectId!==ctx.projectId){rememberPosition();selectedOutcomeVideoKey="";}
+  if(store.selectedProjectId!==ctx.projectId){linkedProjectId="";rememberPosition();selectedOutcomeVideoKey="";pendingOutcomeLink=null;pendingStudioTask=null;}
   store.selectedProjectId=ctx.projectId;
   selectedOutcomeVideoKey=ctx.videoId||positionFor(ctx.projectId).videoId||"";
   selectedBranch=video?.branch||ctx.videoId||positionFor(ctx.projectId).branch||"";
   flowExpanded=false;
-  save(false);render();
+  rememberPosition();save(false);render();
   if(!automatic)notify("已打开共享项目："+found.name+(ctx.videoId?" · 视频 "+ctx.videoId:""));
   return true;
  }
@@ -1420,22 +1423,15 @@ window.GuccCreatorOS={
   projects:()=>JSON.parse(JSON.stringify(store.projects)),
   selectedId:()=>store.selectedProjectId,
   current:()=>JSON.parse(JSON.stringify(current())),
-  selectProject:(id)=>{
-    if(!store.projects.some(p=>p.projectId===id))return false;
-    if(store.selectedProjectId!==id){
-      store.selectedProjectId=id;
-      save(false);render();
-    }
-    return true;
-  },
+  selectProject:(id)=>switchProject(id,{resume:false}),
   putProject:(project,{fromCloud=false}={})=>{
     if(!project||typeof project!=="object"||!project.projectId||!project.name)throw Error("无效的云端项目");
     const i=store.projects.findIndex(p=>p.projectId===project.projectId);
     const hydrated=Storage?Storage.unpackProject(project):JSON.parse(JSON.stringify(project));
     if(i>=0)store.projects[i]=hydrated;
     else store.projects.unshift(hydrated);
-    if(project.projectId===linkedProjectId||(!current()&&projectLife(project)==="active"))
-      store.selectedProjectId=project.projectId;
+    if(project.projectId===linkedProjectId){store.selectedProjectId=project.projectId;linkedProjectId="";}
+    else if(!current()&&!linkedProjectId&&projectLife(project)==="active")store.selectedProjectId=project.projectId;
     save(!fromCloud);render();
   }
 };

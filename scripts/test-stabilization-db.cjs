@@ -57,7 +57,7 @@ const root=path.resolve(__dirname,'..');
   await auth(other);await denied(()=>fn('public.creator_os_save_project',[project,3]));await denied(()=>fn('public.creator_publication_history',['P','V1']));
   await auth(owner);
   const beforeTitles=(await db.query("select video_id,title from creator_video_workspaces where project_id='P' order by video_id")).rows;
-  const renamedProject={...restored.project_data,videos:restored.project_data.videos.map(v=>v.videoId==='V1'?{...v,name:'Renamed video'}:v)};
+  const renamedProject={...restored.project_data,videos:restored.project_data.videos.map(v=>v.videoId==='V1'?{...v,name:'Renamed video'}:v),history:[...(restored.project_data.history||[]),{action:'VIDEO_TITLE_EDITED',videoId:'V1',name:'Renamed video',requestId:crypto.randomUUID()}]};
   const renamed=await fn('public.creator_os_save_project',[renamedProject,3]);assert.equal(renamed.revision,4);
   const titles=(await db.query("select video_id,title from creator_video_workspaces where project_id='P' order by video_id")).rows;
   assert.deepEqual(titles,beforeTitles.map(v=>v.video_id==='V1'?{...v,title:'Renamed video'}:v));assert.equal(renamed.project_data.videos.find(v=>v.videoId==='V1').name,'Renamed video');

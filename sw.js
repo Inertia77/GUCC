@@ -1,5 +1,5 @@
-const STATIC_CACHE = "gucc-static-v94";
-const RUNTIME_CACHE = "gucc-runtime-v85";
+const STATIC_CACHE = "gucc-static-v95";
+const RUNTIME_CACHE = "gucc-runtime-v86";
 const RUNTIME_LIMIT = 180;
 let runtimeWrite = Promise.resolve();
 
@@ -52,9 +52,11 @@ const APP_SHELL = [
   "./assets/creator-portal-dashboard.mjs?v=1",
   "./assets/creator-portal-dashboard.mjs?v=2",
   "./assets/creator-portal-dashboard.mjs?v=3",
+  "./assets/creator-portal-dashboard.mjs?v=4",
   "./assets/creator-portal-core.mjs?v=2",
   "./assets/creator-portal-orbit.css?v=1",
   "./assets/creator-portal-orbit.css?v=2",
+  "./assets/creator-portal-orbit.css?v=3",
   "./assets/creator-portal-dashboard.css?v=3",
   "./assets/creator-ux-simplification-v1.mjs?v=1",
   "./assets/creator-ux-simplification-v1-closeout.mjs?v=1",

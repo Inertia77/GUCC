@@ -1024,8 +1024,9 @@ function populateProjects(selected = project.value) {
       return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
     });
   project.replaceChildren(option("", "本浏览器独立草稿"));
+  const activeGroup=element("optgroup",{label:"进行中"}),historyGroup=element("optgroup",{label:"历史项目 · 复盘与资料"});
   for (const p of list)
-    project.append(
+    (p.lifecycle==="active"?activeGroup:historyGroup).append(
       option(
         p.projectId,
         (recents.includes(p.projectId) ? "最近 · " : "") +
@@ -1037,6 +1038,8 @@ function populateProjects(selected = project.value) {
           p.name,
       ),
     );
+  if(activeGroup.children.length)project.append(activeGroup);
+  if(historyGroup.children.length)project.append(historyGroup);
   project.value = list.some((p) => p.projectId === selected) ? selected : "";
 }
 search.addEventListener("input", () => populateProjects());

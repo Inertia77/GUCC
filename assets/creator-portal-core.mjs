@@ -1,7 +1,7 @@
 // Read-only GUCC Portal presentation logic. The single source is the Creator OS
 // server-side joined canonical project + snapshot read model. No legacy task synthesis.
 const LIFE = Object.freeze(["active","completed","archived","trash","legacy"]);
-export const LABELS = Object.freeze({active:"进行中",completed:"已完成",archived:"已归档",trash:"回收站",legacy:"待接入"});
+export const LABELS = Object.freeze({active:"进行中",completed:"已完成",archived:"已归档",trash:"已弃置",legacy:"待接入"});
 export function normalizeProjects(payload) {
   if(!Array.isArray(payload)) throw Error("云端项目数据格式不正确");
   const seen=new Set();
@@ -92,4 +92,31 @@ export function activeOutcomeProgress(projects){
     total+=n;confirmed+=Math.min(n,Math.max(0,Math.floor(Number(p.confirmedDeliverables)||0)));
   }
   return {confirmed,total,unregistered,percent:total?Math.floor(confirmed/total*100):null};
+}
+
+// Dashboard is deliberately not an archive browser.
+export function activeDashboardProjects(projects){
+  return activeTasks(projects).map(({project})=>project);
+}
+
+const ORBIT_COLORS=Object.freeze({"绝区零":"#e7cb83","鸣潮":"#79d5e4","异环":"#b4a0f5","明日方舟：终末地":"#9acbab","终末地":"#9acbab","阴阳师":"#e3a5ad","崩坏：星穹铁道":"#91b8ef","蓝色星原：旅谣":"#8cd6ba","蓝色星原旅谣":"#8cd6ba"});
+export const ORBIT_GROUP_SIZE=5;
+export function orbitColor(project){
+  const game=String(project.game||"");
+  if(Object.hasOwn(ORBIT_COLORS,game))return ORBIT_COLORS[game];
+  let hash=0;for(const char of game||project.projectId||"")hash=(hash*31+char.codePointAt(0))>>>0;
+  return ["#8bb9e8","#e5b4ce","#a7d6ba","#e7bd8b","#b9a8ef"][hash%5];
+}
+export function orbitModel(projects,focusId="",group=0){
+  const active=activeDashboardProjects(projects);
+  const focus=active.find(p=>p.projectId===focusId)||null;
+  const groups=Math.max(1,Math.ceil(active.length/ORBIT_GROUP_SIZE));
+  const page=focus?Math.floor(active.indexOf(focus)/ORBIT_GROUP_SIZE):Math.max(0,Math.min(groups-1,Math.floor(Number(group)||0)));
+  const overall=activeOutcomeProgress(active);
+  const selected=focus?activeOutcomeProgress([focus]):overall;
+  const tracks=active.slice(page*ORBIT_GROUP_SIZE,(page+1)*ORBIT_GROUP_SIZE).map((p,i)=>{
+    const progress=activeOutcomeProgress([p]);
+    return {projectId:p.projectId,name:p.name,game:p.game,color:orbitColor(p),radius:98-i*8,confirmed:progress.confirmed,total:progress.total,percent:progress.percent,ratio:progress.total?progress.confirmed/progress.total:null,focused:!focus||focus.projectId===p.projectId};
+  });
+  return {activeCount:active.length,focusId:focus?.projectId||"",focusName:focus?.name||"",page,groups,tracks,overall,selected};
 }

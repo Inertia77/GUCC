@@ -102,8 +102,9 @@ const sizes = [
           });
           assert.deepEqual(icons,[[192,192,"any"],[512,512,"any"],[512,512,"maskable"]]);
         }
-        assert.equal(await p.locator(".cp-counter[data-cp-filter]").count(),4,"Lifecycle counts are the filters");
-        assert.equal(await p.locator(".cp-filters button").count(),1,"No duplicate lifecycle controls");
+        assert.equal(await p.locator(".cp-counter").count(),4,"Active portfolio counts");
+        assert.equal(await p.locator(".cp-counter[data-cp-filter]").count(),0,"History is not a dashboard filter");
+        assert.equal(await p.locator(".cp-portfolio-actions a[href*=\"registry=1\"]").count(),1,"Separate archive entry");
         assert.equal(await p.locator(".launch-code svg").count(),8,"Eight purpose-specific vector icons");
         assert.equal(gameEntry.numberOfCards, 8, "All eight existing navigation destinations remain");
         assert.equal(gameEntry.slotCount, 8, "Game menu visual slots are present");

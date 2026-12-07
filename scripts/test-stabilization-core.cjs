@@ -24,7 +24,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  assert.equal(stampBrand('other.png',brandMap),'other.png');
  const portal=await import('../assets/creator-portal-core.mjs');
  const projects=portal.normalizeProjects([{projectId:'A',lifecycle:'active',videoCount:1,totalDeliverables:6,confirmedDeliverables:6,totalNodes:6,doneNodes:0},{projectId:'B',lifecycle:'completed',totalDeliverables:6,confirmedDeliverables:0,totalNodes:6,doneNodes:6}]);
- assert.equal(portal.activeTasks(projects).length,1);assert.equal(portal.nextTask(projects[0]).title,'六项成果已确认');assert.equal(portal.nextTask(projects[1]),null);
+ assert.equal(portal.activeTasks(projects).length,1);assert.deepEqual(portal.activeDashboardProjects([...projects,{projectId:"C",lifecycle:"trash"},{projectId:"D",lifecycle:"archived"}]).map(p=>p.projectId),["A"]);assert.equal(portal.nextTask(projects[0]).title,'六项成果已确认');assert.equal(portal.nextTask(projects[1]),null);
+ const many=Array.from({length:7},(_,i)=>({projectId:"P"+i,name:"项目"+i,game:"绝区零",lifecycle:"active",totalDeliverables:i===6?0:6,confirmedDeliverables:i===6?0:i}));
+ const orbit=portal.orbitModel([...many,{projectId:"H",lifecycle:"completed",totalDeliverables:6,confirmedDeliverables:6}]);assert.equal(orbit.activeCount,7);assert.equal(orbit.tracks.length,5);assert.equal(orbit.groups,2);assert.equal(orbit.overall.confirmed,15);assert.equal(orbit.overall.total,36);
+ const focus=portal.orbitModel(many,"P6");assert.equal(focus.focusId,"P6");assert.equal(focus.selected.percent,null);assert.equal(focus.tracks.find(t=>t.projectId==="P6").ratio,null);assert.equal(portal.orbitModel([]).activeCount,0);assert.equal(portal.orbitModel(many,"missing",99).page,1);
  const exact=portal.nextTask({lifecycle:"active",totalDeliverables:6,confirmedDeliverables:2,nextDeliverable:{videoId:"V2",videoTitle:"测试视频",key:"cover",status:"review"}});
  assert.equal(exact.title,"封面 · 待审核");assert.equal(exact.videoId,"V2");assert.equal(exact.deliverable,"cover");
  assert.equal(portal.activeTasks([{projectId:"draft",lifecycle:"active",status:"DRAFT"},{projectId:"review",lifecycle:"active",totalDeliverables:6,confirmedDeliverables:2,nextDeliverable:{videoId:"V2",videoTitle:"测试",key:"cover",status:"review"}}])[0].project.projectId,"review");

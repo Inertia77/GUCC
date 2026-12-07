@@ -93,6 +93,7 @@ const sizes = [
         await p.locator("#guccCommandPalette[open]").waitFor();
         assert(await p.locator("#guccCommandResults a").filter({hasText:"继续上次创作"}).isVisible());
         await p.keyboard.press("Escape");
+        await p.locator("#guccCommandPalette").waitFor({state:"hidden"});
         assert.equal(await p.locator(".cp-orbit").count(),1,"One data-driven creator orbit");
         if(w===390){
           const icons=await p.evaluate(async()=>{

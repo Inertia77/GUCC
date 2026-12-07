@@ -520,6 +520,9 @@
       previous=document.activeElement; input.value='';populate();dialog.showModal();input.focus();
     }
     dialog.querySelector('[data-command-close]').addEventListener('click',()=>dialog.close());
+    // Close deterministically on Escape, even when another page-level handler intercepts the native cancel event.
+    dialog.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dialog.close();}},true);
+    dialog.addEventListener('cancel',e=>{e.preventDefault();dialog.close();});
     dialog.addEventListener('close',()=>previous?.focus?.({preventScroll:true}));
     input.addEventListener('input',populate);
     input.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();results.querySelector('a')?.focus();}else if(e.key==='Enter'){e.preventDefault();results.querySelector('a')?.click();}});

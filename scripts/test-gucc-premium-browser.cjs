@@ -58,13 +58,14 @@ let browser;
    assert.equal(commandUrl.searchParams.get('crs'),'');
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Command palette must not overflow');
    await page.keyboard.press('Escape');
-   assert.equal(await page.locator('#guccCommandPalette').isVisible(),false);
+   await page.locator('#guccCommandPalette').waitFor({state:'hidden'});
    await page.evaluate(()=>localStorage.setItem('gucc_creator_active_context_v1',JSON.stringify({projectId:'QA-BROWSER',videoId:'QA-VIDEO-TWO'})));
    await page.keyboard.press('Control+k');
    const creatorUrl=new URL(await page.locator('#guccCommandResults a').filter({hasText:'继续上次创作'}).getAttribute('href'));
    assert.equal(creatorUrl.searchParams.get('project'),'QA-BROWSER');
    assert.equal(creatorUrl.searchParams.get('video'),'QA-VIDEO-TWO');
    await page.keyboard.press('Escape');
+   await page.locator('#guccCommandPalette').waitFor({state:'hidden'});
 
    for(const game of ['崩','绝','鸣','终','异','阴']){if(!await page.locator('#charGame').isVisible())await page.locator('.filter-mobile-toggle').first().click();await page.selectOption('#charGame',game);await page.waitForTimeout(80);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));}
    await page.screenshot({path:path.join(out,`command-workspace-${width}.png`),fullPage:true});assert(await page.locator('.gucc-shell-dock').isVisible());await page.click('#newCharBtn');await page.waitForSelector('#characterEditor[aria-modal="true"]');assert.equal(await page.locator('.gucc-shell-dock').isVisible(),false);await page.screenshot({path:path.join(out,`command-drawer-${width}.png`),fullPage:true});await page.keyboard.press('Escape');assert.equal(await page.locator('#characterEditor').isVisible(),false);await page.locator('.gucc-shell-dock').waitFor({state:'visible'});assert(await page.locator('.gucc-shell-dock').isVisible());assert(!requests.some(r=>r?.action?.startsWith('save')));await context.close();

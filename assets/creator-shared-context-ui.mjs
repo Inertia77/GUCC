@@ -1167,7 +1167,7 @@ const dialog = element("dialog", { className: "gcc-sheet gcc-dialog" }),
   }),
   dialogMessage = element("p");
 for(const [id,label] of [["UNKNOWN","未定"],["guide","正式攻略"],["mechanism","机制专题"],["rotation","实战/排轴"],["preview","前瞻解析"],["decision","抽卡/决策"],["story","人物/剧情"],["creative","创意内容"],["rerun","复刻重评"]])typeInput.append(option(id,label));
-const ideaField=field("视频想法（选填）",ideaInput),serverField=field("区服（选填）",serverInput),typeField=field("类型（选填）",typeInput),advanced=button("高级立项 / 详细编排 ↗",()=>{dialog.close();if(window.GuccCreatorOS?.openAdvancedProject)window.GuccCreatorOS.openAdvancedProject();else location.href=new URL(pages.creator+"?advancedProject=1",base).href;});
+const ideaField=field("视频想法（选填）",ideaInput),serverField=field("区服（选填）",serverInput),typeField=field("类型（选填）",typeInput),advancedCreation=button("高级立项 / 详细编排 ↗",()=>{dialog.close();if(window.GuccCreatorOS?.openAdvancedProject)window.GuccCreatorOS.openAdvancedProject();else location.href=new URL(pages.creator+"?advancedProject=1",base).href;});
 const gameField = field("游戏", gameInput),
   versionField = field("版本", versionInput),
   idField = field("视频标识", idInput);
@@ -1180,7 +1180,7 @@ form.append(
   versionField,
   serverField,
   typeField,
-  advanced,
+  advancedCreation,
   idField,
   dialogMessage,
   element("div", { className: "gcc-actions" }, [
@@ -1202,7 +1202,7 @@ function openCreation(isVideo, legacy = "") {
   dialogTitle.textContent = isVideo
     ? "添加视频 · 保留原有制作记录"
     : "创建统一创作项目";
-  ideaField.hidden=serverField.hidden=typeField.hidden=advanced.hidden=isVideo;
+  ideaField.hidden=serverField.hidden=typeField.hidden=advancedCreation.hidden=isVideo;
   nameInput.maxLength=isVideo?240:160;
   gameField.hidden = isVideo;
   versionField.hidden = isVideo;

@@ -49,6 +49,24 @@ let browser;
    const context=await browser.newContext({viewport:{width,height:width===390?844:1000},serviceWorkers:'block'}),requests=[];
    await F.routes(context,{auth:true,cloud:{route:async route=>{const body=route.request().postDataJSON();requests.push(body);return route.fulfill({json:{ok:true,data:[]}});}}});
    const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto('https://gucc.test/apps/command-center/');await page.waitForSelector('#charGame',{state:'attached'});
+   await page.locator('[data-shell-menu="more"]').click();
+   await page.locator('#guccShellMenu [data-gucc-command]').click();
+   await page.locator('#guccCommandPalette[open]').waitFor();
+   await page.fill('#guccCommandQuery','测试角色 & 阵容');
+   const commandUrl=new URL(await page.locator('#guccCommandResults a').filter({hasText:'搜索角色：'}).getAttribute('href'));
+   assert.equal(commandUrl.searchParams.get('cq'),'测试角色 & 阵容');
+   assert.equal(commandUrl.searchParams.get('crs'),'');
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Command palette must not overflow');
+   await page.keyboard.press('Escape');
+   await page.locator('#guccCommandPalette').waitFor({state:'hidden'});
+   await page.evaluate(()=>localStorage.setItem('gucc_creator_active_context_v1',JSON.stringify({projectId:'QA-BROWSER',videoId:'QA-VIDEO-TWO'})));
+   await page.keyboard.press('Control+k');
+   const creatorUrl=new URL(await page.locator('#guccCommandResults a').filter({hasText:'继续上次创作'}).getAttribute('href'));
+   assert.equal(creatorUrl.searchParams.get('project'),'QA-BROWSER');
+   assert.equal(creatorUrl.searchParams.get('video'),'QA-VIDEO-TWO');
+   await page.keyboard.press('Escape');
+   await page.locator('#guccCommandPalette').waitFor({state:'hidden'});
+
    for(const game of ['崩','绝','鸣','终','异','阴']){if(!await page.locator('#charGame').isVisible())await page.locator('.filter-mobile-toggle').first().click();await page.selectOption('#charGame',game);await page.waitForTimeout(80);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));}
    await page.screenshot({path:path.join(out,`command-workspace-${width}.png`),fullPage:true});assert(await page.locator('.gucc-shell-dock').isVisible());await page.click('#newCharBtn');await page.waitForSelector('#characterEditor[aria-modal="true"]');assert.equal(await page.locator('.gucc-shell-dock').isVisible(),false);await page.screenshot({path:path.join(out,`command-drawer-${width}.png`),fullPage:true});await page.keyboard.press('Escape');assert.equal(await page.locator('#characterEditor').isVisible(),false);await page.locator('.gucc-shell-dock').waitFor({state:'visible'});assert(await page.locator('.gucc-shell-dock').isVisible());assert(!requests.some(r=>r?.action?.startsWith('save')));await context.close();
  }

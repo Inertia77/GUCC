@@ -436,3 +436,8 @@ body.gucc-enhanced .gucc-nav-dialog button:hover {
   }
 
 }
+
+/* Nexus command palette: native modal, no additional fixed mobile chrome. */
+.gucc-command-palette{width:min(560px,calc(100vw - 24px));max-height:min(82dvh,680px);overflow:auto;padding:18px;border:1px solid #526783;border-radius:18px;background:#172134;color:#e7eefb;box-shadow:0 24px 70px #0009;box-sizing:border-box}
+.gucc-command-palette::backdrop{background:#080d18b8;backdrop-filter:blur(4px)}
+.gucc-command-palette header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.gucc-command-palette header small{font-size:10px;letter-spacing:.16em;color:#a8bfdc}.gucc-command-palette h2{font-size:20px;margin:4px 0}.gucc-command-palette input{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;background:#111a2b;border:1px solid #657d9a;border-radius:10px;color:#eef5ff;font-size:16px}.gucc-command-note{font-size:12px;color:#b7c6dc;line-height:1.5}.gucc-command-palette nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}.gucc-command-palette nav a{display:flex;flex-direction:column;gap:4px;min-width:0;padding:10px;border-radius:8px;border:1px solid #657d9a45;color:#e7eefb;background:#243249;text-decoration:none;overflow-wrap:anywhere}.gucc-command-palette nav a small{font-size:11px;color:#c0cde0}.gucc-command-palette nav a:focus-visible,.gucc-command-palette nav a:hover{outline:2px solid #9bc9ed;outline-offset:1px;background:#354e6d}@media(max-width:480px){.gucc-command-palette{padding:12px}.gucc-command-palette nav{grid-template-columns:1fr}.gucc-command-palette h2{font-size:18px}}

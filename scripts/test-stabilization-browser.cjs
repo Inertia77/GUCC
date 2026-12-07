@@ -12,7 +12,7 @@ const {chromium}=require('playwright-core'),{fixture}=require('./gucc-unified-fi
   await F.install(context);
   await context.route('**/rest/v1/rpc/creator_*',async route=>{
    const u=new URL(route.request().url()),name=u.pathname.split('/').pop(),b=route.request().postDataJSON();
-   if(name==='creator_publication_history')return route.fulfill({json:records.filter(r=>r.project_id===b.p_project_id&&r.video_id===b.p_video_id).slice().reverse()});
+   if(name==='creator_publication_history')return route.fulfill({json:records.filter(r=>r.project_id===b.p_project_id&&r.video_id===b.p_video_id).slice().reverse().map(r=>({...r,manual_review_snapshots:reports.filter(s=>s.p_project_id===r.project_id&&s.p_video_id===r.video_id&&s.p_publication_id===r.publication_id).map(s=>s.p_snapshot)}))});
    if(name==='creator_record_publication'){
     const p=b.p_payload,old=records.find(r=>r.metadata.requestId===p.requestId);if(old)return route.fulfill({json:old});
     const row={publication_id:crypto.randomUUID(),project_id:b.p_project_id,video_id:b.p_video_id,status:p.status,post_url:p.postUrl,post_id:p.postId,created_at:new Date().toISOString(),failure_reason:p.note,metadata:{platformKey:p.platform,requestId:p.requestId}};records.push(row);return route.fulfill({json:row});
@@ -29,7 +29,8 @@ const {chromium}=require('playwright-core'),{fixture}=require('./gucc-unified-fi
   assert.equal(records.length,2);assert.equal(records[1].video_id,'FIONI');assert.equal(records[0].status,'FAILED');assert.equal(records[1].status,'PUBLISHED');
   await page.locator('.flow-nav [data-view="review"]').click();await page.locator('#snapshotPlatform').selectOption('bilibili');await page.locator('#snapshotPublication').selectOption(records[1].publication_id);await page.locator('#metricViews').fill('300');await page.locator('#snapshotForm button[type="submit"]').click();
   assert.equal((await page.evaluate(()=>window.GuccPublishDrafts.current().snapshots))[0].publicationId,records[1].publication_id);
-  await page.getByRole('button',{name:'同步已关联的复盘快照',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.publication-record-feedback')?.textContent.includes('同步 1 条'));
+  await page.getByRole('button',{name:'同步已关联的复盘快照',exact:true}).click();await page.locator('#publicationReviewPanel').getByText('云端回读确认 1 条复盘快照',{exact:true}).waitFor();
+  assert.match(await page.locator('#publicationReviewPanel .publication-review-stats').innerText(),/1\s*本地已核验同步/);
   assert.equal(reports.length,1);assert.equal(reports[0].p_video_id,'FIONI');assert(reports[0].p_snapshot.capturedAt.endsWith('Z'));
   await page.goto(F.origin+'/apps/publishing-console/?project=A&video=SEVERIAN');await page.waitForFunction(()=>window.GuccPublishDrafts?.current().project.videoId==='SEVERIAN');assert.equal((await page.evaluate(()=>window.GuccPublishDrafts.current().snapshots)).length,0);
   await page.locator('.flow-nav [data-view="execute"]').click();await button('bilibili').waitFor();assert.match(await page.locator('[data-record-publication=bilibili] small').textContent(),/尚未登记/);assert.equal(records.length,2);

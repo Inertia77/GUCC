@@ -513,7 +513,9 @@ function showArtifacts() {
 function showEditor() {
   suppress = true;
   selectedKey = kind.value;
-  editorId = draftId();
+  const nextEditorId = draftId();
+  if (editorId !== nextEditorId) notice("");
+  editorId = nextEditorId;
   const row = rows.get(selectedKey),
     e = row?.evidence || {},
     draft = readJSON(draftStore())[editorId];
@@ -635,6 +637,7 @@ function render() {
       [overviewList, false],
     ]) {
       const b = button("", () => {
+        if (saving || loading) return;
         keepDraft();
         kind.value = k;
         if (compact) render();
@@ -899,6 +902,7 @@ async function saveOutcome({ reopening = false } = {}) {
   };
   saving = true;
   save.disabled = true;
+  notice("正在保存当前成果…");
   try {
     const result = await writeOutcome(
       ctx,

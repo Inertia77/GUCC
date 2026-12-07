@@ -1,3 +1,9 @@
+<!-- INERTIA-LIFECYCLE:START -->
+> **Project lifecycle / 项目生命周期：`ACTIVE` · 持续开发**  
+> 当前游戏数据研究与创作生产工作台；持续维护功能、数据接口、测试及发布流程。  
+> 状态确认日期：2026-12-08 (JST)。此标记为维护约定，不改变 GitHub 仓库设置。
+<!-- INERTIA-LIFECYCLE:END -->
+
 # GUCC
 
 GUCC 是我的 GameUp Creator Command Center：一个放在 GitHub Pages 上的个人游戏内容工作台，包含数据管理、视频项目工作台、封面生成器、资料库、Prompt 库和剧情资料库。

@@ -6,6 +6,7 @@ const ctx=()=>window.GuccCreatorContext?.read()||{};
 const key=()=>JSON.stringify([ctx().projectId,ctx().videoId,getSession()?.user?.id||""]);
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n};
 const format=p=>typeof p==="string"?p:JSON.stringify(p,null,2);
+function proposalText(p){if(!p||typeof p!=="object"||Array.isArray(p))return format(p);const entries=Object.entries(p);return entries.map(([k,v])=>({evidence:"观察证据",recommendation:"改进建议"}[k]||k)+"："+(typeof v==="string"?v:JSON.stringify(v,null,2))).join("\n");}
 async function api(action,payload,expected){
  if(!getSession()?.user?.id)throw Error("请先登录 GUCC");
  const token=await getAccessToken();
@@ -17,8 +18,8 @@ function button(label,fn){const b=el("button",label);b.type="button";b.className
 function makePanel(root,desc,load){
  if(!root)return;
  const title=el("summary",desc),body=el("div"),status=el("p","尚未读取云端数据。");
- status.setAttribute("role","status");body.style.cssText="display:grid;gap:10px;min-width:0;overflow-wrap:anywhere";
- const content=el("div");const refresh=button("读取云端",()=>run());body.append(status,refresh,content);root.append(title,body);
+ root.classList.add("nexus-learning");status.setAttribute("role","status");status.className="nexus-learning-status";body.className="nexus-learning-body";
+ const content=el("div");content.className="nexus-learning-content";const refresh=button("读取云端",()=>run());refresh.classList.add("nexus-learning-refresh");body.append(status,refresh,content);root.append(title,body);
  let epoch=0;
  async function run(){
   const ticket=++epoch,identity=key();content.replaceChildren();refresh.disabled=true;status.textContent="读取中…";
@@ -35,7 +36,7 @@ makePanel(creation,"复盘经验库 · 选择已确认经验",async(content,stat
  const rows=(Array.isArray(result.learnings)?result.learnings:[]).filter(x=>x.status==="ACCEPTED"&&x.learning_id&&x.performance_report_id);
  status.textContent=rows.length?"已读取 "+rows.length+" 条人工接受的经验。请选择本期适用项，不会自动修改 Prompt。":"尚无人工接受的复盘经验。";
  const chosen=new Set();
- for(const row of rows){const label=el("label"),check=el("input");check.type="checkbox";check.addEventListener("change",()=>{if(check.checked)chosen.add(row.learning_id);else chosen.delete(row.learning_id);copy.disabled=!chosen.size});const span=el("span",row.category+" · "+row.learning_key+"｜来源项目："+row.project_id);const p=el("p",format(row.proposal));p.style.whiteSpace="pre-wrap";label.append(check,span,p);content.append(label);}
+ for(const row of rows){const label=el("label"),check=el("input");label.className="nexus-learning-choice";check.type="checkbox";check.addEventListener("change",()=>{if(check.checked)chosen.add(row.learning_id);else chosen.delete(row.learning_id);copy.disabled=!chosen.size});const span=el("span",row.category+" · "+row.learning_key+"｜来源项目："+row.project_id);const p=el("p",proposalText(row.proposal));label.append(check,span,p);content.append(label);}
  const copy=button("复制所选经验至创作 Prompt",async()=>{
   if(!current())return;
   const selected=rows.filter(x=>chosen.has(x.learning_id));
@@ -54,7 +55,7 @@ makePanel(review,"复盘经验提案 · 人工审核",async(content,status,ident
  const rows=(data.learnings||[]).filter(r=>r.project_id===projectId&&ids.has(r.performance_report_id));
  status.textContent=reports.length?"本视频 "+reports.length+" 份正式复盘报告；"+rows.length+" 条经验提案。":"尚无本视频正式发布对应的云端复盘报告，请先在发布控制台同步真实数据。";
  for(const row of rows){
-  const card=el("article");card.className="panel";card.append(el("strong",row.category+" · "+row.status),el("p",format(row.proposal)));
+  const card=el("article");card.className="nexus-learning-card";card.dataset.status=row.status;card.append(el("strong",row.category+" · "+row.status),el("p",proposalText(row.proposal)));
   if(row.status==="PROPOSED")for(const [decision,label] of [["ACCEPTED","接受经验"],["REJECTED","拒绝经验"]])card.append(button(label,async()=>{
    if(!current()||!confirm("确认"+label+"？"))return;const controls=[...card.querySelectorAll("button")];controls.forEach(b=>b.disabled=true);
    try{await api("reviewLearning",{learningId:row.learning_id,decision,source:"human_ui",humanConfirmed:true,reviewNote:"GUCC Nexus 人工复盘审核"},identity);if(current())await reload();}
@@ -62,14 +63,14 @@ makePanel(review,"复盘经验提案 · 人工审核",async(content,status,ident
   }));content.append(card);
  }
  if(!reports.length)return;
- const form=el("form");form.style.cssText="display:grid;gap:8px;min-width:0";
+ const form=el("form");form.className="nexus-learning-form";
  const select=el("select");for(const r of reports){const option=el("option",r.report_key+" · "+(r.metrics_captured_through||""));option.value=r.performance_report_id;select.append(option)}
  const category=el("select");for(const c of ["选题","开头","结构","封面","节奏","发布","其他"]){const o=el("option",c);o.value=c;category.append(o)}
  const evidence=el("textarea");evidence.required=true;evidence.maxLength=2000;evidence.placeholder="观察证据（指标、样本、局限）";evidence.setAttribute("aria-label","观察证据");
  const proposal=el("textarea");proposal.required=true;proposal.maxLength=2000;proposal.placeholder="建议下期验证的具体做法";proposal.setAttribute("aria-label","经验提案");
  select.setAttribute("aria-label","关联正式复盘报告");category.setAttribute("aria-label","经验类别");
  const submit=el("button","保存待审核经验");submit.type="submit";submit.className="button primary";
- form.append(el("strong","从真实报告提出经验"),select,category,evidence,proposal,submit);content.append(form);
+ const field=(name,input)=>{const label=el("label");label.append(el("span",name),input);return label};form.append(el("strong","从真实报告提出经验"),field("关联正式复盘报告",select),field("经验类别",category),field("观察证据",evidence),field("经验提案",proposal),submit);content.append(form);
  let requestId="";
  form.addEventListener("submit",async e=>{e.preventDefault();if(!current()||submit.disabled||!ids.has(select.value)||!evidence.value.trim()||!proposal.value.trim())return;
   submit.disabled=true;requestId||=crypto.randomUUID();

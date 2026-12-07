@@ -33,7 +33,6 @@ const APP_SHELL = [
   "./apps/video-workspace/production-system/creator-os.css?v=2.1.1",
   "./apps/video-workspace/production-system/orchestrator.js?v=2.3.0",
   "./apps/video-workspace/production-system/creator-os-cloud.mjs?v=4",
-  "./",
   "./index.html",
   "./offline.html",
   "./manifest.webmanifest",
@@ -160,7 +159,6 @@ const APP_SHELL = [
   "./apps/video-workspace/",
   "./apps/video-workspace/index.html",
   "./apps/video-workspace/legacy-prompt-studio-v6.html",
-  "./apps/video-workspace/ai-prompts.js?v=6.2.0",
   "./apps/video-workspace/studio.js?v=6.4.0",
   "./assets/creator-shared-context.js?v=2",
   "./assets/creator-shared-context-ui.mjs?v=6",
@@ -179,7 +177,6 @@ const APP_SHELL = [
   "./apps/video-workspace/production-system/core-rules.js?v=2.2.1",
   "./apps/video-workspace/production-system/failure-prevention.js?v=2.0.1",
   "./apps/video-workspace/production-system/capability-library.js?v=2.2.1",
-  "./apps/video-workspace/production-system/orchestrator.js?v=2.3.0",
   "./apps/video-workspace/production-system/creator-os-app.js?v=2.1.0",
   "./apps/video-workspace/production-system/creator-os-app.js?v=3.1.0",
   "./apps/video-workspace/production-system/creator-os-app.js?v=3.1.2",
@@ -213,7 +210,21 @@ const APP_SHELL = [
   "./apps/command-center/src/date-window.mjs",
   "./assets/creator-publish-asset-discovery.js?v=2",
   "./reference/resource-library.html",
-  "./reference/resource-library.js"
+  "./reference/resource-library.js",
+  "./assets/creator-project-folders.js?v=2",
+  "./apps/video-workspace/production-system/capability-library.js?v=2.2.2",
+  "./apps/video-workspace/creator-six-deliverables.js?v=1.0.3",
+  "./apps/video-workspace/production-system/orchestrator.js?v=2.3.1",
+  "./apps/video-workspace/production-system/creator-learning-loop.mjs?v=1",
+  "./apps/publishing-console/styles.css?v=2",
+  "./assets/creator-publish-cloud-safety.js?v=1",
+  "./apps/publishing-console/platform-rules.js?v=1",
+  "./assets/gucc-shell.js?v=16",
+  "./assets/pwa-install.css?v=1",
+  "./reference/story-library.html",
+  "./reference/story-library/story-library/CURRENT_STATUS.json",
+  "./reference/story-library/story-library/FILE_MANIFEST.md",
+  "./reference/story-library/story-library/91-coverage-audit-20261207.md"
 ];
 
 self.addEventListener("install", (event) => {

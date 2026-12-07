@@ -109,6 +109,24 @@ $('downloadButton').addEventListener('click',()=>download(`${safeName(state.cont
 $('mappingButton').addEventListener('click',()=>{$('mappingBody').replaceChildren();for(const t of P.tasks){const tr=document.createElement('tr');for(const text of [t.old.join(' + '),t.name,t.fallback&&t.fallback.length>1?`${t.fallback.length} 条独立 Prompt`:'一条完成']){const td=document.createElement('td');td.textContent=text;tr.append(td);}$('mappingBody').append(tr);}openDialog('mappingDialog');});
 window.addEventListener('hashchange',()=>{const id=decodeURIComponent(location.hash.slice(1));if(P.tasks.some(x=>x.id===id))choose(id);});
 window.addEventListener('resize',revealActive,{passive:true});
+let pendingOutcomeSelection=null;
+function applyOutcomeSelection(){
+ const task=pendingOutcomeSelection,active=window.GuccCreatorWorkspace?.context?.();
+ if(!task||state.projectId!==task.projectId||state.videoId!==task.videoId)return;
+ if(active?.projectId!==task.projectId||active?.videoId!==task.videoId)return;
+ pendingOutcomeSelection=null;state.viewMode='simple';state.simpleTask=task.key;render();save();
+ parent.postMessage({type:'gucc:studio-outcome-selected',...task},location.origin);
+}
+if(parent!==window&&new URLSearchParams(location.search).get('embedded')==='1'){
+ window.addEventListener('message',event=>{
+  if(event.origin!==location.origin||event.source!==parent||event.data?.type!=='gucc:studio-select-outcome')return;
+  const {projectId,videoId,key}=event.data;
+  if(typeof projectId!=='string'||!projectId||typeof videoId!=='string'||!videoId||!S.ITEMS.some(item=>item.id===key))return;
+  pendingOutcomeSelection={projectId,videoId,key};applyOutcomeSelection();
+ });
+ window.addEventListener('gucc:workspace-ready',applyOutcomeSelection);
+ window.addEventListener('gucc:creator-context-changed',()=>queueMicrotask(applyOutcomeSelection));
+}
 function applyCreatorContext({ctx,project,video,automatic=false}){
  if(!save())return false;
  const existing=drafts()[draftKey(ctx.projectId,ctx.videoId)];
@@ -127,6 +145,7 @@ function applyCreatorContext({ctx,project,video,automatic=false}){
  for(const [id,k] of Object.entries({routeSelect:'route',formatSelect:'format',titleInput:'title',gameInput:'game',serverInput:'server',versionInput:'version',durationInput:'duration',notesInput:'notes'}))$(id).value=state.context[k];
  render();
  if(!save())return false;
+ queueMicrotask(applyOutcomeSelection);
  if(!automatic)toast(ctx.projectId?'已关联项目；在本浏览器独立保存这条视频的 Studio 草稿':'已切换到未关联的本机草稿');
  return true;
 }

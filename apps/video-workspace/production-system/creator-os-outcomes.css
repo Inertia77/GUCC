@@ -76,3 +76,5 @@
 @media(prefers-reduced-motion:reduce){.outcome-card,.outcomes-meter span{transition:none}}
 
 .outcome-card.outcome-deep-target{outline:2px solid #91c6ef;outline-offset:2px;scroll-margin:18px;}
+
+.outcome-card-foot{flex-wrap:wrap}.outcome-card-foot [data-produce-outcome]{min-height:36px}@media(max-width:700px){.outcome-card-foot [data-produce-outcome]{min-height:44px}}

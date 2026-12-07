@@ -15,17 +15,19 @@ let migration=[];
 let officialProjectRecords=new Map();
 let storageCorrupt=false;
 let store=load();
-const linkedProjectId=new URLSearchParams(window.location.search).get("project")||"";
+let linkedProjectId=new URLSearchParams(window.location.search).get("project")||"";
 if(linkedProjectId&&store.projects.some(p=>p.projectId===linkedProjectId)){
   store.selectedProjectId=linkedProjectId;
+  // A resolved entry link is not an instruction to reselect on every cloud refresh.
+  linkedProjectId="";
 }
 const entryParams=new URLSearchParams(window.location.search);
 let activeView=["outcomes","creation","release","knowledge"].includes(entryParams.get("view"))?entryParams.get("view"):"outcomes";
 let creationMode=entryParams.get("mode")==="dynamic"?"dynamic":"fixed";
 let referenceTab=["core","capabilities","libraries"].includes(entryParams.get("ref"))?entryParams.get("ref"):"core";
-let selectedOutcomeVideoKey="";
+let selectedOutcomeVideoKey=entryParams.get("video")||"";
 let pendingStudioTask=null;
-let pendingOutcomeLink=linkedProjectId&&Outcomes.IDS.includes(entryParams.get("outcome"))&&entryParams.get("video")?{project:linkedProjectId,video:entryParams.get("video"),key:entryParams.get("outcome")}:null;
+let pendingOutcomeLink=entryParams.get("project")&&Outcomes.IDS.includes(entryParams.get("outcome"))&&entryParams.get("video")?{project:entryParams.get("project"),video:entryParams.get("video"),key:entryParams.get("outcome")}:null;
 let outcomePendingOnly=false;
 
 let toastTimer;
@@ -33,6 +35,14 @@ let flowExpanded=false;
 let selectedBranch="";
 let selectedNodePrompt="";
 let editInitialFields=null;
+let pendingRenameLink=entryParams.get("editProject")==="1"?entryParams.get("project")||"":"";
+const POSITION_KEY="gucc_creator_project_positions_v1";
+function positions(){try{return JSON.parse(localStorage.getItem(POSITION_KEY)||"{}")||{};}catch{return {};}}
+function positionFor(id){return positions()[id]||{};}
+function rememberPosition(){const p=current();if(!p||projectLife(p)!=="active")return;try{const all=positions();const ctx=window.GuccCreatorContext?.read?.();all[p.projectId]={...all[p.projectId],videoId:selectedOutcomeVideoKey||(ctx?.projectId===p.projectId?ctx.videoId:"")||all[p.projectId]?.videoId||"",branch:selectedBranch,view:activeView,mode:creationMode,reference:referenceTab};localStorage.setItem(POSITION_KEY,JSON.stringify(all));}catch{}}
+function rememberOutcome(key){const p=current();if(!p)return;rememberPosition();try{const all=positions();all[p.projectId]={...all[p.projectId],outcome:key};localStorage.setItem(POSITION_KEY,JSON.stringify(all));}catch{}}
+function switchProject(id,{resume=true}={}){const p=store.projects.find(x=>x.projectId===id&&x.status!=="TEST_FIXTURE");if(!p)return false;if(id===store.selectedProjectId)return true;linkedProjectId="";pendingRenameLink="";rememberPosition();pendingOutcomeLink=null;pendingStudioTask=null;store.selectedProjectId=id;const pos=positionFor(id),videos=projectVideos(p);const v=videos.find(v=>!v.inferred&&v.key===pos.videoId)||videos.find(v=>!v.inferred);selectedOutcomeVideoKey=v?.key||"";selectedBranch=v?.branch||"";flowExpanded=false;outcomePendingOnly=false;if(resume&&projectLife(p)==="active"&&["outcomes","creation","release","knowledge"].includes(pos.view)){activeView=pos.view;creationMode=pos.mode==="dynamic"?"dynamic":"fixed";referenceTab=["core","capabilities","libraries"].includes(pos.reference)?pos.reference:"core";}if(resume&&activeView==="outcomes"&&v&&Outcomes.IDS.includes(pos.outcome))pendingOutcomeLink={project:id,video:v.key,key:pos.outcome};$("artifactPreview").textContent="";save(false);window.GuccCreatorContext?.set({projectId:id,videoId:v?.key||""});const u=new URL(location.href);u.searchParams.set("project",id);if(v)u.searchParams.set("video",v.key);else u.searchParams.delete("video");u.searchParams.set("view",activeView);if(activeView==="creation")u.searchParams.set("mode",creationMode);else u.searchParams.delete("mode");u.searchParams.delete("outcome");window.history.replaceState(window.history.state,"",u.pathname+u.search+u.hash);render();return true;}
+function maybeOpenRename(){if(pendingRenameLink&&current()?.projectId===pendingRenameLink){pendingRenameLink="";const u=new URL(location.href);u.searchParams.delete("editProject");window.history.replaceState(window.history.state,"",u.pathname+u.search+u.hash);openProjectEditor();}}
 
 function provisionalProjectName(data){
   const meta=[data.game,data.version].map(x=>String(x||"").trim()).filter(Boolean).join(" ");
@@ -110,6 +120,7 @@ function currentTaskFor(p){
 function render(){
   renderNav();
   renderProjectBar();
+  renderActiveProjectTabs();
   renderSystem();
   if(activeView==="outcomes"){renderProjectPortfolio();renderOutcomeBoard();renderProjects();}
   if(activeView==="knowledge"){
@@ -117,6 +128,7 @@ function render(){
     if(referenceTab==="capabilities")renderCapabilities();
   }
   window.dispatchEvent(new CustomEvent("gucc:creator-os:rendered"));
+  maybeOpenRename();
 }
 function renderNav(){
   document.querySelectorAll(".os-nav button[data-view]").forEach(b=>{
@@ -140,6 +152,7 @@ function navigateTo(view,mode){
   if(!["outcomes","creation","release","knowledge"].includes(view))return;
   activeView=view;
   if(["fixed","dynamic"].includes(mode))creationMode=mode;
+  rememberPosition();
   const url=new URL(window.location.href);
   url.searchParams.set("view",view);
   if(view==="creation")url.searchParams.set("mode",creationMode);else url.searchParams.delete("mode");
@@ -313,7 +326,7 @@ function projectVideos(p){
   const videos=Outcomes.videos(p);
   for(const row of portfolioVideos.get(p?.projectId)||[]){
     const found=videos.find(v=>v.key===row.video_id||v.branch===row.legacy_branch);
-    if(found){found.key=row.video_id;found.inferred=false;found.name=row.title||found.name;}
+    if(found){const explicit=(p?.videos||[]).find(v=>v.videoId===row.video_id);const renamed=(p?.history||[]).some(h=>h.action==="VIDEO_TITLE_EDITED"&&h.videoId===row.video_id&&h.name===explicit?.name);found.key=row.video_id;found.inferred=false;found.name=(renamed?explicit?.name:row.title)||found.name;}
     else videos.push({key:row.video_id,branch:row.legacy_branch||row.video_id,name:row.title||row.video_id});
   }
   return videos;
@@ -395,11 +408,7 @@ function renderProjectPortfolio(){
   }).join("");
   box.querySelectorAll("[data-portfolio-project]").forEach(b=>b.addEventListener("click",()=>{
     if(store.selectedProjectId===b.dataset.portfolioProject)return;
-    store.selectedProjectId=b.dataset.portfolioProject;
-    selectedOutcomeVideoKey="";selectedBranch="";
-    $("artifactPreview").textContent="";
-    save(false);render();
-    window.GuccCreatorContext?.set({projectId:store.selectedProjectId,videoId:projectVideos(current()).find(v=>!v.inferred)?.key||""});
+    switchProject(b.dataset.portfolioProject);
   }));
   if(!portfolioLoaded&&!portfolioFetching&&!portfolioError)void loadPortfolioOutcomes();
 }
@@ -413,6 +422,7 @@ function outcomeVideo(p){
   return (pendingOutcomeLink?.project===p?.projectId?videos.find(v=>!v.inferred&&v.key===pendingOutcomeLink.video):null)||
     videos.find(v=>v.key===selectedOutcomeVideoKey)||
     videos.find(v=>v.key===ctx?.videoId&&p?.projectId===ctx?.projectId)||
+    videos.find(v=>v.key===positionFor(p?.projectId).videoId)||
     videos.find(v=>v.branch===selectedBranch||v.key===selectedBranch)||videos[0];
 }
 const outcomeRequests=new Map();
@@ -481,9 +491,13 @@ function renderNextOutcome(p,video,summary,error){
     '<div class="creator-next-copy"><span class="micro">NEXT / CURRENT VIDEO</span><h3>'+esc(title)+'</h3><p>'+esc(description)+'</p></div>'+
     (action?'<div class="creator-next-actions">'+action+'</div>':"");
 }
+function renderActiveProjectTabs(){const host=$("activeProjectTabs");if(!host)return;const projects=store.projects.filter(p=>projectLife(p)==="active"&&p.status!=="TEST_FIXTURE");host.hidden=projects.length<2;host.innerHTML=projects.map(p=>{const videos=projectVideos(p).filter(v=>!v.inferred),rows=officialProjectRecords.get(p.projectId);const done=Array.isArray(rows)?videos.reduce((n,v)=>n+Outcomes.summary(rows,v).done,0):null;return '<button type="button" data-active-project="'+esc(p.projectId)+'" aria-pressed="'+(p.projectId===store.selectedProjectId)+'"><strong>'+esc(p.name)+'</strong><small>'+esc(p.game||"创作项目")+' · '+(done===null?"待核对":videos.length?done+"/"+videos.length*6:"待登记")+'</small></button>';}).join("");host.querySelectorAll("[data-active-project]").forEach(b=>b.addEventListener("click",()=>switchProject(b.dataset.activeProject)));}
 function renderOutcomeBoard(){
   const selectedProject=current();
   $("outcomePendingToggle").disabled=true;
+  $("outcomeRenameProject").disabled=!selectedProject||Boolean(selectedProject.deletedAt);
+  $("outcomeRenameVideo").disabled=true;
+  renderActiveProjectTabs();
   $("outcomeFoldersBtn").disabled=!selectedProject||selectedProject.status==="TEST_FIXTURE"||Boolean(selectedProject.deletedAt);
   const sel=$("outcomeProjectSelect");
   sel.replaceChildren();
@@ -516,9 +530,11 @@ function renderOutcomeBoard(){
     pendingOutcomeLink=null;
     selectedOutcomeVideoKey=button.dataset.outcomeVideo;
     const v=projectVideos(current()).find(x=>x.key===selectedOutcomeVideoKey);
+    selectedBranch=v?.branch||"";
     window.GuccCreatorContext?.set({projectId:p.projectId,videoId:v?.inferred?"":v?.key||""});
-    renderOutcomeBoard();
+    rememberPosition();renderOutcomeBoard();
   }));
+  $("outcomeRenameVideo").disabled=!video||Boolean(video.inferred||p.deletedAt||p.archivedAt)||!(p.videos||[]).some(v=>v.videoId===video.key);
   $("outcomeAddVideo").disabled=Boolean(p.deletedAt||p.archivedAt);
   $("outcomeVideoStyleBtn").disabled=!video||Boolean(p.deletedAt||p.archivedAt);
   if(!video){
@@ -610,7 +626,7 @@ async function produceOutcome(key){
     if(active?.projectId!==expected.projectId||active?.videoId!==expected.videoId||current()?.projectId!==expected.projectId||outcomeVideo(current())?.key!==expected.videoId){
       notify("请确认正式视频身份，再打开制作 Prompt");return;
     }
-    pendingStudioTask={...expected,key};
+    rememberOutcome(key);pendingStudioTask={...expected,key};
     navigateTo("creation","fixed");syncEmbeddedContext();
   }catch(e){notify("打开制作 Prompt 失败："+(e.message||e));}
 }
@@ -630,7 +646,7 @@ async function openCanonicalOutcomeEditor(id){
     if(ready?.projectId!==p.projectId||ready?.videoId!==v.key){
       notify("请先在共享项目选择器中确认正式视频身份");ui.openSwitcher();return;
     }
-    ui.openOutcome(id);
+    rememberOutcome(id);ui.openOutcome(id);
   }catch(error){notify("无法打开成果档案："+(error?.message||"请检查连接"));}
 }
 
@@ -696,9 +712,7 @@ function renderProjects(){
     </button>`;
   }).join("")||'<p class="flow-empty">此筛选下暂无项目。</p>';
   document.querySelectorAll(".project-card").forEach(card=>card.addEventListener("click",()=>{
-    store.selectedProjectId=card.dataset.project;selectedOutcomeVideoKey="";selectedBranch="";
-    $("artifactPreview").textContent="";save();render();
-    window.GuccCreatorContext?.set({projectId:store.selectedProjectId,videoId:projectVideos(current()).find(v=>!v.inferred)?.key||""});
+    switchProject(card.dataset.project,{resume:false});
   }));
   const enabled=Boolean(selected&&selected.status!=="TEST_FIXTURE");
   $("archiveProjectFoldersBtn").disabled=!enabled||Boolean(selected?.deletedAt);
@@ -739,7 +753,7 @@ async function createDraft(data){
   const p=O.createProject({
     ...data,
     projectId:newDraftId(),
-    name:data.workflowMode==="six"?[data.game,data.version,String(data.idea||"").replace(/\s+/g," ").trim().slice(0,32)].filter(Boolean).join(" · "):provisionalProjectName(data),
+    name:String(data.name||"").trim()||(data.workflowMode==="six"?[data.game,data.version,String(data.idea||"").replace(/\s+/g," ").trim().slice(0,32)].filter(Boolean).join(" · "):provisionalProjectName(data)),
     productType:data.productType||"UNKNOWN"
   });
   if(p.workflowMode==="six"){
@@ -747,8 +761,8 @@ async function createDraft(data){
     O.buildWorkflow(p);O.compilePromptFlow(p);
     p.status="FLOW_READY"; // A six-outcome project needs no separate planning/flow compilation step.
   }
-  store.projects.unshift(p);
-  store.selectedProjectId=p.projectId;
+  rememberPosition();store.projects.unshift(p);
+  store.selectedProjectId=p.projectId;selectedOutcomeVideoKey=p.videos?.[0]?.videoId||"";selectedBranch=p.videos?.[0]?.branch||"";
   save();render();
   window.GuccCreatorContext?.set({projectId:p.projectId,videoId:p.videos?.[0]?.videoId||""});
   const prompt=p.workflowMode==="six"?O.currentTask(p).prompt:O.buildCreateProjectPrompt(p);
@@ -1138,10 +1152,7 @@ document.querySelectorAll("[data-reference]").forEach(b=>b.addEventListener("cli
     window.history.pushState(window.history.state,"",destination);
   render();
 }));
-$("outcomeProjectSelect").addEventListener("change",e=>{
-  store.selectedProjectId=e.target.value;selectedOutcomeVideoKey="";selectedBranch="";
-  save(false);render();window.GuccCreatorContext?.set({projectId:store.selectedProjectId,videoId:projectVideos(current()).find(v=>!v.inferred)?.key||""});
-});
+$("outcomeProjectSelect").addEventListener("change",e=>switchProject(e.target.value));
 $("boardFixedPrompt").addEventListener("click",()=>navigateTo("creation","fixed"));
 $("boardDynamicPrompt").addEventListener("click",()=>{
   const video=outcomeVideo(current());
@@ -1155,8 +1166,13 @@ $("outcomeRefresh").addEventListener("click",()=>{
   renderProjectPortfolio();renderOutcomeBoard();void loadPortfolioOutcomes();
 });
 window.addEventListener("gucc:workspace-project-created",e=>{portfolioEpoch++;portfolioVideos.delete(e.detail?.projectId);portfolioLoaded=false;portfolioError="";if(activeView==="outcomes")void loadPortfolioOutcomes();});
-$("outcomeNewProject").addEventListener("click",()=>window.GuccCreatorContextUI?.openSwitcher());
-$("outcomeAddVideo").addEventListener("click",()=>window.GuccCreatorContextUI?.openSwitcher());
+function openUnifiedNewProject(){const ui=window.GuccCreatorContextUI;if(ui?.openNewProject)ui.openNewProject();else $("createDialog").showModal();}
+$("outcomeNewProject").addEventListener("click",openUnifiedNewProject);
+$("outcomeRenameProject").addEventListener("click",openProjectEditor);
+$("outcomeRenameVideo").addEventListener("click",()=>{const p=current(),v=outcomeVideo(p);if(!p||!v||v.inferred||p.archivedAt||p.deletedAt)return;const d=$("renameVideoDialog");d.dataset.projectId=p.projectId;d.dataset.videoId=v.key;d.dataset.original=v.name;$("renameVideoName").value=v.name;d.showModal();});
+$("renameVideoDialog").querySelectorAll("[data-close-rename-video]").forEach(b=>b.addEventListener("click",()=>$("renameVideoDialog").close()));
+$("renameVideoForm").addEventListener("submit",e=>{e.preventDefault();const d=$("renameVideoDialog"),p=current(),v=outcomeVideo(p);if(!p||p.projectId!==d.dataset.projectId||v?.key!==d.dataset.videoId||v.name!==d.dataset.original||p.deletedAt||p.archivedAt)return notify("视频已变化，请重新打开");const name=$("renameVideoName").value.trim();if(!name)return;const record=(p.videos||[]).find(x=>x.videoId===v.key);if(!record)return notify("请先核对正式视频身份");if(v.name!==name){record.name=name;p.history||=[];p.history.push({at:new Date().toISOString(),action:"VIDEO_TITLE_EDITED",videoId:v.key,name,requestId:crypto.randomUUID()});save();render();notify("视频名称已保存本机，正在尝试云同步");}d.close();});
+$("outcomeAddVideo").addEventListener("click",()=>{const p=current();if(!p||p.deletedAt||p.archivedAt)return;const ui=window.GuccCreatorContextUI;if(ui?.openAddVideo)void ui.openAddVideo(p.projectId);else $("addVideoDialog").showModal();});
 $("outcomeVideoStyleBtn").addEventListener("click",()=>{
   const p=current(),video=p&&outcomeVideo(p);
   if(!p||!video||p.deletedAt||p.archivedAt)return notify("请先选择可编辑的正式视频");
@@ -1229,7 +1245,7 @@ $("archiveCurrentProject").addEventListener("click",()=>{
 $("deleteCurrentProject").addEventListener("click",()=>{
   const p=current();if(!p||p.status==="TEST_FIXTURE")return;
   if(p.deletedAt){
-    if(!window.confirm("恢复已弃置项目此项目？"))return;
+    if(!window.confirm("恢复这个已弃置项目？"))return;
     p.deletedAt=null;
     save();render();notify("项目已恢复");return;
   }
@@ -1240,11 +1256,7 @@ $("deleteCurrentProject").addEventListener("click",()=>{
   selectActiveAfterMove(p.projectId);
   save();render();notify("已弃置；可恢复");
 });
-$("projectSelect").addEventListener("change",e=>{
- store.selectedProjectId=e.target.value;selectedOutcomeVideoKey="";selectedBranch="";flowExpanded=false;save();
- if(window.GuccCreatorContext&&store.selectedProjectId)window.GuccCreatorContext.set({projectId:store.selectedProjectId,videoId:projectVideos(current()).find(v=>!v.inferred)?.key||""});
- $("artifactPreview").textContent="";render();
-});
+$("projectSelect").addEventListener("change",e=>switchProject(e.target.value));
 $("addVideoBtn").addEventListener("click",()=>{
  const p=current();if(!p||p.deletedAt||p.archivedAt)return notify("请选择可编辑的正式项目");
  $("addVideoDialog").showModal();
@@ -1278,8 +1290,8 @@ $("addVideoForm").addEventListener("submit",event=>{
  event.currentTarget.reset();$("addVideoDialog").close();
  notify(branchMatches?"旧制作分支已登记为正式视频；旧进度保持不变":"已登记新视频；原有任务与锁定记录不变");
 });
-$("newProjectBtn").addEventListener("click",()=>{$("createDialog").showModal();});
-$("newProjectShortcut").addEventListener("click",()=>{$("createDialog").showModal();});
+$("newProjectBtn").addEventListener("click",openUnifiedNewProject);
+$("newProjectShortcut").addEventListener("click",openUnifiedNewProject);
 $("toggleFlowBtn").addEventListener("click",()=>{flowExpanded=!flowExpanded;renderFlow(current());});
 $("closeNodeDialog").addEventListener("click",()=>{$("nodeDialog").close();});
 $("copyNodePrompt").addEventListener("click",()=>copy(selectedNodePrompt));
@@ -1379,7 +1391,7 @@ $("createProjectForm").addEventListener("submit",async e=>{
   if(!idea){$("projectIdea").focus();return notify("请至少写一句视频想法");}
   const submit=$("saveDraftProject");submit.disabled=true;
   try{
-    await createDraft({idea,game:fd.get("game"),server:fd.get("server"),version:fd.get("version"),productType:fd.get("productType"),workflowMode:fd.get("workflowMode")||"six",autonomyLevel:"L2"});
+    await createDraft({name:fd.get("name"),idea,game:fd.get("game"),server:fd.get("server"),version:fd.get("version"),productType:fd.get("productType"),workflowMode:fd.get("workflowMode")||"six",autonomyLevel:"L2"});
     $("createDialog").close();
   }catch(err){notify("保存失败："+(err.message||"请稍后重试"));}
   finally{submit.disabled=false;}
@@ -1396,12 +1408,12 @@ window.GuccCreatorWorkspaceAdapter={
   let found=store.projects.find(p=>p.projectId===ctx.projectId&&!p.deletedAt);
   if(!found&&snapshot){window.GuccCreatorOS?.putProject(snapshot,{fromCloud:true});found=store.projects.find(p=>p.projectId===ctx.projectId);}
   if(!found)return false; // Never create a phantom project from a URL or selector.
-  if(store.selectedProjectId!==ctx.projectId)selectedOutcomeVideoKey="";
+  if(store.selectedProjectId!==ctx.projectId){linkedProjectId="";rememberPosition();selectedOutcomeVideoKey="";pendingOutcomeLink=null;pendingStudioTask=null;}
   store.selectedProjectId=ctx.projectId;
-  selectedOutcomeVideoKey=ctx.videoId||"";
-  selectedBranch=video?.branch||ctx.videoId||"";
+  selectedOutcomeVideoKey=ctx.videoId||positionFor(ctx.projectId).videoId||"";
+  selectedBranch=video?.branch||ctx.videoId||positionFor(ctx.projectId).branch||"";
   flowExpanded=false;
-  save(false);render();
+  rememberPosition();save(false);render();
   if(!automatic)notify("已打开共享项目："+found.name+(ctx.videoId?" · 视频 "+ctx.videoId:""));
   return true;
  }
@@ -1411,26 +1423,21 @@ window.GuccCreatorOS={
   projects:()=>JSON.parse(JSON.stringify(store.projects)),
   selectedId:()=>store.selectedProjectId,
   current:()=>JSON.parse(JSON.stringify(current())),
-  selectProject:(id)=>{
-    if(!store.projects.some(p=>p.projectId===id))return false;
-    if(store.selectedProjectId!==id){
-      store.selectedProjectId=id;
-      save(false);render();
-    }
-    return true;
-  },
+  selectProject:(id)=>switchProject(id,{resume:false}),
   putProject:(project,{fromCloud=false}={})=>{
     if(!project||typeof project!=="object"||!project.projectId||!project.name)throw Error("无效的云端项目");
     const i=store.projects.findIndex(p=>p.projectId===project.projectId);
     const hydrated=Storage?Storage.unpackProject(project):JSON.parse(JSON.stringify(project));
     if(i>=0)store.projects[i]=hydrated;
     else store.projects.unshift(hydrated);
-    if(project.projectId===linkedProjectId||(!current()&&projectLife(project)==="active"))
-      store.selectedProjectId=project.projectId;
+    if(project.projectId===linkedProjectId){store.selectedProjectId=project.projectId;linkedProjectId="";}
+    else if(!current()&&!linkedProjectId&&projectLife(project)==="active")store.selectedProjectId=project.projectId;
     save(!fromCloud);render();
   }
 };
-if(new URLSearchParams(window.location.search).get("newProject")==="1")$("createDialog").showModal();
+window.GuccCreatorOS.openAdvancedProject=()=>$("createDialog").showModal();
+if(entryParams.get("advancedProject")==="1")$("createDialog").showModal();
+if(entryParams.get("newProject")==="1"){const open=()=>{const u=new URL(location.href);u.searchParams.delete("newProject");window.history.replaceState(window.history.state,"",u.pathname+u.search+u.hash);openUnifiedNewProject();};if(window.GuccCreatorContextUI)open();else window.addEventListener("gucc:creator-context-ui-ready",open,{once:true});}
 window.addEventListener("gucc:workspace-project-records",e=>{officialProjectRecords.set(e.detail.projectId,e.detail.records);outcomeErrors.delete(e.detail.projectId);if(activeView==="outcomes")renderProjectPortfolio();if(current()?.projectId===e.detail.projectId)render();});
 render();if(entryParams.get("registry")==="1"){const registry=$("projectRegistryDetails");if(registry){registry.open=true;$("projectArchiveFilter").value="history";renderProjects();requestAnimationFrame(()=>registry.scrollIntoView({block:"start"}));}}if(storageCorrupt){$("localSaveNotice").hidden=false;$("localSaveNotice").textContent="原有浏览器记录无法解析，已保护原数据并暂停本机写入。请用「备份」导出原始记录用于恢复。";}loadMigration();
 })();

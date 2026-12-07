@@ -140,3 +140,5 @@ body.portal-page.gucc-enhanced #creatorDashboard .cp-focus-project[aria-pressed=
 body.portal-page.gucc-enhanced #creatorDashboard .cp-project .cp-progress i{background:var(--project-orbit)}
 body.portal-page.gucc-enhanced #creatorDashboard .cp-orbit figcaption{overflow-wrap:anywhere;max-width:100%}
 @media(max-width:430px){body.portal-page.gucc-enhanced #creatorDashboard .cp-project{grid-template-columns:minmax(0,1fr) auto!important}body.portal-page.gucc-enhanced #creatorDashboard .cp-project-side{grid-column:1;grid-row:2;justify-items:start}body.portal-page.gucc-enhanced #creatorDashboard .cp-project-actions{grid-column:2;grid-row:1 / span 2}body.portal-page.gucc-enhanced #creatorDashboard .cp-focus-project,body.portal-page.gucc-enhanced #creatorDashboard .cp-open-project{min-height:44px;min-width:44px}}
+
+body.portal-page.gucc-enhanced #creatorDashboard .cp-rename-project{color:#c7baf8}

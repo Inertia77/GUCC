@@ -57,6 +57,8 @@ function readJSON(k, f = {}) {
 const owner = () => getSession()?.user?.id || "local";
 const draftStore = () => `gucc_outcome_editor_${owner()}`;
 const recentKey = () => `gucc_creator_recents_${owner()}`;
+const lastVideoKey=()=>`gucc_creator_last_video_${owner()}`;
+const lastVideoFor=id=>readJSON(lastVideoKey(),{})[id]||"";
 async function request(path, { method = "GET", body, headers = {} } = {}) {
   const token = await getAccessToken();
   const r = await fetch(API + path, {
@@ -511,7 +513,9 @@ function showArtifacts() {
 function showEditor() {
   suppress = true;
   selectedKey = kind.value;
-  editorId = draftId();
+  const nextEditorId = draftId();
+  if (editorId !== nextEditorId) notice("");
+  editorId = nextEditorId;
   const row = rows.get(selectedKey),
     e = row?.evidence || {},
     draft = readJSON(draftStore())[editorId];
@@ -633,6 +637,7 @@ function render() {
       [overviewList, false],
     ]) {
       const b = button("", () => {
+        if (saving || loading) return;
         keepDraft();
         kind.value = k;
         if (compact) render();
@@ -897,6 +902,7 @@ async function saveOutcome({ reopening = false } = {}) {
   };
   saving = true;
   save.disabled = true;
+  notice("正在保存当前成果…");
   try {
     const result = await writeOutcome(
       ctx,
@@ -1043,7 +1049,8 @@ function populateProjects(selected = project.value) {
   project.value = list.some((p) => p.projectId === selected) ? selected : "";
 }
 search.addEventListener("input", () => populateProjects());
-async function selectProject(id, requested = "") {
+async function selectProject(id, requested = undefined) {
+  if(requested===undefined)requested=lastVideoFor(id);
   const ticket = ++selectionEpoch;
   apply.disabled = true;
   snapshot = null;
@@ -1137,6 +1144,7 @@ async function activate({ automatic = false } = {}) {
         ...readJSON(recentKey(), []).filter((x) => x !== ctx.projectId),
       ].slice(0, 12);
       localStorage.setItem(recentKey(), JSON.stringify(recent));
+      if(ctx.videoId){const remembered=readJSON(lastVideoKey(),{});remembered[ctx.projectId]=ctx.videoId;localStorage.setItem(lastVideoKey(),JSON.stringify(remembered));}
     }
     await loadOutcomes(ctx);
     status.textContent = ctx.projectId
@@ -1157,12 +1165,17 @@ const dialog = element("dialog", { className: "gcc-sheet gcc-dialog" }),
   form = element("form"),
   dialogTitle = element("h2"),
   nameInput = element("input", { required: true, maxLength: 240 }),
+  ideaInput = element("textarea",{placeholder:"选填：目标、切入点、限制",rows:3}),
+  serverInput = element("input",{placeholder:"例如：国际服"}),
+  typeInput = element("select"),
   gameInput = element("input", { placeholder: "例如：绝区零" }),
   versionInput = element("input", { placeholder: "例如：3.3" }),
   idInput = element("input", {
     placeholder: "留空自动生成；旧分支请输入原标识",
   }),
   dialogMessage = element("p");
+for(const [id,label] of [["UNKNOWN","未定"],["guide","正式攻略"],["mechanism","机制专题"],["rotation","实战/排轴"],["preview","前瞻解析"],["decision","抽卡/决策"],["story","人物/剧情"],["creative","创意内容"],["rerun","复刻重评"]])typeInput.append(option(id,label));
+const ideaField=field("视频想法（选填）",ideaInput),serverField=field("区服（选填）",serverInput),typeField=field("类型（选填）",typeInput),advancedCreation=button("高级立项 / 详细编排 ↗",()=>{dialog.close();if(window.GuccCreatorOS?.openAdvancedProject)window.GuccCreatorOS.openAdvancedProject();else location.href=new URL(pages.creator+"?advancedProject=1",base).href;});
 const gameField = field("游戏", gameInput),
   versionField = field("版本", versionInput),
   idField = field("视频标识", idInput);
@@ -1170,8 +1183,12 @@ let adding = false;
 form.append(
   dialogTitle,
   field("名称", nameInput),
+  ideaField,
   gameField,
   versionField,
+  serverField,
+  typeField,
+  advancedCreation,
   idField,
   dialogMessage,
   element("div", { className: "gcc-actions" }, [
@@ -1193,6 +1210,8 @@ function openCreation(isVideo, legacy = "") {
   dialogTitle.textContent = isVideo
     ? "添加视频 · 保留原有制作记录"
     : "创建统一创作项目";
+  ideaField.hidden=serverField.hidden=typeField.hidden=advancedCreation.hidden=isVideo;
+  nameInput.maxLength=isVideo?240:160;
   gameField.hidden = isVideo;
   versionField.hidden = isVideo;
   idField.hidden = !isVideo;
@@ -1201,7 +1220,7 @@ function openCreation(isVideo, legacy = "") {
   idInput.value = legacy;
   dialogMessage.textContent = legacy
     ? "此标识来自旧流程。核对视频身份后登记，旧节点、Lock 与文件不会被改写。"
-    : "只需创建一次，各创作工具共用这个项目。";
+    : "填写项目名称即可创建，默认建立第一条视频与六项成果。各创作工具共享此项目。";
   dialog.showModal();
 }
 async function orchestrator() {
@@ -1271,9 +1290,10 @@ form.addEventListener("submit", async (event) => {
       const p = O.createProject({
         projectId,
         name: nameInput.value.trim(),
-        idea: nameInput.value.trim(),
+        idea: ideaInput.value.trim()||nameInput.value.trim(),
         game: gameInput.value.trim(),
         version: versionInput.value.trim(),
+        server:serverInput.value.trim(),productType:typeInput.value,
         workflowMode: "six",
         videos: [{ videoId, branch: videoId, name: nameInput.value.trim() }],
       });
@@ -1324,7 +1344,7 @@ async function load(desired) {
         ? saved
         : C.clean({});
     project.value = wanted.projectId;
-    await selectProject(wanted.projectId, wanted.videoId);
+    await selectProject(wanted.projectId, wanted.videoId||lastVideoFor(wanted.projectId));
     if (ticket !== listingEpoch) return;
     linksFor(wanted);
     if (wanted.projectId) await activate({ automatic: true });
@@ -1405,6 +1425,8 @@ window.GuccCreatorWorkspace = {
 window.GuccCreatorContextUI = {
   reload: load,
   openSwitcher,
+  openNewProject:()=>{if(!getSession()&&window.GuccCreatorOS?.openAdvancedProject)return window.GuccCreatorOS.openAdvancedProject();openCreation(false);},
+  openAddVideo:async id=>{if(!getSession()||!id)return;await load({projectId:id,videoId:lastVideoFor(id)});if(project.value===id&&snapshot)openCreation(true);else openSwitcher();},
   openOutcome,
   selected: () => ({ projectId: project.value, videoId: video.value }),
 };
@@ -1436,3 +1458,5 @@ window.addEventListener("gucc:creator-cloud-ready", () => {
   if (!active.projectId) void load();
 });
 void load();
+
+window.dispatchEvent(new CustomEvent("gucc:creator-context-ui-ready"));

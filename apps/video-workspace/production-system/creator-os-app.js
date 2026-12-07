@@ -47,7 +47,7 @@ function load(){
       const projects=raw.projects.filter(p=>p&&p.status!=="TEST_FIXTURE").map(p=>Storage?Storage.unpackProject(p):p).map(p=>
         p.status==="DRAFT"&&p.idea&&p.name===p.idea
           ? {...p,name:provisionalProjectName(p)} : p);
-      const selected=projects.find(p=>p.projectId===raw.selectedProjectId&&projectLife(p)!=="trash");
+      const selected=projects.find(p=>p.projectId===raw.selectedProjectId&&projectLife(p)==="active");
       return {projects,selectedProjectId:selected?.projectId||projects.find(p=>projectLife(p)==="active")?.projectId||""};
     }
   }catch(e){storageCorrupt=true;console.warn("Creator OS store requires recovery",e);}
@@ -75,10 +75,10 @@ function listText(arr){return (arr||[]).length?(arr||[]).map(x=>"• "+x).join("
 function download(name,text,type="application/json"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},0);}
 
 function currentTaskFor(p){
-  if(!p)return {promptId:"—",name:"目前没有进行中的视频项目",executor:"—",reason:"正式项目都已完成、归档或移入回收站。可新建项目，或在「项目档案」中打开并恢复已有项目。",requiredInput:[],expectedOutput:[],qcLevel:"—",reviewMode:"REVIEW_OPTIONAL",prompt:"",status:"INACTIVE"};
+  if(!p)return {promptId:"—",name:"目前没有进行中的视频项目",executor:"—",reason:"正式项目都已完成、归档或弃置。可新建项目，或在「项目档案」中打开并恢复已有项目。",requiredInput:[],expectedOutput:[],qcLevel:"—",reviewMode:"REVIEW_OPTIONAL",prompt:"",status:"INACTIVE"};
   const life=projectLife(p);
   if(life!=="active"){
-    const labels={completed:"项目已完成",archived:"项目已归档",trash:"项目位于回收站"};
+    const labels={completed:"项目已完成",archived:"项目已归档",trash:"项目已弃置"};
     return {promptId:"—",name:labels[life],executor:"—",reason:"正式成果与历史仍可查看，也可以在其他工具中继续使用。需要恢复制作队列时，在「项目档案」调整状态。",requiredInput:[],expectedOutput:[],qcLevel:"—",reviewMode:"REVIEW_OPTIONAL",prompt:"",status:"INACTIVE"};
   }
   // Project definition must always precede workflow execution, even if an earlier UI action generated a generic template.
@@ -157,7 +157,7 @@ function projectLife(p){
   return "active";
 }
 function lifeName(p){
-  return ({active:"进行中",completed:"已完成",archived:"已归档",trash:"回收站"})[projectLife(p)];
+  return ({active:"进行中",completed:"已完成",archived:"已归档",trash:"已弃置"})[projectLife(p)];
 }
 function selectActiveAfterMove(id){
   if(store.selectedProjectId!==id)return;
@@ -446,7 +446,7 @@ function renderNextOutcome(p,video,summary,error){
   if(!host)return;
   let title="等待项目",description="选择一个项目与视频，开始跟踪正式成果。",kind="idle",action="";
   if(p&&(p.archivedAt||p.deletedAt)){
-    title=p.deletedAt?"项目已移入回收站":"项目已归档";
+    title=p.deletedAt?"项目已弃置":"项目已归档";
     description="目前只展示历史成果，不在归档项目上直接启动新的制作操作。如需继续制作，可在项目档案中恢复项目。";
     kind="readonly";
     action='<button type="button" class="button secondary" data-next-project-registry>打开项目档案</button>';
@@ -487,7 +487,7 @@ function renderOutcomeBoard(){
   $("outcomeFoldersBtn").disabled=!selectedProject||selectedProject.status==="TEST_FIXTURE"||Boolean(selectedProject.deletedAt);
   const sel=$("outcomeProjectSelect");
   sel.replaceChildren();
-  const list=store.projects.filter(p=>p.status!=="TEST_FIXTURE");
+  const list=store.projects.filter(p=>p.status!=="TEST_FIXTURE"&&(projectLife(p)==="active"||p.projectId===store.selectedProjectId));
   if(!list.length){
     sel.add(new Option("暂无项目，请先新建",""));sel.disabled=true;
     $("outcomeProjectMeta").textContent="项目可以在 GUCC 共享项目选择器中建立。";
@@ -683,8 +683,8 @@ function renderProjects(){
   store.projects.filter(p=>p.status!=="TEST_FIXTURE").forEach(p=>counts[projectLife(p)]++);
   const matching=store.projects.filter(p=>p.status!=="TEST_FIXTURE"
     &&(!q||[p.name,p.game,p.version,p.projectId,p.projectCode].join(" ").toLowerCase().includes(q))
-    &&(filter==="all"?projectLife(p)!=="trash":projectLife(p)===filter));
-  $("projectCounts").textContent=`进行中 ${counts.active} · 已完成 ${counts.completed} · 归档 ${counts.archived} · 回收站 ${counts.trash}`;
+    &&(filter==="history"?projectLife(p)!=="active":filter==="all"?projectLife(p)!=="trash":projectLife(p)===filter));
+  $("projectCounts").textContent=`进行中 ${counts.active} · 已完成 ${counts.completed} · 归档 ${counts.archived} · 已弃置 ${counts.trash}`;
   $("projectCards").innerHTML=matching.map(p=>{
     const videos=projectVideos(p),formal=videos.filter(v=>!v.inferred), rows=officialProjectRecords.get(p.projectId);
     const progress=Array.isArray(rows)?formal.reduce((n,v)=>n+Outcomes.summary(rows,v).done,0):null;
@@ -707,7 +707,7 @@ function renderProjects(){
   $("archiveCurrentProject").disabled=!enabled||Boolean(selected?.deletedAt);
   $("archiveCurrentProject").textContent=selected?.archivedAt?"取消归档":"归档项目";
   $("deleteCurrentProject").disabled=!enabled;
-  $("deleteCurrentProject").textContent=selected?.deletedAt?"从回收站恢复":"删除项目";
+  $("deleteCurrentProject").textContent=selected?.deletedAt?"恢复已弃置项目":"弃置项目";
   $("editProjectArchiveBtn").disabled=!enabled||Boolean(selected?.deletedAt);
   if(!$("artifactPreview").textContent&&selected)
     $("artifactPreview").textContent=localCurrentTaskMd(selected);
@@ -769,7 +769,7 @@ function editFields(p){
 function openProjectEditor(){
   const p=current();
   if(!p||p.status==="TEST_FIXTURE")return notify("请先选择正式项目");
-  if(p.deletedAt)return notify("项目在回收站，请先恢复后再编辑");
+  if(p.deletedAt)return notify("项目已弃置，请先恢复后再编辑");
   const dialog=$("editProjectDialog"),form=$("editProjectForm"),fields=editFields(p);
   form.reset();
   const choices=form.elements.namedItem("productType");
@@ -1229,16 +1229,16 @@ $("archiveCurrentProject").addEventListener("click",()=>{
 $("deleteCurrentProject").addEventListener("click",()=>{
   const p=current();if(!p||p.status==="TEST_FIXTURE")return;
   if(p.deletedAt){
-    if(!window.confirm("从回收站恢复此项目？"))return;
+    if(!window.confirm("恢复已弃置项目此项目？"))return;
     p.deletedAt=null;
     save();render();notify("项目已恢复");return;
   }
-  if(!window.confirm("删除「"+p.name+"」？项目将移入回收站，不会删除本地文件、正式 Creator 项目主表或素材。"))return;
+  if(!window.confirm("弃置「"+p.name+"」？项目将弃置，不会删除本地文件、正式 Creator 项目主表或素材。"))return;
   const typed=window.prompt("为避免误删，请输入 DELETE 确认（可取消）","");
   if(typed!=="DELETE")return notify("未执行删除");
   p.deletedAt=new Date().toISOString();
   selectActiveAfterMove(p.projectId);
-  save();render();notify("已移入回收站；可恢复");
+  save();render();notify("已弃置；可恢复");
 });
 $("projectSelect").addEventListener("change",e=>{
  store.selectedProjectId=e.target.value;selectedOutcomeVideoKey="";selectedBranch="";flowExpanded=false;save();
@@ -1432,5 +1432,5 @@ window.GuccCreatorOS={
 };
 if(new URLSearchParams(window.location.search).get("newProject")==="1")$("createDialog").showModal();
 window.addEventListener("gucc:workspace-project-records",e=>{officialProjectRecords.set(e.detail.projectId,e.detail.records);outcomeErrors.delete(e.detail.projectId);if(activeView==="outcomes")renderProjectPortfolio();if(current()?.projectId===e.detail.projectId)render();});
-render();if(storageCorrupt){$("localSaveNotice").hidden=false;$("localSaveNotice").textContent="原有浏览器记录无法解析，已保护原数据并暂停本机写入。请用「备份」导出原始记录用于恢复。";}loadMigration();
+render();if(entryParams.get("registry")==="1"){const registry=$("projectRegistryDetails");if(registry){registry.open=true;$("projectArchiveFilter").value="history";renderProjects();requestAnimationFrame(()=>registry.scrollIntoView({block:"start"}));}}if(storageCorrupt){$("localSaveNotice").hidden=false;$("localSaveNotice").textContent="原有浏览器记录无法解析，已保护原数据并暂停本机写入。请用「备份」导出原始记录用于恢复。";}loadMigration();
 })();

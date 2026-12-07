@@ -1,7 +1,7 @@
 // Read-only GUCC Portal presentation logic. The single source is the Creator OS
 // server-side joined canonical project + snapshot read model. No legacy task synthesis.
 const LIFE = Object.freeze(["active","completed","archived","trash","legacy"]);
-export const LABELS = Object.freeze({active:"进行中",completed:"已完成",archived:"已归档",trash:"回收站",legacy:"待接入"});
+export const LABELS = Object.freeze({active:"进行中",completed:"已完成",archived:"已归档",trash:"已弃置",legacy:"待接入"});
 export function normalizeProjects(payload) {
   if(!Array.isArray(payload)) throw Error("云端项目数据格式不正确");
   const seen=new Set();
@@ -92,4 +92,9 @@ export function activeOutcomeProgress(projects){
     total+=n;confirmed+=Math.min(n,Math.max(0,Math.floor(Number(p.confirmedDeliverables)||0)));
   }
   return {confirmed,total,unregistered,percent:total?Math.floor(confirmed/total*100):null};
+}
+
+// Dashboard is deliberately not an archive browser.
+export function activeDashboardProjects(projects){
+  return activeTasks(projects).map(({project})=>project);
 }

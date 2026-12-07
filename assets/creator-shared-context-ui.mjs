@@ -1012,11 +1012,11 @@ function populateProjects(selected = project.value) {
   const list = projects
     .filter(
       (p) =>
-        !search.value ||
+        (p.lifecycle === "active" || p.projectId === selected) && (!search.value ||
         [p.name, p.game, p.version]
           .join(" ")
           .toLowerCase()
-          .includes(search.value.toLowerCase()),
+          .includes(search.value.toLowerCase())),
     )
     .sort((a, b) => {
       const ai = recents.indexOf(a.projectId),

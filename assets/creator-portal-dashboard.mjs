@@ -1,20 +1,17 @@
 import {CONFIG} from "../apps/command-center/src/config.js";
 import {getAccessToken,getSession} from "../apps/command-center/src/auth.js";
-import {normalizeProjects,countsFor,nextTask,activeTasks,activeOutcomeProgress,LABELS} from "./creator-portal-core.mjs?v=2";
+import {normalizeProjects,nextTask,activeTasks,activeOutcomeProgress,activeDashboardProjects} from "./creator-portal-core.mjs?v=2";
 
 const root=document.getElementById("creatorDashboard");
 const API=CONFIG.SUPABASE_URL.replace(/\/+$/,"")+"/rest/v1/rpc/creator_os_portal_dashboard";
-let epoch=0,items=[],selectedFilter="active";
+let epoch=0,items=[];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const url=id=>"./apps/video-workspace/production-system/?project="+encodeURIComponent(id);
-const filters=[["active","进行中"],["completed","已完成"],["archived","已归档"],["trash","回收站"],["all","全部"]];
+const workspace="./apps/video-workspace/production-system/";
 function date(value){
   if(!value)return"";
   const d=new Date(value);
   return Number.isNaN(d.valueOf())?"":new Intl.DateTimeFormat("zh-CN",{timeZone:"Asia/Tokyo",month:"2-digit",day:"2-digit"}).format(d);
-}
-function buttons(counts){
-  return filters.filter(([key])=>key==="all").map(([key,label])=>'<button type="button" data-cp-filter="'+key+'" class="'+(selectedFilter===key?"is-selected":"")+'" aria-pressed="'+(selectedFilter===key)+'">'+label+' '+(key==="all"?items.length:(counts[key]||0))+'</button>').join("");
 }
 function taskCard({project,task}){
   const params=new URLSearchParams({project:project.projectId,view:task.view||"outcomes"});
@@ -26,31 +23,19 @@ function taskCard({project,task}){
   '<span class="cp-task-go">打开 ↗</span></a>';
 }
 function projectCard(p){
-  const progress=p.totalDeliverables?Math.min(100,Math.max(0,Math.round(p.confirmedDeliverables/p.totalDeliverables*100))):0;
-  const label=LABELS[p.lifecycle]||"待接入";
+  const total=p.totalDeliverables,done=Math.min(total,p.confirmedDeliverables);
+  const progress=total?Math.floor(done/total*100):null;
   const task=nextTask(p);
-  const desc=p.lifecycle==="active"?(task?.title||"查看项目")
-    :p.lifecycle==="completed"?"项目已标记完成"
-    :p.lifecycle==="archived"?"长期归档 · 可恢复"
-    :p.lifecycle==="trash"?"回收站 · 可恢复":"旧项目 · 等待接入 Creator OS";
-  return '<a class="cp-project cp-'+esc(p.lifecycle)+'" href="'+url(p.projectId)+'">'+
-    '<div class="cp-project-main"><div class="cp-project-top"><span class="cp-life">'+esc(label)+'</span>'+
-    '<small>'+esc(p.game)+(p.version?" · "+esc(p.version):"")+'</small></div>'+
-    '<strong>'+esc(p.name)+'</strong><span>'+esc(desc)+'</span></div>'+
-    '<div class="cp-project-side"><span>'+(p.totalDeliverables?"正式成果 "+p.confirmedDeliverables+"/"+p.totalDeliverables:"待登记视频")+'</span>'+
-    (p.totalDeliverables?'<div class="cp-progress"><i style="width:'+progress+'%"></i></div>':"")+
+  const params=new URLSearchParams({project:p.projectId,view:"outcomes"});
+  if(task?.videoId)params.set("video",task.videoId);
+  if(task?.deliverable)params.set("outcome",task.deliverable);
+  return '<a class="cp-project cp-active" href="'+workspace+'?'+esc(params.toString())+'">'+
+    '<div class="cp-project-main"><div class="cp-project-top"><span class="cp-life">'+esc(task?.label||"进行中")+'</span>'+
+    '<small>'+esc(p.game)+(p.version?" · "+esc(p.version):"")+' · '+p.videoCount+' 条视频</small></div>'+
+    '<strong>'+esc(p.name)+'</strong><span class="cp-project-next">下一步：'+esc(task?.title||"查看项目")+(task?.videoId?' · '+esc(task.reason):"")+'</span></div>'+
+    '<div class="cp-project-side"><strong class="cp-project-percent">'+(progress===null?"—":progress+"%")+'</strong><span>'+(total?"正式成果 "+done+"/"+total:"待登记视频")+'</span>'+
+    (total?'<div class="cp-progress"><i style="width:'+progress+'%"></i></div>':"")+
     '<small>更新 '+esc(date(p.updatedAt))+'</small></div><span class="cp-chevron">↗</span></a>';
-}
-function renderProjects(){
-  const el=document.getElementById("cpProjectList");if(!el)return;
-  const subset=selectedFilter==="all"?items:items.filter(p=>p.lifecycle===selectedFilter);
-  const empty={
-    active:"目前没有进行中的项目。可以新建视频，或从其他分类恢复。",
-    completed:"暂无标记完成的项目。",archived:"暂无归档项目。",
-    trash:"回收站为空。",all:"暂无项目。"
-  };
-  el.innerHTML=subset.length?subset.map(projectCard).join("")
-    :'<div class="cp-empty">'+esc(empty[selectedFilter]||"暂无项目")+'</div>';
 }
 function orbitDial({confirmed,total,unregistered,percent}){
   const ticks=Array.from({length:72},(_,i)=>{
@@ -73,30 +58,23 @@ function orbitDial({confirmed,total,unregistered,percent}){
     '<figcaption>仅统计进行中项目'+(unregistered?' · '+unregistered+' 项目待登记成果':'')+'</figcaption></figure>';
 }
 function render(){
-  const counts=countsFor(items),tasks=activeTasks(items),progress=activeOutcomeProgress(items);
+  const projects=activeDashboardProjects(items),tasks=activeTasks(projects),progress=activeOutcomeProgress(projects);
+  const videoCount=projects.reduce((n,p)=>n+p.videoCount,0);
   root.innerHTML=
-    '<section class="cp-today"><header class="cp-head"><div class="cp-heading"><p class="cp-overline">MISSION CONTROL</p><h2>创作星环</h2></div>'+
+    '<section class="cp-today"><header class="cp-head"><div class="cp-heading"><p class="cp-overline">MISSION CONTROL</p><h2>创作指挥中心</h2></div>'+
     '<div class="cp-head-actions"><button id="cpRefresh" class="cp-refresh" type="button" aria-label="刷新项目" title="刷新项目">↻ <span>刷新</span></button></div></header>'+
     '<div class="cp-orbit-layout">'+orbitDial(progress)+
-    '<div class="cp-orbit-mission"><div class="cp-section-top"><div><h3>当前制作任务</h3></div><span class="cp-total">'+tasks.length+' 项进行中</span></div>'+
-    '<div class="cp-task-list">'+(tasks.length?tasks.slice(0,3).map(taskCard).join(""):
-      '<div class="cp-calm"><span class="cp-calm-icon">◇</span><span><strong>暂无进行中的视频项目</strong><small>从创作中枢开始新作品。</small></span></div>')+'</div>'+
-    (tasks.length>3?'<a class="cp-more-task" href="./apps/video-workspace/production-system/?view=outcomes">其余 '+(tasks.length-3)+' 个进行中项目 ↗</a>':'')+'</div></div></section>'+
-    '<section class="cp-counters" aria-label="项目状态筛选">'+
-    [["active","进行中"],["completed","已完成"],["archived","已归档"],["trash","回收站"]]
-      .map(([key,label])=>'<button type="button" class="cp-counter'+(selectedFilter===key?' is-selected':'')+'" aria-pressed="'+(selectedFilter===key)+'" data-cp-filter="'+key+'"><strong>'+counts[key]+'</strong><span>'+label+'</span></button>').join("")+
+    '<div class="cp-orbit-mission"><div class="cp-section-top"><div><h3>优先推进</h3></div><span class="cp-total">'+projects.length+' 个进行中</span></div>'+
+    '<div class="cp-task-list">'+(tasks.length?tasks.slice(0,1).map(taskCard).join(""):
+      '<div class="cp-calm"><span class="cp-calm-icon">◇</span><span><strong>暂无进行中的项目</strong><small>建立新项目，开始下一部作品。</small></span></div>')+'</div></div></div></section>'+
+    '<section class="cp-counters" aria-label="进行中项目统计">'+
+    [[projects.length,"进行中项目"],[videoCount,"登记视频"],[progress.confirmed,"已确认成果"],[progress.total-progress.confirmed,"待确认成果"]]
+      .map(([value,label])=>'<div class="cp-counter"><strong>'+value+'</strong><span>'+label+'</span></div>').join("")+
     '</section>'+
-    '<section class="cp-library"><div class="cp-section-top"><div><p class="cp-overline">PROJECT / REGISTRY</p><h3>项目档案 · <span id="cpFilterLabel">'+esc(selectedFilter==="all"?"全部":LABELS[selectedFilter])+'</span></h3></div>'+
-    '<div class="cp-filters" role="group" aria-label="全部项目">'+buttons(counts)+'</div></div><div id="cpProjectList" class="cp-projects"></div></section>';
+    '<section class="cp-library"><div class="cp-section-top"><div><p class="cp-overline">ACTIVE / PORTFOLIO</p><h3>并行制作项目</h3></div>'+
+    '<div class="cp-portfolio-actions"><a class="cp-refresh" href="'+workspace+'?newProject=1">＋ 新建项目</a><a class="cp-refresh" href="'+workspace+'?view=outcomes&amp;registry=1#projectRegistryDetails">项目档案 ↗</a></div></div><div id="cpProjectList" class="cp-projects">'+
+    (projects.length?projects.map(projectCard).join(""):'<div class="cp-empty">暂无进行中项目。新建项目，或在项目档案恢复历史项目。</div>')+'</div></section>';
   root.querySelector("#cpRefresh")?.addEventListener("click",()=>{void load();});
-  root.querySelectorAll("[data-cp-filter]").forEach(button=>button.addEventListener("click",()=>{
-    selectedFilter=button.dataset.cpFilter;
-    root.querySelectorAll("[data-cp-filter]").forEach(b=>{const active=b.dataset.cpFilter===selectedFilter;b.classList.toggle("is-selected",active);b.setAttribute("aria-pressed",String(active));});
-    root.querySelector("#cpFilterLabel").textContent=selectedFilter==="all"?"全部":LABELS[selectedFilter];
-    renderProjects();
-    root.querySelector(".cp-library")?.scrollIntoView?.({behavior:"smooth",block:"nearest"});
-  }));
-  renderProjects();
 }
 function localResume(){
   try{

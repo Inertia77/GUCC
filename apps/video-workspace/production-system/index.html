@@ -104,15 +104,15 @@
       <details id="projectRegistryDetails" class="portfolio-registry">
         <summary><span>项目档案与高级管理</span><small>搜索、编辑、完成、归档、恢复及历史资料</small></summary>
     <div id="view-projects" class="project-registry-inner">
-      <a class="top-link" href="./legacy-v1.html">兼容版 Production ↗</a><div class="section-head"><span class="micro">PROJECT REGISTRY</span><h2>项目总览</h2><p>正式项目身份来自 creator_projects，详细制作资料同步到关联表。默认聚焦进行中；已完成、归档及回收站独立管理。</p></div>
+      <a class="top-link" href="./legacy-v1.html">兼容版 Production ↗</a><div class="section-head"><span class="micro">PROJECT REGISTRY</span><h2>项目总览</h2><p>正式项目身份来自 creator_projects，详细制作资料同步到关联表。默认聚焦进行中；已完成、已归档及已弃置项目仅在此管理。</p></div>
       <div class="project-management-bar">
         <input id="projectSearch" type="search" placeholder="搜索项目名称、游戏、版本…" aria-label="搜索项目">
-        <select id="projectArchiveFilter" aria-label="项目显示范围"><option value="active">进行中</option><option value="completed">已完成</option><option value="archived">已归档</option><option value="all">全部（不含回收站）</option><option value="trash">回收站</option></select>
+        <select id="projectArchiveFilter" aria-label="项目显示范围"><option value="active">进行中</option><option value="completed">已完成</option><option value="archived">已归档</option><option value="all">全部（不含已弃置）</option><option value="trash">已弃置</option><option value="history">历史项目</option></select>
         <button id="archiveProjectFoldersBtn" type="button" class="button ghost" data-open-project-folders disabled>▣ 本地目录</button>
         <button id="editProjectArchiveBtn" type="button" class="button ghost">编辑项目资料</button>
         <button id="completeCurrentProject" type="button" class="button secondary">标记已完成</button>
         <button id="archiveCurrentProject" type="button" class="button ghost">归档项目</button>
-        <button id="deleteCurrentProject" type="button" class="button danger">删除项目</button>
+        <button id="deleteCurrentProject" type="button" class="button danger">弃置项目</button>
       </div>
       <p id="projectCounts" class="project-counts" aria-live="polite"></p>
       <div id="projectCards" class="project-cards"></div>

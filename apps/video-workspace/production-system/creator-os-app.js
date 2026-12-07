@@ -24,6 +24,7 @@ let activeView=["outcomes","creation","release","knowledge"].includes(entryParam
 let creationMode=entryParams.get("mode")==="dynamic"?"dynamic":"fixed";
 let referenceTab=["core","capabilities","libraries"].includes(entryParams.get("ref"))?entryParams.get("ref"):"core";
 let selectedOutcomeVideoKey="";
+let pendingStudioTask=null;
 let pendingOutcomeLink=linkedProjectId&&Outcomes.IDS.includes(entryParams.get("outcome"))&&entryParams.get("video")?{project:linkedProjectId,video:entryParams.get("video"),key:entryParams.get("outcome")}:null;
 let outcomePendingOnly=false;
 
@@ -473,7 +474,7 @@ function renderNextOutcome(p,video,summary,error){
     const instructions={review:"正式成果已提交，优先检查证据并完成必要的人工审核。",blocked:"该成果存在待处理问题，先核对阻断原因与所需资料。",in_progress:"该成果正在制作，先核对当前记录与剩余工作。",not_started:"该成果尚未开始，可打开创作工作台制作对应内容。"};
     description=state+" · "+(instructions[next?.status]||"请查看正式成果记录中的具体情况。")+" 状态不会因打开页面或执行 Prompt 而自动变更。";
     kind=["blocked","review"].includes(next?.status)?"warning":"pending";
-    action='<button type="button" class="button primary" data-next-outcome="'+esc(next.id)+'">查看并管理成果 ↗</button><button type="button" class="button secondary" data-next-view="creation">打开创作工作台</button>';
+    action='<button type="button" class="button primary" data-next-outcome="'+esc(next.id)+'">查看并管理成果 ↗</button><button type="button" class="button secondary" data-next-produce="'+esc(next.id)+'">直接制作 ↗</button>';
   }
   host.dataset.state=kind;
   host.innerHTML='<div class="creator-next-icon" aria-hidden="true">'+(kind==="done"?"✓":kind==="warning"?"!":"↗")+'</div>'+
@@ -584,16 +585,34 @@ function renderOutcomeBoard(){
       '<div class="outcome-card-foot"><span class="outcome-card-source">'+
       esc(total.loaded?(rec?(rec.status==="confirmed"?Outcomes.confirmationLabel(rec)+" · ":"")+"正式记录 · R"+rec.revision:"尚未提交正式记录"):"云端资料尚未核验")+
       '</span><button class="button secondary" type="button" data-outcome-edit="'+esc(item.id)+'" '+
-      (!writable||!total.loaded?"disabled":"")+'>查看 / 管理 ↗</button></div></article>';
+      (!writable||!total.loaded?"disabled":"")+'>查看 / 管理 ↗</button>'+
+      (writable&&total.loaded&&status!=="confirmed"?'<button type="button" class="button secondary" data-produce-outcome="'+esc(item.id)+'">制作 Prompt ↗</button>':"")+'</div></article>';
   }).join(""));
   $("outcomeCards").querySelector("[data-show-all-outcomes]")?.addEventListener("click",()=>{outcomePendingOnly=false;renderOutcomeBoard();});
   $("outcomeCards").querySelectorAll("[data-outcome-edit]").forEach(button=>
     button.addEventListener("click",()=>void openCanonicalOutcomeEditor(button.dataset.outcomeEdit)));
+  $("outcomeCards").querySelectorAll("[data-produce-outcome]").forEach(button=>button.addEventListener("click",()=>void produceOutcome(button.dataset.produceOutcome)));
   if(total.loaded&&pendingOutcomeLink?.project===p.projectId&&pendingOutcomeLink.video===video.key){
     const target=Array.from($("outcomeCards").querySelectorAll("[data-deliverable-key]")).find(card=>card.dataset.deliverableKey===pendingOutcomeLink.key);
     pendingOutcomeLink=null;
     if(target){target.classList.add("outcome-deep-target");requestAnimationFrame(()=>{if(target.isConnected)target.scrollIntoView({block:"nearest",behavior:"auto"});});}
   }
+}
+// Select the existing fixed Prompt for the exact canonical video and outcome.
+async function produceOutcome(key){
+  const p=current(),v=outcomeVideo(p),ui=window.GuccCreatorContextUI;
+  if(!p||!v||v.inferred||p.archivedAt||p.deletedAt||!Outcomes.IDS.includes(key)||!ui||!officialProjectRecords.has(p.projectId))return;
+  const expected={projectId:p.projectId,videoId:v.key};
+  try{
+    let active=window.GuccCreatorWorkspace?.context?.();
+    if(active?.projectId!==expected.projectId||active?.videoId!==expected.videoId)await ui.reload(expected);
+    active=window.GuccCreatorWorkspace?.context?.();
+    if(active?.projectId!==expected.projectId||active?.videoId!==expected.videoId||current()?.projectId!==expected.projectId||outcomeVideo(current())?.key!==expected.videoId){
+      notify("请确认正式视频身份，再打开制作 Prompt");return;
+    }
+    pendingStudioTask={...expected,key};
+    navigateTo("creation","fixed");syncEmbeddedContext();
+  }catch(e){notify("打开制作 Prompt 失败："+(e.message||e));}
 }
 async function openCanonicalOutcomeEditor(id){
   const p=current(),v=outcomeVideo(p),ui=window.GuccCreatorContextUI;
@@ -1022,6 +1041,7 @@ $("outcomeNextAction")?.addEventListener("click",event=>{
   const button=event.target.closest("button");
   if(!button)return;
   if(button.hasAttribute("data-next-outcome")){void openCanonicalOutcomeEditor(button.dataset.nextOutcome);return;}
+  if(button.hasAttribute("data-next-produce")){void produceOutcome(button.dataset.nextProduce);return;}
   if(button.hasAttribute("data-next-view")){navigateTo(button.dataset.nextView);return;}
   if(button.hasAttribute("data-next-register"))$("outcomeAddVideo")?.click();
   if(button.hasAttribute("data-next-project-registry")){
@@ -1072,6 +1092,10 @@ function syncEmbeddedContext(){
   $("releaseIdentityGate").hidden=!needsVideo;
   $("publishConsoleFrame").hidden=needsVideo;
   for(const frame of embeddedFrames())frame?.contentWindow?.postMessage({type:"gucc:embedded-tool-context",ctx},location.origin);
+  if(pendingStudioTask){
+    if(ctx.projectId!==pendingStudioTask.projectId||ctx.videoId!==pendingStudioTask.videoId)pendingStudioTask=null;
+    else $("fixedStudioFrame")?.contentWindow?.postMessage({type:"gucc:studio-select-outcome",...pendingStudioTask},location.origin);
+  }
 }
 window.addEventListener("message",event=>{
   if(event.origin!==location.origin)return;
@@ -1083,6 +1107,7 @@ window.addEventListener("message",event=>{
     syncEmbeddedViewport();
   }
   if(event.data?.type==="gucc:embedded-tool-ready"){syncEmbeddedContext();syncEmbeddedViewport();}
+  if(frame===$("fixedStudioFrame")&&event.data?.type==="gucc:studio-outcome-selected"&&pendingStudioTask&&["projectId","videoId","key"].every(k=>event.data[k]===pendingStudioTask[k]))pendingStudioTask=null;
   if(event.data?.type==="gucc:embedded-tool-state"){
     const prior=embeddedStates.get(frame);
     embeddedStates.set(frame,event.data);

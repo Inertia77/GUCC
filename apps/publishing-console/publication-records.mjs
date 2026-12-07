@@ -60,7 +60,7 @@ function render(){
  }
  let select=document.querySelector('#snapshotPublication');
  if(!select){
-  const label=document.createElement('label');label.textContent='关联发布记录（可选）';select=document.createElement('select');select.id='snapshotPublication';label.append(select);document.querySelector('#snapshotForm')?.prepend(label);
+  const label=document.createElement('label');label.className='field publication-review-link';label.textContent='关联发布记录（可选）';select=document.createElement('select');select.id='snapshotPublication';label.append(select);document.querySelector('#snapshotForm')?.prepend(label);
  }
  const previous=select.value;select.replaceChildren(new Option('仅本地快照，尚未关联',''));
  const selectedPlatform=document.querySelector('#snapshotPlatform')?.value;
@@ -93,7 +93,7 @@ async function record(platform){
  }catch(e){say('登记未完成：'+e.message+'。本机编辑保留；重试保留相同请求身份。');if(/CONFLICT/.test(e.message))await load();}
  finally{busy=false;render();}
 }
-const syncReview=document.createElement('button');syncReview.type='button';syncReview.className='button subtle';syncReview.textContent='同步已关联的复盘快照';document.querySelector('#snapshotForm')?.after(syncReview);
+const syncReview=document.createElement('button');syncReview.type='button';syncReview.className='button subtle publication-review-sync';syncReview.textContent='同步已关联的复盘快照';document.querySelector('#snapshotForm')?.append(syncReview);
 syncReview.addEventListener('click',async()=>{
  if(reviewBusy)return;
  const ctx=context(),snapshots=ctx.draft.snapshots.filter(s=>s.publicationId);

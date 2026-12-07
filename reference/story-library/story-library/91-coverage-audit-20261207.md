@@ -20,6 +20,9 @@
 - 3.3 第三季第四章「重返天空的旅程」：官方确认永久开放。[剧情公告](https://zenless.hoyoverse.com/m/zh-cn/news/166928)。
 - 3.4「长日终尽」于12月2日上线，主线新章与联动活动「戏梦不知归处」应分别归档。[版本内容一览](https://zenless.hoyoverse.com/m/zh-cn/news/167562)；[更新公告](https://zenless.hoyoverse.com/zh-cn/news/167559)。
 - 研究问题：第三季连续事件链、关键人物在各阶段掌握的情报、卡里内斯的责任及其直接证据。完整任务文本尚未核对，不提前给出定论。
+- 补充核验：3.4 为第三季第五章，永久开放，前置为第三季第四章。官方简中[更新公告](https://zzz.mihoyo.com/news/167568)与[官方 Steam 发布公告](https://store.steampowered.com/news/app/4162040/view/667252863011917055?l=schinese)相互印证；3.3 [更新公告](https://zenless.hoyoverse.com/m/zh-cn/news/166963)确认第三、四章的前置关系。
+- 实机证据候选（已找到公开合集入口，尚未逐段复核台词、动机与因果）：[3.2 主线全流程](https://www.bilibili.com/video/BV1JcYp62EWe/)、[3.3 主线全流程](https://www.bilibili.com/video/BV1BDnx6dEds/)、[3.4 主线全流程](https://www.bilibili.com/video/BV1JM1zzgEgk/)。[联动活动独立流程](https://www.bilibili.com/video/BV1qo1rz5Eb8/)不可混作主线证据。
+- 采集顺序：按第三季第三→第四→第五章建立逐幕事件记录，每一条重大结论保留对应视频分 P/时间点及实际台词核验，再整合卡里内斯、菲欧妮、挽昼的人物关系和责任归属。未观看的片段不能作为已经核验的剧情事实。
 
 ## 鸣潮｜正式入口
 

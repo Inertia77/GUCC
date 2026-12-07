@@ -397,3 +397,13 @@ td strong { color: var(--text); }
 
 /* Nexus publication review: local draft, formal publication and verified cloud history remain distinct. */
 .publication-review-panel{margin:0 0 14px}.publication-review-panel h3{margin:0 0 12px}.publication-review-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.publication-review-stat{display:grid;gap:4px;padding:12px 8px;border:1px solid #748cab55;border-radius:8px}.publication-review-stat strong{font-size:24px;font-variant-numeric:tabular-nums}.publication-review-stat small{font-size:12px;opacity:.85}.publication-review-panel details{margin-top:10px}.publication-review-history{display:grid;gap:4px;border-top:1px solid #748cab44;padding:10px 0;overflow-wrap:anywhere}.publication-review-history span{font-size:12px}.publication-review-panel .publication-record-feedback{min-height:1.4em;font-size:12px}@media(max-width:540px){.publication-review-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Keep the embedded review form intrinsic widths within its viewport, including long publication IDs. */
+#view-review, #view-review .panel, #view-review .review-layout > *, #view-review .publication-review-stat, #view-review .publication-review-history { min-width: 0; max-width: 100%; }
+#view-review .publication-review-stat, #view-review .publication-review-panel, #view-review .publication-record-feedback { overflow-wrap: anywhere; }
+#view-review #snapshotPublication { display: block; width: 100%; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+#view-review .publication-review-link { display: grid; gap: 6px; min-width: 0; margin-bottom: 14px; }
+#view-review .publication-review-sync { margin-top: 10px; width: 100%; max-width: 100%; white-space: normal; }
+#view-review .table-wrap { min-width: 0; max-width: 100%; }
+@media (max-width: 1050px) { #view-review .review-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 540px) { #view-review .publication-review-panel .button { max-width: 100%; white-space: normal; } }

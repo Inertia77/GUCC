@@ -3,7 +3,7 @@ import {getSession,getAccessToken} from '../command-center/src/auth.js';
 const api=window.GuccPublishDrafts;
 const platformNames=window.GuccPublishingRules.PLATFORMS;
 const identities=d=>JSON.stringify([d?.project?.creatorProjectId||'',d?.project?.videoId||'']);
-let currentKey='',history=[],epoch=0,busy=false,reviewBusy=false,pending=new Map();
+let currentKey='',history=[],epoch=0,busy=false,reviewBusy=false,pending=new Map(),reviewRenderedKey='';
 const msg=document.createElement('p');msg.className='publication-record-feedback';msg.setAttribute('role','status');
 document.querySelector('#executionList')?.after(msg);
 const reviewMsg=document.createElement('p');reviewMsg.className='publication-record-feedback';reviewMsg.setAttribute('role','status');
@@ -24,6 +24,8 @@ const same=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
 function reviewRows(){return history.filter(p=>p.status==='PUBLISHED').flatMap(p=>(Array.isArray(p.manual_review_snapshots)?p.manual_review_snapshots:[]).filter(s=>s?.publicationId===p.publication_id&&s.platform===p.metadata?.platformKey).map(s=>({publication:p,snapshot:s})));}
 function renderReviewStatus(){
  const ctx=context(),ready=currentKey===ctx.key&&Boolean(ctx.projectId&&ctx.videoId);
+ const keepHistoryOpen=reviewRenderedKey===ctx.key&&Boolean(reviewPanel.querySelector('details')?.open);
+ if(reviewRenderedKey!==ctx.key){reviewMsg.textContent='';reviewRenderedKey=ctx.key;}
  const cloud=ready?reviewRows():[],local=ctx.draft.snapshots||[],synced=local.filter(s=>cloud.some(r=>same(r.snapshot,s))).length;
  const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!=null)n.textContent=String(txt);if(cls)n.className=cls;return n};
  const head=el('h3','发布与复盘 · 真实记录');
@@ -33,7 +35,7 @@ function renderReviewStatus(){
  }
  const note=el('p',ready?(history.some(p=>p.status==='PUBLISHED')?'正式发布按人工登记的真实记录统计；本地快照须绑定正式发布后才能同步。':'尚无正式发布记录。先在逐平台执行中登记实际作品链接或 ID；历史草稿不等于已投稿。'):'尚未核验此视频云端发布记录；本地数据保留。','metric-note');
  const refresh=el('button','重新核验云端','button subtle');refresh.type='button';refresh.disabled=reviewBusy;refresh.addEventListener('click',()=>void load());
- const details=el('details');details.append(el('summary','云端复盘历史（'+cloud.length+' 条）'));
+ const details=el('details');details.open=keepHistoryOpen;details.append(el('summary','云端复盘历史（'+cloud.length+' 条）'));
  for(const {publication,snapshot} of cloud){const row=el('div',null,'publication-review-history');row.append(el('strong',platformNames[publication.metadata.platformKey]?.label||snapshot.platform),el('span',(snapshot.window||'自定义')+' · '+(snapshot.at||snapshot.capturedAt||'时间未登记')+' JST'),el('span','播放 '+(snapshot.views??'—')+' · 点赞 '+(snapshot.likes??'—')+' · 新增关注 '+(snapshot.followers??'—')));details.append(row);}
  if(!cloud.length)details.append(el('p','暂无已核验的云端快照。'));
  reviewPanel.replaceChildren(head,summary,note,refresh,details,reviewMsg);

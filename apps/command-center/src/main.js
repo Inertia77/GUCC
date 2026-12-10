@@ -23,7 +23,7 @@ const FINAL_STYLE_SHEETS = [
   ['gucc-premium-final', '../../../assets/gucc-premium.css?v=4'],
   ['gucc-chroma-final', '../../../assets/gucc-chroma-v1.css?v=1'],
   ['gucc-game-chrome-final', '../../../assets/gucc-game-chrome-v1.css?v=1'],
-  ['gucc-game-card-atelier-final', '../styles/game-card-atelier.css?v=8']
+  ['gucc-game-card-atelier-final', '../styles/game-card-atelier.css?v=9']
 ];
 
 const TAB_LOADERS = {

@@ -187,12 +187,16 @@ const modes=[
           const title=card.querySelector(".item-title");
           const badge=card.querySelector(".meta .status-highlight");
           const button=card.querySelector("[data-card-toggle]");
-          return { crest:getComputedStyle(plate.querySelector(".game-card-plate__crest")).display,
+          return { height:card.getBoundingClientRect().height, serial:getComputedStyle(plate.querySelector('.game-card-plate__serial')).display,kind:getComputedStyle(plate.querySelector('.game-card-plate__kind')).display,crest:getComputedStyle(plate.querySelector(".game-card-plate__crest")).display,
             plateBottom:plate.getBoundingClientRect().bottom,titleTop:title.getBoundingClientRect().top,
             badgeTop:badge?.getBoundingClientRect().top,titleBottom:title.getBoundingClientRect().bottom,
             glyph:badge?getComputedStyle(badge,"::before").display:null, buttonHeight:button.getBoundingClientRect().height };
         });
         assert.equal(compact.crest,"grid",mode+"/"+width+": compact emblem missing");
+        assert.equal(compact.serial,"none",mode+"/"+width+": compact serial repeats visual noise");
+        assert.equal(compact.kind,"none",mode+"/"+width+": compact kind repeats current tab");
+        assert(compact.height<=(width>900?90:132),mode+"/"+width+": compact actual game card too tall "+compact.height);
+        if(width===390||width===1440) await current.screenshot({path:path.join(out,"compact-"+mode+"-"+index+"-"+width+".png"),animations:"disabled"});
         assert(compact.plateBottom<=compact.titleTop+1,mode+"/"+width+": plate overlaps title");
         if(width<=900){
           assert(compact.buttonHeight>=44,mode+"/"+width+": touch target too small");

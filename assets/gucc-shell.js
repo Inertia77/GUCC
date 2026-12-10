@@ -52,7 +52,7 @@
     if (document.querySelector('link[data-gucc-premium]')) ensurePremium();
     ensureChroma();
     // The shared optical atmosphere is decorative and does not change game skins or data controls.
-    ensureStylesheet('link[data-gucc-aura]', 'assets/gucc-aura.css?v=1', 'guccAura');
+    ensureStylesheet('link[data-gucc-aura]', 'assets/gucc-aura.css?v=2', 'guccAura');
   };
 
   const ensurePremium = () => ensureStylesheet('link[data-gucc-premium]', 'assets/gucc-premium.css?v=4', 'guccPremium');

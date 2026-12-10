@@ -51,6 +51,8 @@
     );
     if (document.querySelector('link[data-gucc-premium]')) ensurePremium();
     ensureChroma();
+    // The shared optical atmosphere is decorative and does not change game skins or data controls.
+    ensureStylesheet('link[data-gucc-aura]', 'assets/gucc-aura.css?v=1', 'guccAura');
   };
 
   const ensurePremium = () => ensureStylesheet('link[data-gucc-premium]', 'assets/gucc-premium.css?v=4', 'guccPremium');
@@ -198,7 +200,9 @@
   const applyPageClasses = () => {
     const body = document.body;
     if (!body) return;
-    if (dbActive) body.classList.add('command-center-page');
+    if (dbActive) body.classList.add('command-center-page', 'aura-atlas-space');
+    if (productionActive || isActive('/apps/publishing-console/')) body.classList.add('aura-studio-space');
+    if (isActive('/reference/')) body.classList.add('aura-reference-space');
     if (workspaceActive) body.classList.add('workspace-page');
     if (productionActive) body.classList.add('production-system-page');
     if (isActive('/apps/cover-generator/')) body.classList.add('cover-generator-page');
@@ -500,6 +504,8 @@
       const records=routes.map(([label,note,tab,key,empty])=>({label:q?'搜索'+label+'：'+q:label+'数据库',note,url:()=>db(tab,key,q,empty)}));
       const story=new URL('reference/story-library.html',normalizedRoot);if(q)story.searchParams.set('q',q);
       records.push({label:q?'搜索剧情资料：'+q:'剧情资料库',note:'剧情 / 版本 / 角色',url:()=>story.href});
+      const archive=new URL('reference/aura-archive.html',normalizedRoot);if(q)archive.searchParams.set('q',q);
+      records.push({label:q?'搜索资料目录：'+q:'知识与资料中心',note:'研究入口 / Prompt / 方法 / 个人资料链接',url:()=>archive.href});
       const actions=[
         {label:'继续上次创作',note:'当前项目与视频 / 项目中枢',url:()=>creatorRoute('outcomes')},
         {label:'打开创作工作台',note:'固定 Prompt / 灵活编排',url:()=>creatorRoute('creation')},
@@ -507,7 +513,7 @@
         {label:'发布与复盘',note:'当前视频 / 发布资料',url:()=>creatorRoute('release')},
         {label:'规则与资料',note:'创作规范 / 能力',url:()=>creatorRoute('knowledge')},
         {label:'返回指挥台',note:'首页 / 星环',url:()=>normalizedRoot},
-        {label:'资源库',note:'外部资料 / Notion',url:()=>new URL('reference/resource-library.html',normalizedRoot).href},
+        {label:'研究资源',note:'官方资料 / 外部资料 / Notion',url:()=>new URL('reference/resource-library.html',normalizedRoot).href},
         {label:'系统指南',note:'维护 / 部署 / 设置',url:()=>new URL('docs/supabase-setup.html',normalizedRoot).href}
       ];
       const matched=actions.filter(a=>!q||(a.label+' '+a.note).toLowerCase().includes(q.toLowerCase()));

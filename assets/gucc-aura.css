@@ -76,7 +76,7 @@ body.aura-home #creatorDashboard[data-dashboard-mode="resume"]{margin:12px 0!imp
 .aura-resume-head a{color:#c3b6ef;text-decoration:none;font-size:12px;min-height:44px;display:inline-flex;align-items:center;flex-shrink:0}
 .aura-resume-note{font-size:12px;color:#b6c0d5;margin:8px 0 0;line-height:1.5}
 body.aura-studio-landing.portal-page.gucc-enhanced .intro.aura-studio-hero{min-height:154px!important;padding:20px!important;background-position:center 55%!important}
-.aura-studio-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.aura-studio-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}
 .aura-studio-tools a{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;min-height:65px;padding:11px 13px;border:1px solid #48445f;border-radius:9px;background:#211f32;text-decoration:none;color:#ded5ef}
 .aura-studio-tools a small{font-size:11px;color:#b4aec8;line-height:1.4}
 .aura-studio-tools a:hover{border-color:#c3b6ef}

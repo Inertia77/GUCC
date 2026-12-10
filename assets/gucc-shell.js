@@ -407,7 +407,7 @@
         select.textContent = names[active] || '选择';
         count.textContent = `${String(active + 1).padStart(2, '0')} / ${String(buttons.length).padStart(2, '0')}`;
         buttons.forEach((button, index) => {
-          if (index === active) button.setAttribute('aria-current', 'true');
+          if (index === active) button.setAttribute('aria-current', selector === '.flow-nav' ? 'step' : 'true');
           else button.removeAttribute('aria-current');
         });
         label.hidden = !buttons.length;
@@ -433,7 +433,7 @@
           const text = document.createElement('span');
           text.textContent = name;
           choice.append(number, text);
-          if (buttons[index].hasAttribute('aria-current')) choice.setAttribute('aria-current', 'true');
+          if (buttons[index].hasAttribute('aria-current')) choice.setAttribute('aria-current', buttons[index].getAttribute('aria-current'));
           choice.addEventListener('click', () => {
             dialog.close();
             buttons[index]?.click();

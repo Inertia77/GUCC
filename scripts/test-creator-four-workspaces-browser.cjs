@@ -125,6 +125,8 @@ const {fixture}=require("./gucc-unified-fixture.cjs");
     await publish.getByRole("dialog",{name:"选择流程"}).locator("nav button").nth(3).click();
    }else await publish.locator('.flow-nav [data-view="review"]').click();
    assert(await publish.locator("#view-review").isVisible());
+   assert.equal(await publish.locator('.flow-nav [aria-current="step"]').count(),1,"Shared picker preserves exactly one release step at each viewport");
+   assert.equal(await publish.locator('.flow-nav [aria-current="step"]').getAttribute("data-view"),"review");
    if(width<=700)assert(await publish.locator(".hero-status strong").evaluateAll(els=>els.every(el=>el.getBoundingClientRect().height<36&&el.scrollWidth<=el.clientWidth+1)),"Mobile publishing status values stay on a readable line");
    const layout=await publish.locator("body").evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll("#view-review *")].filter(el=>el.getBoundingClientRect().right>innerWidth+1 && !el.closest(".table-wrap")).slice(0,12).map(el=>({tag:el.tagName,id:el.id,cls:el.className,right:el.getBoundingClientRect().right}))}));
    assert(layout.scroll<=layout.width+1,"Embedded publishing form fits viewport: "+JSON.stringify(layout));

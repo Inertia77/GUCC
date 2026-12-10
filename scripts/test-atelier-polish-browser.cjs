@@ -114,7 +114,10 @@ let browser;
  assert.equal(await ep.locator('.aura-studio-tools a').count(),4);
  await ep.locator('.aura-studio-tools a').filter({hasText:'创作知识'}).click();
  await ep.locator('#view-knowledge').waitFor({state:'visible'});
- assert.equal(await ep.locator('.gucc-shell-dock [data-shell-destination="create"]').count(),1);
+ // The access guard loads the shared shell asynchronously, independently of the workspace view.
+ const emptyCreatorDock=ep.locator('.gucc-shell-dock [data-shell-destination="create"]');
+ await emptyCreatorDock.waitFor({state:'visible',timeout:10000});
+ assert.equal(await emptyCreatorDock.count(),1,'Empty workspace has exactly one visible Creator destination');
  await ep.goto(empty.origin+'/');await ep.waitForFunction(()=>document.querySelector('.gcc-context-trigger'));
  await ep.evaluate(()=>document.fonts.ready);await ep.screenshot({path:path.join(out,'portal-empty-390.png'),animations:'disabled'});assert.equal(empty.writes.length,0);await ec.close();
  // Desktop regression: full Chinese labels must never collapse into vertical glyphs.

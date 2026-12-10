@@ -17,13 +17,13 @@ const FINAL_STYLE_SHEETS = [
   ['gucc-search-ux-final', '../styles/game-os.css?v=4'],
   ['gucc-game-themes-final', '../styles/game-themes.css?v=10'],
   ['gucc-game-premium-final', '../styles/game-premium.css?v=2'],
-  ['gucc-interface-chrome-final', '../styles/interface-chrome.css?v=1'],
-  ['gucc-responsive-layout-final', '../styles/responsive-layout.css?v=5'],
+  ['gucc-interface-chrome-final', '../styles/interface-chrome.css?v=2'],
+  ['gucc-responsive-layout-final', '../styles/responsive-layout.css?v=6'],
   ['gucc-mobile-layout-final', '../styles/mobile-layout.css?v=4'],
   ['gucc-premium-final', '../../../assets/gucc-premium.css?v=4'],
   ['gucc-chroma-final', '../../../assets/gucc-chroma-v1.css?v=1'],
   ['gucc-game-chrome-final', '../../../assets/gucc-game-chrome-v1.css?v=1'],
-  ['gucc-game-card-atelier-final', '../styles/game-card-atelier.css?v=8']
+  ['gucc-game-card-atelier-final', '../styles/game-card-atelier.css?v=9']
 ];
 
 const TAB_LOADERS = {

@@ -58,7 +58,8 @@ assert.match(productionHtml, /creator-ux-simplification-v1-closeout\.mjs\?v=1/, 
 assert.match(productionCss, /@media\(max-width:700px\)\{\.app-shell\{grid-template-columns:minmax\(0,1fr\)\}\.sidebar,\.project-list\{min-width:0\}\}/, 'Production phone layout must prevent the horizontal project rail from widening the page grid.');
 assert.match(productionCss, /\.button\.tiny\.primary\{color:#061014!important\}/, 'Production primary micro-actions must keep readable text on the mint/cyan surface.');
 assert.match(accessGuard, /creator-pipeline-ux\.mjs/, 'Creator pipeline UX integration must be bootstrapped on eligible pages.');
-assert.match(portal, /id="creatorDashboard"/, 'Portal must include the integrated Creator Dashboard.');
+assert.match(portal, /id="creatorDashboard" data-dashboard-mode="resume"/, 'Portal must include only the lightweight Creator resume.');
+assert.match(read('studio.html'), /id="creatorDashboard" aria-live="polite"/, 'Dedicated Studio owns the full portfolio.');
 assert.match(portal, /creator-portal-dashboard\.mjs/, 'Portal must load the Creator Dashboard module.');
 assert.match(dashboard, /buildCreatorDashboard/, 'Creator Dashboard must use the shared health and action queue core.');
 assert.match(dashboard, /\?project=/, 'Creator Dashboard project links must deep-link to the selected project.');

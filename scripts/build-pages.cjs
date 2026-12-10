@@ -30,7 +30,7 @@ function build(out,sha){
  if(!/^[a-f0-9]{40}$/.test(sha))throw Error('Full commit SHA required');
  fs.mkdirSync(out,{recursive:true});
  // Site files only. Never include developer fixtures, migrations, caches or local credentials.
- for(const name of ['apps','assets','reference','data','docs','index.html','offline.html','manifest.webmanifest','.nojekyll','sw.js']){
+ for(const name of ['apps','assets','reference','data','docs','index.html','studio.html','offline.html','manifest.webmanifest','.nojekyll','sw.js']){
   fs.cpSync(path.join(root,name),path.join(out,name),{
    recursive:true,
    filter(source){

@@ -171,6 +171,7 @@ checkSyntax(publisherAssistantServer);
 checkSyntax(publisherAssistantAdapters);
 const htmlEntrypoints = [
   portalHtml,
+  resolve(root, 'studio.html'),
   appHtml,
   workspaceHtml,
   legacyPromptStudioHtml,
@@ -191,6 +192,7 @@ checkInlineScripts(coverGeneratorHtml);
 checkInlineScripts(resolve(root, 'reference', 'ai-prompts.html'));
 checkInlineScripts(resolve(root, 'reference', 'story-library.html'));
 checkInlineScripts(resolve(root, 'reference', 'aura-archive.html'));
+checkInlineScripts(resolve(root, 'studio.html'));
 
 const portalSource = readFileSync(portalHtml, 'utf8');
 const creatorSurface = readFileSync(productionSystemHtml, 'utf8');

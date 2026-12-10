@@ -3,6 +3,7 @@ import {getAccessToken,getSession} from "../apps/command-center/src/auth.js";
 import {normalizeProjects,nextTask,activeTasks,activeOutcomeProgress,activeDashboardProjects,orbitModel,orbitColor} from "./creator-portal-core.mjs?v=2";
 
 const root=document.getElementById("creatorDashboard");
+const compact=root?.dataset.dashboardMode==="resume";
 const API=CONFIG.SUPABASE_URL.replace(/\/+$/,"")+"/rest/v1/rpc/creator_os_portal_dashboard";
 let epoch=0,items=[],orbitFocus="",orbitPage=0;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -71,6 +72,11 @@ function orbitControls(model){
 }
 function render(){
   const projects=activeDashboardProjects(items),tasks=activeTasks(projects),progress=activeOutcomeProgress(projects);
+  if(compact){
+    root.innerHTML='<section class="aura-resume"><div class="aura-resume-head"><h2>继续创作</h2><a href="./studio.html">创作工坊 ↗</a></div>'+
+      (tasks.length?taskCard(tasks[0])+'<p class="aura-resume-note">'+projects.length+' 个进行中项目 · 进入工坊查看完整星环</p>':'<p class="aura-resume-note">暂无进行中的项目。随时进入工坊开始创作。</p>')+'</section>';
+    return;
+  }
   const videoCount=projects.reduce((n,p)=>n+p.videoCount,0);
   const model=orbitModel(projects,orbitFocus,orbitPage);orbitFocus=model.focusId;orbitPage=model.page;
   root.innerHTML=
@@ -101,11 +107,13 @@ function localResume(){
   }catch{return "";}
 }
 function login(){
+  if(compact){root.innerHTML='<section class="aura-resume"><div class="aura-resume-head"><h2>继续创作</h2><a href="./studio.html">打开工坊 ↗</a></div><p class="aura-resume-note">登录后显示已核实的进行中项目。</p></section>';return;}
   root.innerHTML=localResume()+'<div class="cp-connect"><p class="cp-overline">CREATOR / SIGN IN</p><h2>连接云端项目</h2>'+
     '<p>通过 GUCC 现有账户登录，读取你的 Creator OS 云端项目。</p>'+
     '<a class="cp-launch" href="./apps/command-center/">前往登录 ↗</a></div>';
 }
 function errorView(error){
+  if(compact){root.innerHTML='<section class="aura-resume"><div class="aura-resume-head"><h2>继续创作</h2><a href="./studio.html">打开工坊 ↗</a></div><p class="aura-resume-note">暂时无法读取云端项目状态。</p><button id="cpRetry" class="cp-refresh" type="button">重试</button></section>';root.querySelector("#cpRetry")?.addEventListener("click",()=>{void load();});return;}
   root.innerHTML='<div class="cp-connect cp-error"><p class="cp-overline">CLOUD / UNAVAILABLE</p>'+
     '<h2>暂时无法读取项目状态</h2><p>'+esc(error.message||"未知错误")+'</p>'+
     '<p>为避免误导，不会退回旧版 Production 待办。</p>'+

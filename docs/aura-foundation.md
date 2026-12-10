@@ -1,3 +1,8 @@
 # GUCC AURA — foundation increment
 
 This increment establishes an authored optical-core SVG, independent Atlas/Studio entry points, and a source-preserving knowledge directory. Homepage portfolio remains below the new primary actions during the transition; the move to a dedicated Studio landing, lightweight discoveries, recent research resume, DB density improvements, global chrome and authenticated end-to-end validation are subsequent increments. No production data or access policies changed. Original URLs and document sources are retained. Archive filtering searches its local directory only. The background is a self-hosted static SVG, with no remote imagery, WebGL or continuous animation.
+
+
+## Studio landing increment
+
+The new root studio.html owns the existing full portfolio and orbit; homepage invokes the same authenticated RPC in resume mode for exactly one next action. Original per-video deep links, active-only lifecycle rules, rename and archive controls are unchanged. Legacy links remain. Discovery capture and DB editing improvements are not part of this increment.

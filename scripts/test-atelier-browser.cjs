@@ -6,6 +6,7 @@ const { chromium } = require("playwright-core");
 const { fixture } = require("./gucc-unified-fixture.cjs");
 const pages = {
   portal: "/",
+  auraStudio: "/studio.html",
   creator: "/apps/video-workspace/production-system/",
   studio: "/apps/video-workspace/legacy-prompt-studio-v6.html",
   cover: "/apps/cover-generator/",
@@ -56,14 +57,10 @@ const sizes = [
           name + ": global game command chrome stylesheet must be present exactly once");
       }
       if (name === "portal") {
-        await p.waitForSelector("#creatorDashboard .cp-today");
-        const sections = await p.evaluate(() => ({
-          taskTop: document.querySelector(".cp-today").getBoundingClientRect().top,
-          taskCardTop: document.querySelector(".cp-task")?.getBoundingClientRect().top,
-          countersTop: document.querySelector(".cp-counters").getBoundingClientRect().top,
-        }));
-        assert(sections.taskTop < sections.countersTop,
-          "Portal must show actionable tasks before portfolio statistics");
+        await p.waitForSelector("#creatorDashboard .aura-resume");
+        assert.equal(await p.locator(".cp-orbit,.cp-project,.cp-counters").count(),0,"Home has no full portfolio");
+        assert.equal(await p.locator(".aura-studio").getAttribute("href"),"./studio.html");
+        assert.equal(await p.locator(".aura-resume .cp-task").count(),1,"Home keeps one exact next-action link");
         const gameEntry = await p.evaluate(() => {
           const hero = document.querySelector(".intro");
           const scene = document.querySelector(".hero-scene");
@@ -90,7 +87,8 @@ const sizes = [
         assert.equal(await p.locator(".aura-core-grid a").count(),2,"Two independent core activities");
         assert.equal(await p.locator(".aura-quick-links").getAttribute("open"),null,"Secondary shortcuts start collapsed");
         const core=await p.locator(".aura-core-grid").boundingBox();
-        assert(core.y<sections.taskTop,"Game research and creation precede project statistics");
+        const resume=await p.locator(".aura-resume").boundingBox();
+        assert(core.y<resume.y,"Game research and creation precede resume");
         assert.match(gameEntry.background, /gradient/, "Portal has an authored game scene");
         assert(gameEntry.enterHeight >= 44, "Portal main action meets touch target");
         assert(gameEntry.command, "Portal CTA opens shared command palette");
@@ -99,7 +97,6 @@ const sizes = [
         assert(await p.locator("#guccCommandResults a").filter({hasText:"继续上次创作"}).isVisible());
         await p.keyboard.press("Escape");
         await p.locator("#guccCommandPalette").waitFor({state:"hidden"});
-        assert.equal(await p.locator(".cp-orbit").count(),1,"One data-driven creator orbit");
         if(w===390){
           const icons=await p.evaluate(async()=>{
             const manifest=await (await fetch("./manifest.webmanifest")).json();
@@ -107,14 +104,10 @@ const sizes = [
           });
           assert.deepEqual(icons,[[192,192,"any"],[512,512,"any"],[512,512,"maskable"]]);
         }
-        assert.equal(await p.locator(".cp-counter").count(),4,"Active portfolio counts");
-        assert.equal(await p.locator(".cp-counter[data-cp-filter]").count(),0,"History is not a dashboard filter");
-        assert.equal(await p.locator(".cp-portfolio-actions a[href*=\"registry=1\"]").count(),1,"Separate archive entry");
         assert.equal(await p.locator(".launch-code svg").count(),8,"Eight purpose-specific vector icons");
         assert.equal(gameEntry.numberOfCards, 8, "All eight existing navigation destinations remain");
         assert.equal(gameEntry.slotCount, 8, "Game menu visual slots are present");
-        assert(gameEntry.heroBottom < gameEntry.taskTop,
-          "The atmospheric hero must not obscure actionable production tasks");
+
         if (w <= 430) {
           await p.locator(".aura-quick-links > summary").click();
           const columns=await p.locator(".launch-grid").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length);
@@ -124,19 +117,6 @@ const sizes = [
           const sizes=await p.locator(".launch-card").evaluateAll(els=>els.map(e=>e.getBoundingClientRect().height));
           assert(sizes.every(h=>h>0&&h<=110),"Portal module entries must stay compact");
           await p.locator(".aura-quick-links > summary").click();
-          const orbit=await p.locator(".cp-orbit").boundingBox();
-          const mission=await p.locator(".cp-orbit-mission").boundingBox();
-          const header=await p.locator(".cp-head").boundingBox();
-          const refresh=await p.locator("#cpRefresh").boundingBox();
-          const heading=await p.locator(".cp-heading").boundingBox();
-          assert(orbit.width<=146&&orbit.width>=94,"Compact readable star dial");
-          assert(mission.x>=orbit.x+orbit.width-1,"Mobile mission must sit beside the orbit, never below it");
-          assert(refresh.x>=heading.x+heading.width-1&&Math.abs((refresh.y+refresh.height/2)-(heading.y+heading.height/2))<=8,"Heading and refresh share one row");
-          assert(header.height<=64,"No empty heading area");
-          const panel=await p.locator(".cp-today").boundingBox();
-          assert(panel.height<=280,"Single-mission compact dashboard must fit 280 CSS px");
-          const counts=await p.locator(".cp-counters").boundingBox();
-          assert(counts.y>panel.y,"Portfolio counts follow current mission; core activities now take precedence on the first screen");
         }
         if (w === 390) {
           const archive=await p.locator(".aura-archive-entry").boundingBox();
@@ -151,7 +131,30 @@ const sizes = [
           assert.match(await p.locator(".aura-shelf a:visible").textContent(),/Photoshop/);
           assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"AURA archive mobile fits");
           await p.goBack();
-          await p.waitForSelector("#creatorDashboard .cp-today");
+          await p.waitForSelector("#creatorDashboard .aura-resume");
+        }
+      }
+      if (name === "auraStudio") {
+        await p.waitForSelector("#creatorDashboard .cp-today");
+        assert.equal(await p.locator(".cp-orbit").count(),1,"One data-driven creator orbit in Studio");
+        assert.equal(await p.locator(".aura-studio-tools a").count(),3,"Production, release and knowledge remain accessible");
+        assert.equal(await p.locator(".cp-counter").count(),4,"Active portfolio counts");
+        assert.equal(await p.locator(".cp-counter[data-cp-filter]").count(),0,"History is not a dashboard filter");
+        assert.equal(await p.locator(".cp-portfolio-actions a[href*=\"registry=1\"]").count(),1,"Separate archive entry");
+        if(w<=430){
+          const orbit=await p.locator(".cp-orbit").boundingBox();
+          const mission=await p.locator(".cp-orbit-mission").boundingBox();
+          const header=await p.locator(".cp-head").boundingBox();
+          const refresh=await p.locator("#cpRefresh").boundingBox();
+          const heading=await p.locator(".cp-heading").boundingBox();
+          assert(orbit.width<=146&&orbit.width>=94,"Compact readable star dial");
+          assert(mission.x>=orbit.x+orbit.width-1,"Mobile mission must sit beside the orbit, never below it");
+          assert(refresh.x>=heading.x+heading.width-1&&Math.abs((refresh.y+refresh.height/2)-(heading.y+heading.height/2))<=8,"Heading and refresh share one row");
+          assert(header.height<=64,"No empty heading area");
+          const panel=await p.locator(".cp-today").boundingBox();
+          assert(panel.height<=280,"Single-mission compact dashboard must fit 280 CSS px");
+          const counts=await p.locator(".cp-counters").boundingBox();
+          assert(counts.y>panel.y,"Portfolio counts follow current mission; core activities now take precedence on the first screen");
         }
       }
 

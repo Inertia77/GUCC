@@ -67,3 +67,17 @@ body.portal-page.aura-home.gucc-enhanced,body.aura-archive.gucc-enhanced{backgro
 /* Shared atmosphere: quiet enough for dense information and long reading sessions. */
 body.gucc-enhanced.aura-atlas-space.command-center-page,body.gucc-enhanced.aura-studio-space.production-system-page,body.gucc-enhanced.aura-studio-space.publishing-console-page,body.gucc-enhanced.aura-reference-space:not(.aura-archive){background:linear-gradient(100deg,rgba(14,16,32,.98),rgba(14,16,32,.92) 56%,rgba(14,16,32,.88)),#0e1020 url("./aura-prism.svg") right center/cover fixed no-repeat!important}
 @media(max-width:700px){body.gucc-enhanced.aura-atlas-space.command-center-page,body.gucc-enhanced.aura-studio-space.production-system-page,body.gucc-enhanced.aura-studio-space.publishing-console-page,body.gucc-enhanced.aura-reference-space:not(.aura-archive){background-attachment:scroll!important}}
+
+/* Lightweight home resume and dedicated Studio portfolio. Same cloud read model. */
+body.aura-home #creatorDashboard[data-dashboard-mode="resume"]{margin:12px 0!important}
+.aura-resume{border:1px solid #414b62;border-radius:12px;background:linear-gradient(130deg,#1e2536,#141927);padding:12px 15px}
+.aura-resume-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 8px}
+.aura-resume-head h2{font-size:17px;line-height:1.35;margin:0;color:#e1e6f1}
+.aura-resume-head a{color:#c3b6ef;text-decoration:none;font-size:12px;min-height:44px;display:inline-flex;align-items:center;flex-shrink:0}
+.aura-resume-note{font-size:12px;color:#b6c0d5;margin:8px 0 0;line-height:1.5}
+body.aura-studio-landing.portal-page.gucc-enhanced .intro.aura-studio-hero{min-height:154px!important;padding:20px!important;background-position:center 55%!important}
+.aura-studio-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.aura-studio-tools a{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;min-height:65px;padding:11px 13px;border:1px solid #48445f;border-radius:9px;background:#211f32;text-decoration:none;color:#ded5ef}
+.aura-studio-tools a small{font-size:11px;color:#b4aec8;line-height:1.4}
+.aura-studio-tools a:hover{border-color:#c3b6ef}
+@media(max-width:700px){body.aura-studio-landing.portal-page.gucc-enhanced .intro.aura-studio-hero{min-height:145px!important;padding:14px!important}.aura-studio-tools{gap:6px;margin:8px 0}.aura-studio-tools a{padding:8px 6px;min-height:58px}.aura-studio-tools strong{font-size:12px}.aura-studio-tools a small{font-size:10px}}

@@ -9,7 +9,7 @@ const {chromium}=require('playwright-core'),{build,stamp}=require('./build-pages
  const builtWorker=fs.readFileSync(path.join(out,'new/sw.js'),'utf8');
  const shellSection=builtWorker.match(/const APP_SHELL = \[([\s\S]*?)\n\];/)[1];
  const installed=new Set([...shellSection.matchAll(/"([^"]+)"/g)].map(m=>new URL(m[1],'https://gucc.test/').href));
- for(const entry of ['index.html','apps/video-workspace/production-system/index.html','apps/publishing-console/index.html','reference/story-library.html']){
+ for(const entry of ['index.html','studio.html','apps/video-workspace/production-system/index.html','apps/publishing-console/index.html','reference/story-library.html']){
   const html=fs.readFileSync(path.join(out,'new',entry),'utf8');
   for(const m of html.matchAll(/(?:src|href)="([^"]+\.(?:m?js|css)(?:\?[^"]*)?)"/g)){
    const url=new URL(m[1],'https://gucc.test/'+entry);

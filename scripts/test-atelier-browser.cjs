@@ -141,9 +141,12 @@ const sizes = [
         if (w === 390) {
           const archive=await p.locator(".aura-archive-entry").boundingBox();
           assert(archive.y+archive.height<h-45,"Primary research, studio and archive entries accessible on the first screen");
-          await p.locator(".aura-archive-entry").click();
+          await p.locator(".hero-enter").click();
+          await p.locator("#guccCommandPalette[open]").waitFor();
+          await p.locator("#guccCommandPalette input").fill("Photoshop");
+          await p.locator("#guccCommandResults a").filter({hasText:"搜索资料目录：Photoshop"}).click();
           await p.locator("#auraArchiveSearch").waitFor();
-          await p.locator("#auraArchiveSearch").fill("Photoshop");
+          assert.equal(await p.locator("#auraArchiveSearch").inputValue(),"Photoshop","Global search carries its query to the archive");
           assert.equal(await p.locator(".aura-shelf a:visible").count(),1);
           assert.match(await p.locator(".aura-shelf a:visible").textContent(),/Photoshop/);
           assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"AURA archive mobile fits");

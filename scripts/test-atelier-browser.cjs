@@ -115,11 +115,15 @@ const sizes = [
         assert.equal(gameEntry.slotCount, 8, "Game menu visual slots are present");
         assert(gameEntry.heroBottom < gameEntry.taskTop,
           "The atmospheric hero must not obscure actionable production tasks");
-        if (w <= 430) assert.equal(gameEntry.columns, 2,
-          "Small-screen game menu remains a scannable 2-column grid");
+        if (w <= 430) {
+          await p.locator(".aura-quick-links > summary").click();
+          const columns=await p.locator(".launch-grid").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length);
+          assert.equal(columns,2,"Small-screen secondary menu remains a scannable 2-column grid");
+        }
         if (w <= 430) {
           const sizes=await p.locator(".launch-card").evaluateAll(els=>els.map(e=>e.getBoundingClientRect().height));
-          assert(sizes.every(h=>h<=110),"Portal module entries must stay compact");
+          assert(sizes.every(h=>h>0&&h<=110),"Portal module entries must stay compact");
+          await p.locator(".aura-quick-links > summary").click();
           const orbit=await p.locator(".cp-orbit").boundingBox();
           const mission=await p.locator(".cp-orbit-mission").boundingBox();
           const header=await p.locator(".cp-head").boundingBox();

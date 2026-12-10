@@ -52,7 +52,7 @@
     if (document.querySelector('link[data-gucc-premium]')) ensurePremium();
     ensureChroma();
     // The shared optical atmosphere is decorative and does not change game skins or data controls.
-    ensureStylesheet('link[data-gucc-aura]', 'assets/gucc-aura.css?v=4', 'guccAura');
+    ensureStylesheet('link[data-gucc-aura]', 'assets/gucc-aura.css?v=5', 'guccAura');
   };
 
   const ensurePremium = () => ensureStylesheet('link[data-gucc-premium]', 'assets/gucc-premium.css?v=4', 'guccPremium');
@@ -86,8 +86,8 @@
   const studioActive = path.endsWith('/studio.html');
   const childRoutes = {
     dashboard: {
-      icon: 'PR', label: '项目中枢', note: '创作星环 · 并行项目 · 六项验收',
-      href: studioLanding, active: studioActive || (productionActive && creatorSection === 'outcomes')
+      icon: 'PR', label: '项目中枢', note: '当前项目 · 当前视频 · 六项验收',
+      href: creatorHome + '?view=outcomes', active: creatorWorkspaceActive && creatorSection === 'outcomes'
     },
     workbench: {
       icon: 'FX', label: '创作工作台', note: '固定 Prompt / 灵活编排',
@@ -142,13 +142,13 @@
     },
     query: {
       icon: 'SQL', label: '查询手册', note: '低频维护资料',
-      href: `${normalizedRoot}reference/query-guides/query-manual.md`,
-      active: isActive('/reference/query-guides/')
+      href: `${normalizedRoot}docs/maintenance/query-manual.html`,
+      active: isActive('/docs/maintenance/query-manual.html') || isActive('/reference/query-guides/')
     },
     schema: {
       icon: 'DBS', label: '数据结构', note: 'Schema 说明',
-      href: `${normalizedRoot}data/schema.md`,
-      active: isActive('/data/schema')
+      href: `${normalizedRoot}docs/maintenance/db-structure.html`,
+      active: isActive('/docs/maintenance/db-structure.html') || isActive('/data/schema')
     },
     setup: {
       icon: 'SYS', label: '系统指南', note: '部署与维护',
@@ -187,8 +187,8 @@
   const navItems = [
     { type: 'link', key: 'home', label: '首页', icon: '⌂', href: normalizedRoot, active: homeActive },
     { type: 'link', key: 'db', label: 'DB', icon: 'DB', href: `${normalizedRoot}apps/command-center/`, active: dbActive },
-    { type: creatorWorkspaceActive ? 'current' : 'group', key: 'create', label: '创作', icon: 'OPS', active: creatorWorkspaceActive || groups.create.items.some((item) => item.active) },
-    { type: 'group', key: 'library', label: '资料', icon: 'LIB', active: groups.library.items.some((item) => item.active) },
+    { type: 'link', key: 'create', label: '创作', icon: 'OPS', href: studioLanding, context: true, current: studioActive, active: studioActive || productionActive || fixedActive || workspaceActive || isActive('/apps/cover-generator/') || isActive('/apps/publishing-console/') },
+    { type: 'link', key: 'library', label: '资料', icon: 'LIB', href: childRoutes.archive.href, current: childRoutes.archive.active, active: isActive('/reference/') && !isActive('/reference/query-guides/') },
     { type: 'group', key: 'more', label: '更多', icon: '•••', active: groups.more.items.some((item) => item.active) }
   ];
 
@@ -469,17 +469,28 @@
 
   // Command palette deliberately uses existing authenticated pages and filters.
   // It never reads private data directly or writes an unverified project context.
+  // Prefer the current document's explicit identity over another tab's remembered context.
+  // Destination URLs are hints only; authenticated tools still verify the project/video.
+  const contextRoute = (href, explicit) => {
+    const u = new URL(href, normalizedRoot);
+    const valid = v => typeof v === 'string' && v.length > 0 && v.length <= 240 && !/[\u0000-\u001f\u007f/?#&<>]/.test(v);
+    let ctx = explicit;
+    if (!ctx) {
+      const current = new URLSearchParams(location.search);
+      const documentContext = window.GuccCreatorWorkspace?.context?.();
+      if (documentContext?.projectId) ctx = documentContext;
+      else if (current.has('project')) ctx = {projectId:current.get('project'),videoId:current.get('video')};
+      else { try { ctx = JSON.parse(localStorage.getItem('gucc_creator_active_context_v1') || '{}'); } catch {} }
+    }
+    if (valid(ctx?.projectId)) {
+      u.searchParams.set('project', ctx.projectId);
+      if (valid(ctx.videoId)) u.searchParams.set('video', ctx.videoId); else u.searchParams.delete('video');
+    } else {u.searchParams.delete('project');u.searchParams.delete('video');}
+    return u.href;
+  };
   const creatorRoute = (view, extra = {}) => {
-    const u = new URL(creatorHome);
+    const u = new URL(contextRoute(creatorHome));
     u.searchParams.set('view', view);
-    try {
-      const ctx = JSON.parse(localStorage.getItem('gucc_creator_active_context_v1') || '{}');
-      const valid = v => typeof v === 'string' && v.length > 0 && v.length <= 240 && !/[\u0000-\u001f\u007f/?#&<>]/.test(v);
-      if (valid(ctx.projectId)) {
-        u.searchParams.set('project', ctx.projectId);
-        if (valid(ctx.videoId)) u.searchParams.set('video', ctx.videoId);
-      }
-    } catch {}
     for (const [key, value] of Object.entries(extra)) u.searchParams.set(key,value);
     return u.href;
   };
@@ -514,7 +525,7 @@
         {label:'登记新选题',note:'快速录入视频想法',url:()=>creatorRoute('outcomes',{newProject:'1'})},
         {label:'发布与复盘',note:'当前视频 / 发布资料',url:()=>creatorRoute('release')},
         {label:'规则与资料',note:'创作规范 / 能力',url:()=>creatorRoute('knowledge')},
-        {label:'创作工坊',note:'完整星环 / 并行项目',url:()=>studioLanding},
+        {label:'创作工坊',note:'完整星环 / 并行项目',url:()=>contextRoute(studioLanding)},
         {label:'返回指挥台',note:'首页 / 游戏研究与创作',url:()=>normalizedRoot},
         {label:'研究资源',note:'官方资料 / 外部资料 / Notion',url:()=>new URL('reference/resource-library.html',normalizedRoot).href},
         {label:'系统指南',note:'维护 / 部署 / 设置',url:()=>new URL('docs/supabase-setup.html',normalizedRoot).href}
@@ -556,24 +567,18 @@
     initCommandPalette();
 
     const existingDock = document.querySelector('.gucc-shell-dock');
-    if (existingDock?.dataset.shellVersion === '6') return;
+    if (existingDock?.dataset.shellVersion === '7') return;
     if (existingDock) existingDock.remove();
 
     const dock = document.createElement('nav');
     dock.className = 'gucc-shell-dock';
-    dock.dataset.shellVersion = '6';
+    dock.dataset.shellVersion = '7';
     dock.setAttribute('aria-label', 'GUCC 全局导航');
 
     dock.innerHTML = navItems.map((item) => {
-      if (item.type === 'current') {
-        return `
-          <a class="gucc-shell-link is-active" href="${escapeHtml(location.href)}" data-shell-current="create" aria-current="page" title="当前位于创作工作区">
-            ${navIcon(item.key)}<span>${escapeHtml(item.label)}</span>
-          </a>`;
-      }
       if (item.type === 'link') {
         return `
-          <a class="gucc-shell-link${item.active ? ' is-active' : ''}" href="${item.href}" title="${escapeHtml(item.label)}"${item.active ? ' aria-current="page"' : ''}>
+          <a class="gucc-shell-link${item.active ? ' is-active' : ''}" href="${escapeHtml(item.href)}" data-shell-destination="${item.key}"${item.context ? ' data-gucc-context-route=""' : ''} title="${escapeHtml(item.label)}"${(item.current ?? item.active) ? ' aria-current="page"' : ''}>
             ${navIcon(item.key)}<span>${escapeHtml(item.label)}</span>
           </a>`;
       }
@@ -589,7 +594,19 @@
     menu.hidden = true;
     dock.appendChild(menu);
     document.body.appendChild(dock);
-
+    const refreshContextRoutes = (ctx) => {
+      document.querySelectorAll('a[data-gucc-context-route]').forEach(a=>{
+        const target=a.dataset.guccContextRoute || a.href;
+        if(!target)return;
+        if(!a.dataset.guccContextRoute)a.dataset.guccContextRoute=target;
+        a.href=contextRoute(target,ctx);
+      });
+    };
+    refreshContextRoutes();
+    window.addEventListener('gucc:creator-context-changed',e=>refreshContextRoutes(e.detail));
+    window.addEventListener('gucc:workspace-ready',e=>refreshContextRoutes(e.detail));
+    document.addEventListener('pointerdown',e=>{if(e.target.closest('a[data-gucc-context-route]'))refreshContextRoutes();},true);
+    document.addEventListener('focusin',e=>{if(e.target.closest('a[data-gucc-context-route]'))refreshContextRoutes();});
     let openKey = '';
 
     const closeMenu = () => {
@@ -625,17 +642,6 @@
     };
 
     dock.addEventListener('click', (event) => {
-      const current = event.target.closest('[data-shell-current="create"]');
-      if (current) {
-        // Already in Creator: preserve the current project, video, view and draft.
-        // A normal click only dismisses any open global menu; no route reload.
-        current.href = location.href;
-        if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-          event.preventDefault();
-          closeMenu();
-        }
-        return;
-      }
       if(event.target.closest('[data-gucc-command]')){closeMenu();return;}
       const trigger = event.target.closest('.gucc-shell-trigger');
       if (!trigger) return;

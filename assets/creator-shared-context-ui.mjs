@@ -147,15 +147,15 @@ const create = button("＋ 新项目", () => openCreation(false)),
   addVideo = button("＋ 视频", () => openCreation(true));
 const links = element("nav", { className: "gcc-links" });
 links.setAttribute("aria-label", "在其他工具继续");
-for (const [kind, text] of Object.entries({
-  studio: "Prompt Studio",
-  creator: "Creator OS",
-  cover: "封面设计",
-  publish: "发布工作台",
-})) {
+const workspaceDestinations = {
+  outcomes: "项目中枢",
+  creation: "创作工作台",
+  release: "发布与复盘",
+};
+for (const [kind, text] of Object.entries(workspaceDestinations)) {
   const a = element("a", {
-    textContent: text + " ↗",
-    href: new URL(pages[kind], base).href,
+    textContent: text + " →",
+    href: new URL(pages.creator+"?view="+kind, base).href,
   });
   a.dataset.kind = kind;
   links.append(a);
@@ -181,7 +181,7 @@ selector.append(
     apply,
   ]),
   element("div", { className: "gcc-tool-links" }, [
-    element("span", { textContent: "继续制作" }),
+    element("span", { textContent: "使用所选项目与视频进入工作区" }),
     links,
   ]),
 );
@@ -444,8 +444,15 @@ function historyURL(ctx) {
 }
 function linksFor(ctx) {
   for (const a of links.children)
-    a.href = C.url(new URL(pages[a.dataset.kind], base).href, ctx);
+    a.href = C.url(new URL(pages.creator+"?view="+a.dataset.kind, base).href, ctx);
 }
+function selectedLinks() {
+  const valid = !apply.disabled && (!video.value || official.some(v=>v.videoId===video.value));
+  links.hidden = !valid;
+  links.style.display = valid ? "" : "none";
+  if(valid)linksFor(C.clean({projectId:project.value,videoId:video.value}));
+}
+video.addEventListener("change",selectedLinks);
 function draftId(ctx = active, key = selectedKey) {
   return JSON.stringify([ctx.projectId, ctx.videoId, key]);
 }
@@ -1057,9 +1064,11 @@ async function selectProject(id, requested = undefined) {
   snapshotRevision = 0;
   official = [];
   video.replaceChildren(option("", "正在读取视频…"));
+  selectedLinks();
   if (!id) {
     video.replaceChildren(option("", "独立草稿"));
     apply.disabled = false;
+    selectedLinks();
     return;
   }
   try {
@@ -1098,6 +1107,7 @@ async function selectProject(id, requested = undefined) {
         : "";
     apply.disabled = false;
     status.textContent = "项目已核对 · " + official.length + " 条正式视频";
+    selectedLinks();
   } catch (e) {
     status.textContent = "视频读取失败：" + e.message;
     video.replaceChildren(option("", "暂不可用"));
@@ -1346,7 +1356,7 @@ async function load(desired) {
     project.value = wanted.projectId;
     await selectProject(wanted.projectId, wanted.videoId||lastVideoFor(wanted.projectId));
     if (ticket !== listingEpoch) return;
-    linksFor(wanted);
+    selectedLinks();
     if (wanted.projectId) await activate({ automatic: true });
     else {
       active = C.clean({});

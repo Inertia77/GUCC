@@ -169,7 +169,7 @@ const sizes = [
         assert(await p.evaluate(()=>document.querySelector("#creatorDashboard").compareDocumentPosition(document.querySelector("#auraDiscovery")) & Node.DOCUMENT_POSITION_FOLLOWING),"Studio places real project progress before the inspiration notebook");
         assert.equal(await p.locator("#auraDiscoveryShelf").getAttribute("open"),null,"Inspiration archive starts collapsed");
         assert.match(await p.locator(".aura-studio-hero").evaluate(e=>getComputedStyle(e).backgroundImage),w<=700?/aura-prism-compact\.svg/:/aura-prism\.svg/);
-        assert.equal(await p.locator(".aura-studio-tools a").count(),3,"Production, release and knowledge remain accessible");
+        assert.equal(await p.locator(".aura-studio-tools a").count(),4,"Production, release and knowledge remain accessible");
         assert.equal(await p.locator(".cp-counter").count(),4,"Active portfolio counts");
         assert.equal(await p.locator(".cp-counter[data-cp-filter]").count(),0,"History is not a dashboard filter");
         assert.equal(await p.locator(".cp-portfolio-actions a[href*=\"registry=1\"]").count(),1,"Separate archive entry");

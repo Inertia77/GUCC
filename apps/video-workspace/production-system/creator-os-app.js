@@ -499,11 +499,10 @@ function renderOutcomeBoard(){
   $("outcomeRenameVideo").disabled=true;
   renderActiveProjectTabs();
   $("outcomeFoldersBtn").disabled=!selectedProject||selectedProject.status==="TEST_FIXTURE"||Boolean(selectedProject.deletedAt);
-  const sel=$("outcomeProjectSelect");
-  sel.replaceChildren();
+  const name=$("outcomeProjectName");
   const list=store.projects.filter(p=>p.status!=="TEST_FIXTURE"&&(projectLife(p)==="active"||p.projectId===store.selectedProjectId));
   if(!list.length){
-    sel.add(new Option("暂无项目，请先新建",""));sel.disabled=true;
+    name.textContent="暂无项目，请先新建";
     $("outcomeProjectMeta").textContent="项目可以在 GUCC 共享项目选择器中建立。";
     $("outcomeVideoTabs").replaceChildren();
     $("outcomeCards").innerHTML='<p class="outcomes-empty">尚无创作项目。可以新建项目并登记视频，再独立管理六项正式成果。</p>';
@@ -515,11 +514,9 @@ function renderOutcomeBoard(){
     $("outcomeAddVideo").disabled=true;$("outcomeVideoStyleBtn").disabled=true;
     return;
   }
-  sel.disabled=false;
-  for(const item of list)sel.add(new Option((projectLife(item)==="active"?"":"["+lifeName(item)+"] ")+item.name,item.projectId));
   const p=current();
-  if(!p){sel.add(new Option("请先选择项目",""));sel.value="";$("outcomeProjectMeta").textContent="请选择正式项目";$("outcomeCards").innerHTML='<p class="outcomes-empty">请先选择项目。</p>';$("outcomeStatusBreakdown").textContent="尚未选择项目";renderNextOutcome(null,null,null,"");return;}
-  sel.value=p.projectId;
+  if(!p){name.textContent="请先选择项目";$("outcomeProjectMeta").textContent="请选择正式项目";$("outcomeCards").innerHTML='<p class="outcomes-empty">请先选择项目。</p>';$("outcomeStatusBreakdown").textContent="尚未选择项目";renderNextOutcome(null,null,null,"");return;}
+  name.textContent=p.name;
   $("outcomeProjectMeta").textContent=[p.game||"未设置游戏",p.version||"未设置版本",lifeName(p)].join(" · ");
   const videos=projectVideos(p),video=outcomeVideo(p);
   selectedOutcomeVideoKey=video?.key||"";
@@ -1152,7 +1149,7 @@ document.querySelectorAll("[data-reference]").forEach(b=>b.addEventListener("cli
     window.history.pushState(window.history.state,"",destination);
   render();
 }));
-$("outcomeProjectSelect").addEventListener("change",e=>switchProject(e.target.value));
+
 $("boardFixedPrompt").addEventListener("click",()=>navigateTo("creation","fixed"));
 $("boardDynamicPrompt").addEventListener("click",()=>{
   const video=outcomeVideo(current());

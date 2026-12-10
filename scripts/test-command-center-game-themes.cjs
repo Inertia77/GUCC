@@ -27,8 +27,8 @@ for (const forbidden of ["TODAY", "Next Action", "game-overview", "game-hub", "s
 const searchUxIndex = mainSource.indexOf("game-os.css?v=4");
 const gameThemeIndex = mainSource.indexOf("game-themes.css?v=10");
 const gamePremiumIndex = mainSource.indexOf("game-premium.css?v=2");
-const interfaceChromeIndex = mainSource.indexOf("interface-chrome.css?v=1");
-const responsiveLayoutIndex = mainSource.indexOf("responsive-layout.css?v=5");
+const interfaceChromeIndex = mainSource.indexOf("interface-chrome.css?v=2");
+const responsiveLayoutIndex = mainSource.indexOf("responsive-layout.css?v=6");
 const mobileLayoutIndex = mainSource.indexOf("mobile-layout.css?v=4");
 assert(searchUxIndex >= 0, "Missing final search UX stylesheet");
 assert(gameThemeIndex >= 0, "Missing final game theme stylesheet");

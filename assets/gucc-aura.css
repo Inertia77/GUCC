@@ -95,3 +95,21 @@ body.aura-atlas-space .aura-status-rules[open]>summary span{transform:rotate(45d
 
 body.aura-atlas-space .aura-quick-status{min-height:44px!important;margin:0 0 8px;padding:8px 13px!important;border-color:#688598!important;color:#d5edf3!important;background:#243548!important;max-width:100%}
 body.aura-atlas-space #quickCharStatusForm [data-quick-feedback]{color:#e8c59e;white-space:normal;overflow-wrap:anywhere}
+
+/* Desktop-only Atlas reader: same real card DOM, no duplicated editor or data. */
+.atlas-reader-layout{min-width:0}
+.atlas-reader-nav[hidden]{display:none!important}
+.atlas-reader-mode{display:none!important}
+@media(min-width:1200px){
+ body.aura-atlas-space .atlas-reader-mode{display:inline-flex!important;align-items:center;justify-content:center}
+ body.aura-atlas-space .atlas-reader-layout.atlas-reader-active{display:grid;grid-template-columns:minmax(190px,28%) minmax(0,1fr);align-items:start;gap:14px}
+ body.aura-atlas-space .atlas-reader-active .atlas-reader-nav{display:flex;flex-direction:column;gap:5px;min-width:0;max-height:calc(100vh - 180px);overflow:auto;position:sticky;top:86px;padding:8px;border:1px solid #46546a;border-radius:12px;background:#161f2e}
+ body.aura-atlas-space .atlas-reader-choice{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:left;min-height:52px;padding:9px 11px;border:1px solid transparent;border-radius:7px;background:#1e2939;color:#dce6f2;cursor:pointer;white-space:normal;overflow-wrap:anywhere}
+ body.aura-atlas-space .atlas-reader-choice small{color:#aebed1;font-size:11px}
+ body.aura-atlas-space .atlas-reader-choice[aria-pressed=true]{border-color:#92c1cb;background:#293e4c;box-shadow:inset 3px 0 #92c1cb}
+ body.aura-atlas-space.gucc-enhanced .atlas-reader-active :is(#characterResults,#partyResults,#mechanismResults,#versionResults){display:block!important;min-width:0!important}
+ body.aura-atlas-space.gucc-enhanced .atlas-reader-active :is(#characterResults,#partyResults,#mechanismResults,#versionResults)>.item:not(.atlas-reader-selected){display:none!important}
+ body.aura-atlas-space.gucc-enhanced .atlas-reader-active :is(#characterResults,#partyResults,#mechanismResults,#versionResults)>.item.atlas-reader-selected{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box}
+ body.aura-atlas-space .atlas-reader-active .atlas-reader-selected [data-card-toggle]{display:none!important}
+ body.aura-atlas-space .atlas-reader-active .list-progress{margin-top:10px}
+}

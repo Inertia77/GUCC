@@ -253,6 +253,28 @@ let browser;
     }
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${fixture.tab} ${width}: horizontal overflow`);
     if(width===1366&&fixture.tab==='characters')await shot('db-desktop-compact-six-skins-1366');
+    if(width===1366){
+     const group=p.locator('#'+fixture.id).locator('xpath=ancestor::section[contains(@class,"tab-panel")]').locator('.result-view-controls');
+     await group.evaluate(e=>{e.hidden=false;});
+     const mode=group.locator('.atlas-reader-mode');
+     await mode.click();
+     const layout=p.locator('#'+fixture.id).locator('xpath=..');
+     assert(await layout.locator('.atlas-reader-nav').isVisible(),fixture.tab+' reader index');
+     assert.equal(await layout.locator('.atlas-reader-choice').count(),6);
+     await layout.locator('.atlas-reader-choice').nth(1).click();
+     const selected=layout.locator('.atlas-reader-selected');
+     assert.equal(await selected.getAttribute('data-item-id'),'desktop-1');
+     assert(await selected.locator('[data-card-content]').isVisible());
+     assert.equal(await layout.locator('.item:visible').count(),1);
+     const left=await layout.locator('.atlas-reader-nav').boundingBox(),right=await selected.boundingBox();
+     assert(left.x+left.width<=right.x+1,fixture.tab+' reader columns overlap');
+     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+     await p.setViewportSize({width:390,height:844});
+     await p.waitForFunction(()=>!document.querySelector('.atlas-reader-active'));
+     assert(await mode.isHidden());
+     assert.equal(await layout.locator('.item:visible').count(),6,'All original cards return on mobile');
+     await p.setViewportSize({width:1366,height:900});
+    }
    }
   }
   await p.setViewportSize({width:390,height:844});await go('db');

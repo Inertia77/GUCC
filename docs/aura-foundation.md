@@ -11,3 +11,8 @@ The new root studio.html owns the existing full portfolio and orbit; homepage in
 ## Atlas density increment
 
 The existing four independent per-tab collapse preferences now expose explicit compact-list/archive-card controls with selected states. Existing preferences and individual card overrides remain intact, and status guidance is collapsible. This is not a new database schema or status-edit API; the canonical editors are unchanged.
+
+
+## Atlas reader increment
+
+Optional desktop-only split reader (1200 CSS px and above) uses an index derived from currently loaded cards and shows the selected original card, not a duplicate editor. Existing pagination, research actions, edit handlers, game skins and saved compact/card preferences stay canonical. On mobile it restores the prior layout. No database mutation.

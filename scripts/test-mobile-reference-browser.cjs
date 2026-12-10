@@ -258,7 +258,15 @@ let browser;
      const group=p.locator('#'+fixture.id).locator('xpath=ancestor::section[contains(@class,"tab-panel")]').locator('.result-view-controls');
      await group.evaluate(e=>{e.hidden=false;});
      const mode=group.locator('.atlas-reader-mode');
-     await mode.click();
+     // This fixture is layout-only; click synchronously with its installation to
+     // avoid the app's background tab search replacing synthetic results.
+     await group.evaluate((e,id)=>{
+      const list=document.getElementById(id);
+      if(!list.querySelector('[data-item-id="desktop-0"]')){
+       list.innerHTML=Array.from({length:6},(_,i)=>'<article class="item is-collapsed" data-item-id="desktop-'+i+'" data-game-code="绝"><div class="item-head"><div class="item-summary"><div class="item-title">档案 '+i+'</div></div><div class="actions"><button data-card-toggle>展开</button></div></div><div class="item-content" data-card-content hidden>完整档案内容</div></article>').join('');
+      }
+      e.querySelector('.atlas-reader-mode').click();
+     },fixture.id);
      const layout=p.locator('#'+fixture.id).locator('xpath=..');
      await layout.locator('.atlas-reader-nav').waitFor({state:'visible',timeout:5000}).catch(async error=>{throw Error(fixture.tab+' reader index: '+JSON.stringify(await layout.evaluate(e=>({width:innerWidth,wide:matchMedia('(min-width:1200px)').matches,active:e.className,cards:e.querySelectorAll('.item').length,navHidden:e.querySelector('nav')?.hidden,tab:e.closest('.tab-panel')?.className})))+' '+error.message)});
      assert.equal(await layout.locator('.atlas-reader-choice').count(),6);

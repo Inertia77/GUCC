@@ -1094,4 +1094,5 @@
   bindNavigation();
   bindAssistant();
   hydrateAll();
+  document.body.dataset.publishReady = 'true';
 })();

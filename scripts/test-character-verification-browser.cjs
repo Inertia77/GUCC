@@ -5,7 +5,7 @@ const {chromium}=require('playwright-core'),F=require('./gucc-browser-fixture.cj
  const browser=await chromium.launch({headless:true,executablePath:process.env.GUCC_TEST_EXECUTABLE,args:['--no-sandbox','--disable-dev-shm-usage']});
  try{
   const context=await browser.newContext({serviceWorkers:'block',viewport:{width:390,height:844}}),writes=[],verified={},errors=[];
-  const codes=['绝','异','鸣','崩','阴','终'],rows=Object.fromEntries(codes.map((code,i)=>[code,{id:`00000000-0000-4000-8000-00000000000${i+1}`,character_name:'隔离角色'+i,game_code:code,research_status:'✕',build_status:'✕'}]));
+  const codes=['绝','异','鸣','崩','阴','终'],rows=Object.fromEntries(codes.map((code,i)=>[code,{id:`00000000-0000-4000-8000-00000000000${i+1}`,character_name:'隔离角色'+i,full_name:'隔离角色完整中文姓名'+i,names:{en:'Long English Name '+i,ja:'日本語 '+i,ko:'한국어 '+i},note:'第一段：完整备注。\n官方来源：https://example.com/long-path?q=preserve&lang=zh\n第二段：完整记录。',game_code:code,research_status:'✕',build_status:'✕'}]));
   await F.routes(context,{auth:true,cloud:{route:async(route,u)=>{
    const req=route.request().postDataJSON();
    if(u.pathname.endsWith('character_status_verifications'))return route.fulfill({json:Object.values(rows).map(r=>({character_id:r.id,updated_at:verified[r.id]?.updated_at||null,verified_at:verified[r.id]?.verified_at||null}))});
@@ -27,6 +27,14 @@ const {chromium}=require('playwright-core'),F=require('./gucc-browser-fixture.cj
   await page.locator('#characterResults [data-quick-char-status]').first().waitFor({state:'attached'});
   const card=page.locator('#characterResults .item').filter({hasText:'隔离角色0'}).first();
   if(await card.locator('[data-card-content]').isHidden())await card.locator('[data-card-toggle]').click();
+  assert(await card.locator('.record-section-head [data-quick-char-status]').isVisible(),'Quick edit is in the section header');
+  assert.equal(await card.locator('.note-block .rich-text').count(),1);
+  assert.equal(await card.locator('.note-block .inline-link').getAttribute('href'),'https://example.com/long-path?q=preserve&lang=zh');
+  assert((await card.locator('.note-block .rich-text').innerText()).includes('第二段：完整记录。'),'Remaining note content must stay visible');
+  assert.equal(await card.locator('.note-block').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),1,'Note body uses a single reading column');
+  assert.equal(await card.locator('.meta .badge').first().textContent(),'研究 ◯');
+  assert.equal(await card.locator('.meta .badge').nth(1).textContent(),'养成 △');
+  await page.screenshot({path:'tmp/stabilization-browser/character-dossier-390.png',animations:'disabled'});
   await card.locator('[data-quick-char-status]').click();
   const form=page.locator('#quickCharStatusForm');await form.waitFor();
   assert.equal(await form.locator('[name=research_status]').inputValue(),'◯');

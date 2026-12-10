@@ -233,109 +233,54 @@ body.command-center-page.gucc-enhanced .tabs .tab-more {
    -------------------------------------------------------------------------- */
 body.command-center-page.gucc-enhanced .filter-toolbar {
   position: sticky !important;
-  overflow: hidden;
-  padding: 23px 10px 10px !important;
-  border: 1px solid color-mix(in srgb, var(--console-line) 82%, var(--console-accent) 18%) !important;
-  border-left: 3px solid color-mix(in srgb, var(--console-accent) 58%, #56616d) !important;
-  border-radius: 5px !important;
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--console-accent) 5%, transparent), transparent 22%),
-    linear-gradient(180deg, rgba(20, 25, 33, .985), rgba(10, 14, 20, .985)) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.03),
-    0 8px 20px rgba(0,0,0,.17) !important;
+  overflow: visible;
+  padding: 10px !important;
+  border: 1px solid var(--console-line) !important;
+  border-radius: 10px !important;
+  background: #171e2d !important;
+  box-shadow: none !important;
 }
-
-body.command-center-page.gucc-enhanced .filter-toolbar::before {
-  content: "QUERY MATRIX   //   " var(--console-system);
-  position: absolute;
-  top: 6px;
-  left: 11px;
-  color: color-mix(in srgb, var(--console-accent) 58%, #8290a0 42%);
-  font-size: 8px;
-  font-weight: 950;
-  letter-spacing: .13em;
-  line-height: 1;
-  pointer-events: none;
-}
-
+body.command-center-page.gucc-enhanced .filter-toolbar::before,
 body.command-center-page.gucc-enhanced .filter-toolbar::after {
-  content: "";
-  position: absolute;
-  top: 7px;
-  right: 10px;
-  width: 64px;
-  height: 4px;
-  opacity: .28;
-  background: repeating-linear-gradient(90deg, var(--console-accent) 0 1px, transparent 1px 7px);
-  pointer-events: none;
+  content: none !important;
+  display: none !important;
 }
-
-body.command-center-page.gucc-enhanced .filter-grid :is(input, select, button) {
-  border-radius: 2px !important;
+body.command-center-page.gucc-enhanced .filter-grid :is(input,select,button) {
+  border-radius: 7px !important;
+  box-shadow: none !important;
 }
-
-body.command-center-page.gucc-enhanced .filter-grid :is(input, select) {
-  border-color: #36414d !important;
-  background:
-    linear-gradient(180deg, rgba(255,255,255,.014), transparent 55%),
-    #090e14 !important;
+body.command-center-page.gucc-enhanced .filter-grid :is(input,select) {
+  border-color: #3b4657 !important;
+  background: #111825 !important;
   color: #e2e9f0 !important;
-  box-shadow: inset 0 1px 4px rgba(0,0,0,.32) !important;
 }
-
-body.command-center-page.gucc-enhanced .filter-grid :is(input, select):focus {
-  border-color: color-mix(in srgb, var(--console-accent) 72%, white 28%) !important;
-  box-shadow:
-    inset 0 1px 4px rgba(0,0,0,.28),
-    0 0 0 2px color-mix(in srgb, var(--console-accent) 13%, transparent) !important;
+body.command-center-page.gucc-enhanced .filter-grid :is(input,select):focus-visible,
+body.command-center-page.gucc-enhanced .filter-grid button:focus-visible {
+  outline:2px solid #a9c5da;
+  outline-offset:2px;
 }
-
-body.command-center-page.gucc-enhanced .filter-grid .filter-keyword {
-  border-left: 3px solid color-mix(in srgb, var(--console-accent) 68%, #66717d) !important;
-}
-
-body.command-center-page.gucc-enhanced .filter-grid > button:not(.secondary) {
-  border-color: color-mix(in srgb, var(--console-accent) 62%, #63707c) !important;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--console-accent) 13%, #1a2128), #11171d) !important;
-  color: #f3f8fb !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.055) !important;
-}
-
 body.command-center-page.gucc-enhanced .filter-grid > button.secondary {
-  border-color: #3b4652 !important;
-  background: linear-gradient(180deg, #1c232b, #10151b) !important;
-  color: #c6d0da !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.025) !important;
+  border-color:#414d60 !important;
+  background:#222c3c !important;
+  color:#d1dbe9 !important;
 }
-
-body.command-center-page.gucc-enhanced .filter-grid > button[id^="new"] {
-  border-right: 3px solid color-mix(in srgb, var(--console-accent-2) 64%, #6f7780) !important;
-}
-
 body.command-center-page.gucc-enhanced .filter-grid .filter-clear {
-  color: #8995a2 !important;
+  color:#aab7ca !important;
 }
-
 body.command-center-page.gucc-enhanced .filter-toolbar .result-view-buttons {
-  gap: 0 !important;
-  border: 1px solid #35404b !important;
-  border-radius: 2px !important;
-  overflow: hidden;
-  background: #0a0f15 !important;
+  gap:3px !important;
+  padding:3px !important;
+  border:1px solid #394658 !important;
+  border-radius:8px !important;
+  background:#111825 !important;
+  overflow:visible;
 }
-
 body.command-center-page.gucc-enhanced .filter-toolbar .result-view-buttons button {
-  border: 0 !important;
-  border-right: 1px solid #35404b !important;
-  border-radius: 0 !important;
-  background: linear-gradient(180deg, #1c232b, #10151b) !important;
-  color: #b7c2ce !important;
-}
-
-body.command-center-page.gucc-enhanced .filter-toolbar .result-view-buttons button:last-child {
-  border-right: 0 !important;
+  border:1px solid transparent !important;
+  border-radius:6px !important;
+  background:transparent !important;
+  color:#b7c2ce !important;
+  box-shadow:none !important;
 }
 
 /* --------------------------------------------------------------------------

@@ -14,7 +14,7 @@ let browser;
   const req=route.request().postDataJSON();if(/^(save|delete|update|create)/i.test(req?.action))writes.push(req);
   const row={id:'isolated-layout-example',character_name:'界面验收示例',full_name:'界面验收示例（隔离数据）',game_code:req?.payload?.game_code||'终',research_status:'✕',build_status:'△',research_note:'仅用于排版回归，不对应真实角色或正式记录。'};
   if(readerFixtures&&['searchCharacters','searchParties','searchMechanisms','searchVersions'].includes(req?.action)){
-   const data=Array.from({length:6},(_,i)=>({...row,id:'reader-'+i,game_code:req?.payload?.game_code||'绝',character_name:'隔离角色 '+i,full_name:'隔离角色 '+i,summary:'隔离阵容 '+i,status:'△',title:'隔离机制 '+i,mechanism_type:'other',version_no:'3.'+i,version_name:'隔离版本 '+i,note:'完整档案 '+i,description:'完整档案 '+i,members:[],banners:[],links:[]}));
+   const data=Array.from({length:6},(_,i)=>({...row,id:'reader-'+i,game_code:req?.payload?.game_code||'绝',character_name:'隔离角色 '+i,full_name:'隔离角色 '+i+'・全名长字段',names:{en:'Very Long English Name '+i,ja:'長い日本語名 '+i,ko:'긴 한국어 이름 '+i},summary:'隔离阵容 '+i,status:'△',title:'隔离机制 '+i,mechanism_type:'other',version_no:'3.'+i,version_name:'隔离版本 '+i,note:'完整档案 '+i,description:'完整档案 '+i,members:[],banners:[],links:[]}));
    return route.fulfill({json:{ok:true,data}});
   }
   return route.fulfill({json:{ok:true,data:req?.action==='searchCharacters'?[row]:[]}});
@@ -276,10 +276,31 @@ let browser;
    await mode.click();
    await layout.locator('.atlas-reader-nav').waitFor({state:'visible'});
    assert.equal(await layout.locator('.atlas-reader-choice').count(),6);
+   assert.equal(await layout.locator('.atlas-reader-heading').innerText(),'档案索引 · 已加载 6 条');
+   const toolbar=panel.locator('.filter-toolbar');
+   const toolbarHeight=(await toolbar.boundingBox()).height;
+   assert(toolbarHeight<135,fixture.tab+' desktop search toolbar must not create an empty third row: '+toolbarHeight);
+   if(fixture.tab==='characters'){
+    const first=layout.locator('[data-atlas-choice="reader-0"]');
+    assert.equal(await first.locator('.atlas-reader-title').textContent(),'隔离角色 0','Index uses exact primary name rather than the outer multi-language title');
+    assert.match(await first.locator('.atlas-reader-identity').textContent(),/Very Long English Name 0/);
+    assert(!/長い日本語名|한국어|全名长字段/.test(await first.innerText()),'Index must not concatenate Japanese, Korean and full name');
+    assert(await first.locator('.atlas-reader-statuses').isVisible(),'Research and build status remain visible');
+    assert((await first.boundingBox()).height<94,'Reader index rows stay compact');
+   }
    await layout.locator('[data-atlas-choice="reader-1"]').click();
    const selected=layout.locator('.atlas-reader-selected');
    assert.equal(await selected.getAttribute('data-item-id'),'reader-1');
    assert(await selected.locator('[data-card-content]').isVisible());
+   if(fixture.tab==='characters'){
+    assert(await selected.locator('.character-title-localized [lang="ja"]').isVisible(),'Japanese name remains in the actual detail');
+    assert(await selected.locator('.character-title-localized [lang="ko"]').isVisible(),'Korean name remains in the actual detail');
+    assert(await selected.locator('.character-title-full').isVisible(),'Full name remains available');
+    const quick=await selected.locator('[data-quick-char-status]').boundingBox(),detail=await selected.boundingBox();
+    assert(quick.width<detail.width*.7,'Quick action must not be a full-width banner');
+    assert.equal(await selected.locator('.note-block').first().evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),1,'Notes use a document column, not a narrow value cell');
+    await shot('atlas-reader-real-multilingual-1366');
+   }
    assert.equal(await list.locator('.item:visible').count(),1);
    const left=await layout.locator('.atlas-reader-nav').boundingBox(),right=await selected.boundingBox();
    assert(left.x+left.width<=right.x+1,fixture.tab+' reader columns overlap');

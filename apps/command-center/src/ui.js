@@ -173,7 +173,7 @@ function setCardCollapsed(card, collapsed) {
 
   // Desktop quick-scan rows may visually elide unusually long primary names.
   // Keep the complete label accessible via hover and the expand control.
-  const primaryTitle = card.querySelector('.character-title-primary, .item-title');
+  const primaryTitle = card.querySelector('.character-title-primary') || card.querySelector('.item-title');
   if (primaryTitle && !primaryTitle.hasAttribute('title')) {
     primaryTitle.title = primaryTitle.textContent.replace(/\s+/g, ' ').trim();
   }
@@ -205,15 +205,30 @@ function refreshAtlasReader(container){
   setCardCollapsed(selected,false);
   const scroll=r.nav.scrollTop;
   r.nav.replaceChildren();
+  const heading=document.createElement('div');heading.className='atlas-reader-heading';
+  heading.textContent='档案索引 · 已加载 '+cards.length+' 条';r.nav.append(heading);
   for(const card of cards){
     const b=document.createElement('button');
     b.type='button';b.className='atlas-reader-choice';b.dataset.atlasChoice=card.dataset.itemId;
     b.setAttribute('aria-pressed',String(card===selected));
     const title=document.createElement('strong');
-    title.textContent=card.querySelector('.character-title-primary,.item-title')?.textContent.trim()||'未命名档案';
-    const meta=document.createElement('small');
-    meta.textContent=[card.dataset.gameCode,...[...card.querySelectorAll('.item-summary .status-highlight')].map(e=>e.textContent.trim())].filter(Boolean).join(' · ');
-    b.append(title,meta);r.nav.append(b);
+    title.className='atlas-reader-title';
+    title.textContent=(card.querySelector('.character-title-primary')||card.querySelector('.item-title'))?.textContent.replace(/\s+/g,' ').trim()||'未命名档案';
+    b.title=title.textContent;
+    const identity=document.createElement('span');identity.className='atlas-reader-identity';
+    const english=card.querySelector('.character-localized-name [lang="en"]')?.textContent.trim();
+    const game=card.dataset.gameCode||'';
+    identity.textContent=[game,english&&english!==title.textContent?english:''].filter(Boolean).join(' · ');
+    const statuses=document.createElement('span');statuses.className='atlas-reader-statuses';
+    const labels=[...card.querySelectorAll('.item-summary .status-highlight')].map(e=>e.textContent.trim()).filter(Boolean);
+    for(const label of labels){
+      const chip=document.createElement('span');chip.className='atlas-reader-status';chip.textContent=label;statuses.append(chip);
+    }
+    b.append(title);
+    if(identity.textContent)b.append(identity);
+    if(labels.length)b.append(statuses);
+    b.setAttribute('aria-label',[title.textContent,identity.textContent,...labels].filter(Boolean).join(' · '));
+    r.nav.append(b);
   }
   r.nav.scrollTop=scroll;
 }

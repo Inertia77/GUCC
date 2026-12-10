@@ -55,23 +55,25 @@ body.command-center-page.gucc-enhanced #tab-mechanisms::before { content: "03" !
 body.command-center-page.gucc-enhanced #tab-versions::before { content: "04" !important; }
 
 /* --------------------------------------------------------------------------
-   DESKTOP SEARCH WORKSPACE — stable height and aligned control rhythm
+   DESKTOP SEARCH WORKSPACE — one aligned search row, one utility row.
+   Explicit positions prevent legacy flex order from creating empty grid rows.
    -------------------------------------------------------------------------- */
 @media (min-width: 1101px) {
   body.command-center-page.gucc-enhanced :is(#characters, #parties, #mechanisms, #versions) > .filter-toolbar {
-    min-height: 104px !important;
+    min-height: 0 !important;
   }
 
   body.command-center-page.gucc-enhanced .filter-grid {
     display: grid !important;
-    grid-template-columns:
-      minmax(280px, 2.2fr)
-      minmax(165px, 1.05fr)
-      minmax(132px, .82fr)
-      minmax(132px, .82fr)
-      auto auto auto !important;
+    grid-template-columns: minmax(120px,2.2fr) minmax(130px,1.25fr) minmax(100px,.9fr) minmax(100px,.9fr) auto auto auto !important;
     gap: 7px !important;
     align-items: center !important;
+  }
+  body.command-center-page.gucc-enhanced #parties .filter-grid{
+    grid-template-columns:minmax(120px,2.2fr) minmax(150px,1.25fr) minmax(110px,.9fr) auto auto auto !important;
+  }
+  body.command-center-page.gucc-enhanced #versions .filter-grid{
+    grid-template-columns:minmax(180px,2.2fr) minmax(150px,1fr) auto auto auto !important;
   }
 
   body.command-center-page.gucc-enhanced .filter-grid > *,
@@ -84,28 +86,30 @@ body.command-center-page.gucc-enhanced #tab-versions::before { content: "04" !im
   }
 
   body.command-center-page.gucc-enhanced .filter-grid .filter-guidance {
-    grid-column: 1 / span 5 !important;
-    justify-self: stretch;
-    width: 100% !important;
+    grid-row: 2 !important;
+    grid-column: 1 / span 3 !important;
+    order: 0 !important;
+    justify-self: start;
+    width: max-content !important;
+    max-width: 100%;
     overflow: hidden;
   }
-
+  body.command-center-page.gucc-enhanced .filter-grid .filter-guidance[open]{
+    grid-column:1/-1 !important;
+    grid-row:3 !important;
+    width:100% !important;
+  }
   body.command-center-page.gucc-enhanced .filter-toolbar .result-view-controls {
-    grid-column: 6 / -1 !important;
+    grid-row: 2 !important;
+    grid-column: 4 / -1 !important;
     justify-self: end;
     align-self: center !important;
     margin-left: 0 !important;
+    width:auto !important;
   }
-
-  body.command-center-page.gucc-enhanced .filter-grid-simple {
-    grid-template-columns: minmax(360px, 2.4fr) minmax(190px, 1fr) auto auto auto !important;
-  }
-
-  body.command-center-page.gucc-enhanced .filter-grid-simple .result-view-controls {
+  body.command-center-page.gucc-enhanced :is(#versions,#mechanisms) .result-view-controls {
     grid-column: 1 / -1 !important;
-    justify-self: end;
   }
-
   body.command-center-page.gucc-enhanced .editor {
     width: min(920px, 74vw) !important;
   }

@@ -9,9 +9,14 @@ let browser;
 (async()=>{
  await fs.mkdir(out,{recursive:true});browser=await chromium.launch({headless:true,executablePath:process.env.GUCC_TEST_EXECUTABLE,args:['--no-sandbox','--disable-dev-shm-usage']});
  const c=await browser.newContext({serviceWorkers:'block',hasTouch:true,isMobile:true}),writes=[],errors=[],metrics=[];
+ let readerFixtures=false;
  await F.routes(c,{repo:process.env.MOBILE_REPAIR_REPO||path.resolve(__dirname,'..'),auth:true,cloud:{route:async route=>{
   const req=route.request().postDataJSON();if(/^(save|delete|update|create)/i.test(req?.action))writes.push(req);
   const row={id:'isolated-layout-example',character_name:'界面验收示例',full_name:'界面验收示例（隔离数据）',game_code:req?.payload?.game_code||'终',research_status:'✕',build_status:'△',research_note:'仅用于排版回归，不对应真实角色或正式记录。'};
+  if(readerFixtures&&['searchCharacters','searchParties','searchMechanisms','searchVersions'].includes(req?.action)){
+   const data=Array.from({length:6},(_,i)=>({...row,id:'reader-'+i,game_code:req?.payload?.game_code||'绝',character_name:'隔离角色 '+i,full_name:'隔离角色 '+i,summary:'隔离阵容 '+i,status:'△',title:'隔离机制 '+i,mechanism_type:'other',version_no:'3.'+i,version_name:'隔离版本 '+i,note:'完整档案 '+i,description:'完整档案 '+i,members:[],banners:[],links:[]}));
+   return route.fulfill({json:{ok:true,data}});
+  }
   return route.fulfill({json:{ok:true,data:req?.action==='searchCharacters'?[row]:[]}});
  }}});
  const p=await c.newPage();c.setDefaultTimeout(10000);p.on('pageerror',e=>errors.push(e.message));
@@ -201,6 +206,7 @@ let browser;
    ]){
     await p.locator(`[data-tab="${fixture.tab}"]`).click();
     await p.waitForLoadState('networkidle'); // Finish tab's API response before installing layout-only cards.
+    await p.locator('#'+fixture.tab).waitFor({state:'visible'});
     const data=await p.evaluate(({id,tab})=>{
      const list=document.getElementById(id);
      const games=['崩','绝','鸣','终','异','阴'];
@@ -253,8 +259,41 @@ let browser;
     }
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${fixture.tab} ${width}: horizontal overflow`);
     if(width===1366&&fixture.tab==='characters')await shot('db-desktop-compact-six-skins-1366');
+
    }
   }
+  // Test the reader against genuine app-rendered API fixtures, not temporary DOM
+  // that a lazy tab query can replace. Existing geometry fixtures above are unchanged.
+  readerFixtures=true;
+  await p.setViewportSize({width:1366,height:900});
+  await p.evaluate(()=>{sessionStorage.removeItem('gucc-command-center-ux-v1');sessionStorage.removeItem('gucc-command-center-collapse-v1');});
+  await go('db');
+  for(const fixture of [{tab:'characters',id:'characterResults'},{tab:'parties',id:'partyResults'},{tab:'mechanisms',id:'mechanismResults'},{tab:'versions',id:'versionResults'}]){
+   await p.locator('[data-tab="'+fixture.tab+'"]').click();
+   const list=p.locator('#'+fixture.id);
+   await list.locator('[data-item-id="reader-5"]').waitFor({state:'attached'});
+   const panel=p.locator('#'+fixture.tab),mode=panel.locator('.atlas-reader-mode'),layout=list.locator('xpath=..');
+   await mode.click();
+   await layout.locator('.atlas-reader-nav').waitFor({state:'visible'});
+   assert.equal(await layout.locator('.atlas-reader-choice').count(),6);
+   await layout.locator('[data-atlas-choice="reader-1"]').click();
+   const selected=layout.locator('.atlas-reader-selected');
+   assert.equal(await selected.getAttribute('data-item-id'),'reader-1');
+   assert(await selected.locator('[data-card-content]').isVisible());
+   assert.equal(await list.locator('.item:visible').count(),1);
+   const left=await layout.locator('.atlas-reader-nav').boundingBox(),right=await selected.boundingBox();
+   assert(left.x+left.width<=right.x+1,fixture.tab+' reader columns overlap');
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await mode.click();
+   assert.equal(await list.locator('.item:visible').count(),6);
+   await mode.click();
+   await p.setViewportSize({width:390,height:844});
+   await p.waitForFunction(()=>!document.querySelector('.atlas-reader-active'));
+   assert(await mode.isHidden());assert.equal(await list.locator('.item:visible').count(),6);
+   await p.setViewportSize({width:1366,height:900});
+   await p.waitForFunction(()=>matchMedia('(min-width:1200px)').matches);
+  }
+  readerFixtures=false;
   await p.setViewportSize({width:390,height:844});await go('db');
   await p.setViewportSize({width:390,height:844});
   await p.locator('[data-tab="more"]').click();await shot('db-more-390');

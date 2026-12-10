@@ -185,13 +185,73 @@ function setCardCollapsed(card, collapsed) {
   button.textContent = collapsed ? '展开' : '收起';
 }
 
+// Optional desktop reading mode. Keep canonical cards inside their original
+// result container so existing action delegation, pagination and editors still work.
+const atlasReaders=new WeakMap();
+const atlasWide=()=>matchMedia('(min-width:1200px)').matches;
+function atlasCards(container){return [...container.querySelectorAll(':scope > .item[data-item-id]')];}
+function refreshAtlasReader(container){
+  const r=atlasReaders.get(container);if(!r)return;
+  const cards=atlasCards(container);
+  const active=r.enabled&&atlasWide()&&cards.length>0;
+  r.nav.hidden=!active;
+  r.wrapper.classList.toggle('atlas-reader-active',active);
+  r.button.setAttribute('aria-pressed',String(active));
+  for(const card of cards)card.classList.remove('atlas-reader-selected');
+  if(!active){r.nav.replaceChildren();return;}
+  const selected=cards.find(c=>c.dataset.itemId===r.selected)||cards[0];
+  r.selected=selected.dataset.itemId;
+  selected.classList.add('atlas-reader-selected');
+  setCardCollapsed(selected,false);
+  const scroll=r.nav.scrollTop;
+  r.nav.replaceChildren();
+  for(const card of cards){
+    const b=document.createElement('button');
+    b.type='button';b.className='atlas-reader-choice';b.dataset.atlasChoice=card.dataset.itemId;
+    b.setAttribute('aria-pressed',String(card===selected));
+    const title=document.createElement('strong');
+    title.textContent=card.querySelector('.character-title-primary,.item-title')?.textContent.trim()||'未命名档案';
+    const meta=document.createElement('small');
+    meta.textContent=[card.dataset.gameCode,...[...card.querySelectorAll('.item-summary .status-highlight')].map(e=>e.textContent.trim())].filter(Boolean).join(' · ');
+    b.append(title,meta);r.nav.append(b);
+  }
+  r.nav.scrollTop=scroll;
+}
+function leaveAtlasReader(container,storageKey){
+  const r=atlasReaders.get(container);if(!r)return;
+  r.enabled=false;refreshAtlasReader(container);
+  applySavedCardState(container,storageKey);
+}
+function bindAtlasReader(controls,container,storageKey){
+  if(atlasReaders.has(container))return;
+  const group=controls.querySelector('.result-view-buttons');if(!group)return;
+  const wrapper=document.createElement('div');wrapper.className='atlas-reader-layout';
+  const nav=document.createElement('nav');nav.className='atlas-reader-nav';nav.hidden=true;nav.setAttribute('aria-label','当前结果档案索引');
+  container.before(wrapper);wrapper.append(nav,container);
+  const button=document.createElement('button');button.type='button';button.className='secondary atlas-reader-mode';button.textContent='双栏阅读';button.setAttribute('aria-pressed','false');group.append(button);
+  const r={wrapper,nav,button,enabled:false,selected:''};atlasReaders.set(container,r);
+  button.addEventListener('click',()=>{
+    if(r.enabled){leaveAtlasReader(container,storageKey);return;}
+    if(!atlasWide()||!atlasCards(container).length)return;
+    r.enabled=true;refreshAtlasReader(container);syncViewPreference(container,storageKey);
+  });
+  nav.addEventListener('click',e=>{
+    const choice=e.target.closest('[data-atlas-choice]');if(!choice||!r.enabled)return;
+    r.selected=choice.dataset.atlasChoice;refreshAtlasReader(container);
+    [...nav.querySelectorAll('button')].find(b=>b.dataset.atlasChoice===r.selected)?.focus({preventScroll:true});
+  });
+  matchMedia('(min-width:1200px)').addEventListener('change',e=>{if(!e.matches&&r.enabled)leaveAtlasReader(container,storageKey);});
+  // Search, logout and error states replace the card list. Drop the index
+  // immediately instead of displaying a stale result.
+  new MutationObserver(()=>{if(r.enabled)refreshAtlasReader(container);}).observe(container,{childList:true});
+}
 function syncViewPreference(container, storageKey) {
   const controls=container?.closest('.tab-panel')?.querySelector('.result-view-controls');
   if(!controls)return;
   const state=readCollapseState()[storageKey] || {};
   const defaultCollapsed=state.all === true;
   controls.querySelectorAll('[data-card-action]').forEach(button=>{
-    button.setAttribute('aria-pressed',String((button.dataset.cardAction==='collapse')===defaultCollapsed));
+    button.setAttribute('aria-pressed',String(!atlasReaders.get(container)?.enabled&&(button.dataset.cardAction==='collapse')===defaultCollapsed));
   });
 }
 
@@ -205,6 +265,7 @@ export function applySavedCardState(container, storageKey) {
       : Boolean(state.all);
     setCardCollapsed(card, collapsed);
   });
+  refreshAtlasReader(container);
   syncViewPreference(container,storageKey);
 }
 
@@ -214,6 +275,7 @@ export function bindCollapsibleCards(container, storageKey = '') {
     const button = event.target.closest('[data-card-toggle]');
     if (!button) return;
 
+    if(atlasReaders.get(container)?.enabled)return;
     const card = button.closest('.item');
     const content = card?.querySelector('[data-card-content]');
     if (!card || !content) return;
@@ -235,6 +297,7 @@ export function bindCollapseAllControls(controls, container, storageKey = '') {
     button.textContent=button.dataset.cardAction==='collapse'?'紧凑列表':'档案卡片';
     button.setAttribute('aria-label',button.dataset.cardAction==='collapse'?'紧凑列表：全部收起':'档案卡片：全部展开');
     button.addEventListener('click', () => {
+      if(atlasReaders.get(container)?.enabled)leaveAtlasReader(container,storageKey);
       const collapsed = button.dataset.cardAction === 'collapse';
       container.querySelectorAll('.item').forEach((card) => setCardCollapsed(card, collapsed));
       if (storageKey) {
@@ -245,6 +308,7 @@ export function bindCollapseAllControls(controls, container, storageKey = '') {
       syncViewPreference(container,storageKey);
     });
   });
+  bindAtlasReader(controls,container,storageKey);
   syncViewPreference(container,storageKey);
 }
 
@@ -355,6 +419,8 @@ export function restoreListContext(container, context, { focusId = '', highlight
       ? container?.querySelector(`.item[data-item-id="${CSS.escape(String(focusId))}"]`)
       : anchor;
     if (focusTarget) {
+      const reader=atlasReaders.get(container);
+      if(reader?.enabled){reader.selected=focusTarget.dataset.itemId;refreshAtlasReader(container);}
       focusTarget.focus({ preventScroll: true });
       if (!isElementInViewport(focusTarget)) focusTarget.scrollIntoView({ block: 'nearest' });
       if (highlight) {

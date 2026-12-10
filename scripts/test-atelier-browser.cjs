@@ -152,6 +152,12 @@ const sizes = [
           assert.equal(await p.locator("#auraArchiveSearch").inputValue(),"Photoshop","Global search carries its query to the archive");
           assert.equal(await p.locator(".aura-shelf a:visible").count(),1);
           assert.match(await p.locator(".aura-shelf a:visible").textContent(),/Photoshop/);
+          await p.locator("#auraArchiveSearch").fill("不复制原文");
+          assert.equal(await p.locator(".aura-shelf a:visible").count(),4,"Category description matches only when no exact entry matches");
+          await p.locator("#auraArchiveSearch").fill("不存在的检索词-xyz");
+          assert.equal(await p.locator(".aura-shelf a:visible").count(),0);
+          assert(await p.locator("#auraArchiveEmpty").isVisible(),"No-match feedback visible");
+          await p.locator("#auraArchiveSearch").fill("Photoshop");
           assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"AURA archive mobile fits");
           await p.goBack();
           await p.waitForSelector("#creatorDashboard .aura-resume");

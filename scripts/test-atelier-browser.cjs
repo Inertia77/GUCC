@@ -60,6 +60,23 @@ const sizes = [
         await p.waitForSelector("#creatorDashboard .aura-resume");
         assert.equal(await p.locator(".cp-orbit,.cp-project,.cp-counters").count(),0,"Home has no full portfolio");
         assert.equal(await p.locator(".aura-studio").getAttribute("href"),"./studio.html");
+        if(w===390){
+          const input=p.locator("#auraDiscoveryText");
+          await input.fill("隔离测试：发现一个新机制");
+          await p.locator("#auraDiscoveryForm button").click();
+          await p.locator(".aura-discovery-card").filter({hasText:"隔离测试：发现一个新机制"}).waitFor();
+          assert.equal(f.writes.length,0,"Discovery does not create a cloud project");
+          await p.reload();
+          await p.locator("#auraDiscoveryShelf summary").click();
+          const card=p.locator(".aura-discovery-card").filter({hasText:"隔离测试：发现一个新机制"}).first();
+          await card.waitFor();
+          await p.waitForFunction(()=>!!window.GuccCreatorContextUI);
+          await card.locator("[data-discovery-convert]").click();
+          assert(await p.locator("dialog[open]").filter({hasText:"创建统一创作项目"}).isVisible());
+          assert.equal(await p.locator("dialog[open] input").filter({visible:true}).first().inputValue(),"隔离测试：发现一个新机制");
+          await p.keyboard.press("Escape");
+          assert.equal(f.writes.length,0,"Prefill does not create a cloud project");
+        }
         assert.equal(await p.locator(".aura-resume .cp-task").count(),1,"Home keeps one exact next-action link");
         const gameEntry = await p.evaluate(() => {
           const hero = document.querySelector(".intro");

@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="../../../assets/gucc-premium.css?v=4" data-gucc-premium>
 <link rel="stylesheet" href="../../../assets/gucc-chroma-v1.css?v=1" id="gucc-chroma-final" data-gucc-chroma>
 <link rel="stylesheet" href="./creator-game-hud-v1.css?v=1" data-gucc-creator-game-hud>
-<link rel="stylesheet" href="./creator-product-surface-v2.css?v=2" data-creator-product-ui>
+<link rel="stylesheet" href="./creator-product-surface-v2.css?v=3" data-creator-product-ui>
 <script src="../../../assets/creator-project-folders.js?v=2" defer></script>
 </head>
 <body class="creator-os-page">
@@ -40,12 +40,7 @@
     <button data-view="release"><b>03</b><span>发布与复盘</span><i>›</i></button>
     <button data-view="knowledge"><b>04</b><span>规则与资料</span><i>›</i></button>
     <div class="nav-spacer"></div>
-    <div class="nav-note">
-      <span class="tiny-sigil">✦</span>
-      <strong>AI 提案 · 人类定稿</strong>
-      <p>系统负责执行路径。你专注真正影响作品的判断。</p>
-      <small>PROJECT TERMINAL / CLOUD-READY</small>
-    </div>
+    <div class="nav-note"><strong>AI 提案 · 人类定稿</strong></div>
   </aside>
 
   <main class="os-main">
@@ -53,7 +48,7 @@
       <div>
         <p class="eyebrow"><a class="aura-studio-back" href="../../../studio.html">‹ 创作工坊</a> <span class="slash">/</span> AURA STUDIO</p>
         <h1>创作工作台 <span>STUDIO</span></h1>
-        <p class="workspace-deck">聚焦当前作品，直接继续下一项成果。</p>
+        <p class="workspace-deck">项目与视频</p>
       </div>
       <div data-creator-context></div>
       <div class="heading-status">
@@ -69,10 +64,7 @@
 
     <section id="view-outcomes" class="view active" aria-label="六项成果进度管理">
       <div class="outcomes-intro">
-        <div><span class="micro">DELIVERABLE MANAGEMENT / 01—06</span>
-          <h2>项目与交付</h2>
-          <p>选择项目与视频，继续下方推荐的制作步骤。</p>
-        </div>
+        <div><h2>项目与交付</h2></div>
       </div>
       <div class="outcomes-toolbar">
         <div class="outcome-project-picker"><label for="outcomeProjectSelect">当前项目</label><div class="outcome-title-row"><select id="outcomeProjectSelect" aria-label="选择管理的项目"></select><button type="button" id="outcomeRenameProject" class="text-action" aria-label="修改当前项目标题" title="修改项目标题" disabled>✎</button></div></div>
@@ -131,12 +123,14 @@
     </section>
 
     <section id="view-creation" class="view" aria-label="创作工作台">
-      <div class="section-head creator-unified-head"><span class="micro">PRODUCTION WORKBENCH</span><h2>制作当前成果</h2><p>默认直接使用成果 Prompt，需要调整流程时再进入灵活编排。</p></div>
-      <details id="creatorLearningReuse" class="panel" style="margin-bottom:12px;min-width:0"></details>
-      <div class="creation-switch" role="group" aria-label="选择创作方式">
-        <button type="button" data-creation-mode="fixed" class="active" aria-pressed="true"><span>FX / SIX DELIVERABLES</span><strong>成果制作</strong><small>直接执行单项 Prompt</small></button>
-        <button type="button" data-creation-mode="dynamic" aria-pressed="false"><span>OS / FLEXIBLE FLOW</span><strong>高级编排</strong><small>依赖、回执、修订与回退</small></button>
+      <div class="studio-mode-header">
+        <div class="section-head creator-unified-head"><h2>制作当前成果</h2></div>
+        <div class="creation-switch" role="group" aria-label="选择创作方式">
+          <button type="button" data-creation-mode="fixed" class="active" aria-pressed="true"><strong>成果制作</strong></button>
+          <button type="button" data-creation-mode="dynamic" aria-pressed="false"><strong>高级编排</strong></button>
+        </div>
       </div>
+      <details id="creatorLearningReuse" class="panel" style="margin-bottom:12px;min-width:0"></details>
       <div class="creation-pane active" data-creation-pane="fixed">
         <div class="frame-heading"><p>选择六项成果并复制 Prompt。实际成果完成后回到项目中枢验收。</p><a href="../legacy-prompt-studio-v6.html" target="_blank" rel="noopener">全屏打开 ↗</a></div>
         <iframe id="fixedStudioFrame" class="gucc-embed" title="固定成果 Prompt Studio" src="../legacy-prompt-studio-v6.html?embedded=1" loading="lazy"></iframe>

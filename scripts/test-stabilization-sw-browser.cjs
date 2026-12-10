@@ -93,7 +93,7 @@ const {chromium}=require('playwright-core'),{build,stamp}=require('./build-pages
   assert.equal(offlineManifest.description,newManifest.description,'Manifest remains readable offline');
   assert(await page.evaluate(async url=>(await fetch(url)).ok,iconPath),'Brand icon remains available offline');
   const offlineCode=await page.evaluate(async()=>{const r=await fetch('/assets/creator-portal-core.mjs?release='+'b'.repeat(40));return {ok:r.ok,text:await r.text()}});assert(offlineCode.ok);assert(offlineCode.text.includes('confirmedDeliverables'));
-  for(const asset of ['apps/publishing-console/publication-records.mjs?v=1&release='+shaB,'apps/command-center/src/date-window.mjs?release='+shaB,'apps/video-workspace/production-system/creator-learning-loop.mjs?v=1&release='+shaB,'apps/publishing-console/styles.css?v=2&release='+shaB,'reference/story-library/story-library/91-coverage-audit-20261207.md']){
+  for(const asset of ['apps/publishing-console/publication-records.mjs?v=1&release='+shaB,'apps/command-center/src/date-window.mjs?release='+shaB,'apps/video-workspace/production-system/creator-learning-loop.mjs?v=1&release='+shaB,'apps/publishing-console/styles.css?v=3&release='+shaB,'reference/story-library/story-library/91-coverage-audit-20261207.md']){
    const available=await page.evaluate(async asset=>(await fetch('/'+asset)).ok,asset);assert(available,'new module missing from offline shell: '+asset);
   }
   await fsp.writeFile(path.join(out,'results.json'),JSON.stringify({old:shaA,current:shaB,upgrade:'passed',offline:'passed',draftPreserved:true,exactReleaseStyleNetworkRequests:0,mismatchedReleaseUsesNetwork:true},null,2));

@@ -309,7 +309,7 @@ button, a, label.asset-drop { -webkit-tap-highlight-color: transparent; }
 .execution-meta label { min-width: 0; display: grid; gap: 5px; color: var(--dim); font-size: 10px; }
 .execution-meta label:last-child { grid-column: 1 / -1; }
 
-.review-layout { display: grid; grid-template-columns: minmax(440px, .9fr) minmax(0, 1.1fr); gap: 16px; }
+.review-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items:start; gap: 16px; }
 .snapshot-form, .review-output { margin: 0; }
 .metric-note { margin-top: 16px; padding: 12px; border: 1px solid rgba(255,203,107,.15); border-radius: 12px; color: var(--muted); background: rgba(255,203,107,.04); font-size: 10px; line-height: 1.6; }
 .review-summary { margin-top: 14px; }
@@ -396,7 +396,35 @@ td strong { color: var(--text); }
 .publication-record-actions small,.publication-record-feedback{overflow-wrap:anywhere;color:var(--muted,#adc0b8);line-height:1.6}
 
 /* Nexus publication review: local draft, formal publication and verified cloud history remain distinct. */
-.publication-review-panel{margin:0 0 14px}.publication-review-panel h3{margin:0 0 12px}.publication-review-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.publication-review-stat{display:grid;gap:4px;padding:12px 8px;border:1px solid #748cab55;border-radius:8px}.publication-review-stat strong{font-size:24px;font-variant-numeric:tabular-nums}.publication-review-stat small{font-size:12px;opacity:.85}.publication-review-panel details{margin-top:10px}.publication-review-history{display:grid;gap:4px;border-top:1px solid #748cab44;padding:10px 0;overflow-wrap:anywhere}.publication-review-history span{font-size:12px}.publication-review-panel .publication-record-feedback{min-height:1.4em;font-size:12px}@media(max-width:540px){.publication-review-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.publication-review-panel{margin:0 0 18px}
+.publication-review-panel h3{margin:0 0 12px;font-size:17px}
+.publication-review-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-block:1px solid var(--line)}
+.publication-review-stat{display:grid;gap:4px;padding:12px 10px;border:0;border-right:1px solid var(--line);border-radius:0}
+.publication-review-stat:last-child{border-right:0}
+.publication-review-stat strong{font-size:24px;font-variant-numeric:tabular-nums}
+.publication-review-stat small{font-size:12px;color:var(--muted);line-height:1.5}
+.publication-review-panel details{margin-top:10px}
+.publication-review-panel details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--muted);font-size:13px}
+.publication-review-history{display:grid;gap:4px;border-top:1px solid #748cab44;padding:10px 0;overflow-wrap:anywhere}
+.publication-review-history span{font-size:12px}
+.publication-review-panel .publication-record-feedback{min-height:1.4em;font-size:12px}
+@media(max-width:540px){.publication-review-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.publication-review-stat:nth-child(2){border-right:0}.publication-review-stat:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+.snapshot-history-actions{position:relative;font-size:12px;color:var(--muted)}
+.snapshot-history-actions summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.snapshot-history-actions[open] .danger{display:block;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:6px}
+body.publishing-console-page.gucc-enhanced .flow-nav{margin-block:12px 16px!important;padding:4px!important;gap:4px!important;border:1px solid var(--line)!important;border-radius:10px!important}
+body.publishing-console-page.gucc-enhanced .flow-nav .flow-step{min-height:44px!important;padding:8px 10px!important;border-radius:6px!important;gap:8px!important;box-shadow:none!important}
+body.publishing-console-page.gucc-enhanced .flow-nav .flow-step[aria-current=step]{background:#302d4d!important;color:#e1dafb!important;border:1px solid #998bc2!important}
+body.publishing-console-page.gucc-enhanced .flow-nav .flow-step small{display:none!important}
+body.publishing-console-page.gucc-enhanced .flow-nav .flow-step:focus-visible{outline:2px solid #cbbfff!important;outline-offset:2px}
+body.publishing-console-page.gucc-enhanced #view-review .review-layout>.panel{padding:16px!important;min-width:0}
+body.publishing-console-page.gucc-enhanced #view-review .review-actions{gap:8px}
+body.publishing-console-page.gucc-enhanced #view-review .review-actions .button{min-height:44px;white-space:normal;text-align:left}
+body.publishing-console-page.gucc-enhanced #view-review .metric-note{padding:8px 0;border:0;background:none;font-size:12px;line-height:1.7}
+body.publishing-console-page.gucc-enhanced #view-review .snapshot-form .form-grid{gap:12px!important}
+body.publishing-console-page.gucc-enhanced #view-review .table-wrap{border:0}
+@media(max-width:700px){body.publishing-console-page.gucc-enhanced .flow-nav .flow-step{padding-inline:6px!important}}
+
 
 /* Keep the embedded review form intrinsic widths within its viewport, including long publication IDs. */
 #view-review, #view-review .panel, #view-review .review-layout > *, #view-review .publication-review-stat, #view-review .publication-review-history { min-width: 0; max-width: 100%; }

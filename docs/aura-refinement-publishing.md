@@ -1,0 +1,3 @@
+# AURA Refinement IV / Publishing and review
+
+Make the four-step release rail compact with a single explicit aria-current=step; preserve the mobile picker, original navigation logic and every platform field. Separate formal publication/cloud record statistics from local data entry and review output. Use a single editorial status strip, visible cloud history toggle, and put the destructive local snapshot clear action inside a small management disclosure. No data mutations, publication actions or changes to snapshot calculations. Extend existing publication/record isolation browser acceptance and update release-cache versions. Merge after Studio branch and retain all cache updates.

@@ -52,7 +52,7 @@
     if (document.querySelector('link[data-gucc-premium]')) ensurePremium();
     ensureChroma();
     // The shared optical atmosphere is decorative and does not change game skins or data controls.
-    ensureStylesheet('link[data-gucc-aura]', 'assets/gucc-aura.css?v=3', 'guccAura');
+    ensureStylesheet('link[data-gucc-aura]', 'assets/gucc-aura.css?v=4', 'guccAura');
   };
 
   const ensurePremium = () => ensureStylesheet('link[data-gucc-premium]', 'assets/gucc-premium.css?v=4', 'guccPremium');
@@ -407,7 +407,7 @@
         select.textContent = names[active] || '选择';
         count.textContent = `${String(active + 1).padStart(2, '0')} / ${String(buttons.length).padStart(2, '0')}`;
         buttons.forEach((button, index) => {
-          if (index === active) button.setAttribute('aria-current', 'true');
+          if (index === active) button.setAttribute('aria-current', selector === '.flow-nav' ? 'step' : 'true');
           else button.removeAttribute('aria-current');
         });
         label.hidden = !buttons.length;
@@ -433,7 +433,7 @@
           const text = document.createElement('span');
           text.textContent = name;
           choice.append(number, text);
-          if (buttons[index].hasAttribute('aria-current')) choice.setAttribute('aria-current', 'true');
+          if (buttons[index].hasAttribute('aria-current')) choice.setAttribute('aria-current', buttons[index].getAttribute('aria-current'));
           choice.addEventListener('click', () => {
             dialog.close();
             buttons[index]?.click();

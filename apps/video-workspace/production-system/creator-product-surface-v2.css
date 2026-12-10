@@ -536,3 +536,11 @@ body.creator-os-page #view-outcomes .outcome-title-row{display:grid;grid-templat
 
 /* Shared project switcher is available in every workspace. */
 body.creator-os-page .os-main>.active-project-tabs:not([hidden]){margin:0 0 12px;padding:3px 0 7px;max-width:100%;box-sizing:border-box}body.creator-os-page .os-main>.active-project-tabs button{flex-basis:clamp(132px,24%,230px)}@media(max-width:760px){body.creator-os-page .os-main>.active-project-tabs:not([hidden]){margin-bottom:5px;padding-bottom:5px}body.creator-os-page .os-main>.active-project-tabs button{min-height:44px;padding:5px 9px}}
+
+/* AURA focus: current outcome is the primary action; optional entry paths live in More. */
+body.creator-os-page .aura-studio-back{color:#c3b6ef;text-decoration:none;display:inline-flex;align-items:center;min-height:30px;font-size:12px;letter-spacing:0}
+body.creator-os-page .aura-studio-back:hover{text-decoration:underline}
+body.creator-os-page.gucc-enhanced #view-outcomes .outcomes-intro{padding-block:8px!important;margin-bottom:8px!important}
+body.creator-os-page #view-outcomes .outcomes-intro p{margin:4px 0!important}
+body.creator-os-page .outcomes-more-menu #boardFixedPrompt,body.creator-os-page .outcomes-more-menu #boardDynamicPrompt{min-height:44px}
+@media(max-width:700px){body.creator-os-page .aura-studio-back{min-height:44px}body.creator-os-page.gucc-enhanced #view-outcomes .outcomes-intro{padding-block:5px!important;margin-bottom:6px!important}}

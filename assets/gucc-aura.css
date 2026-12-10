@@ -1,5 +1,5 @@
 /* AURA foundation. Deliberately scoped: existing game skins, creator controls and auth stay intact. */
-body.aura-home.gucc-enhanced,body.aura-archive.gucc-enhanced{--aura-ink:#0b0e18;--aura-silver:#e1e6f1;--aura-iris:#c3b6ef;--aura-cyan:#a4cdd5;--aura-gold:#dbc49a;--aura-line:#3d465d;--aura-panel:#171c2b;background:#0e1020 linear-gradient(160deg,#121827 0%,#0e1020 55%,#151324 100%)!important;color:#f4f5ff!important}
+body.portal-page.aura-home.gucc-enhanced,body.aura-archive.gucc-enhanced{--aura-ink:#0b0e18;--aura-silver:#e1e6f1;--aura-iris:#c3b6ef;--aura-cyan:#a4cdd5;--aura-gold:#dbc49a;--aura-line:#3d465d;--aura-panel:#171c2b;background:#0e1020 linear-gradient(160deg,#121827 0%,#0e1020 55%,#151324 100%)!important;color:#f4f5ff!important}
 body.aura-home.gucc-enhanced .portal{width:min(1120px,calc(100% - 32px));}
 body.aura-home.portal-page.gucc-enhanced .intro.aura-hero{position:relative;isolation:isolate;display:flex;align-items:center;min-height:260px!important;padding:28px!important;border:1px solid #4b5269;border-radius:16px!important;background:linear-gradient(90deg,#0b101b 0%,#0b101bc9 40%,#14192a08 75%),url("./aura-prism.svg") center 54%/cover no-repeat!important;overflow:hidden}
 body.aura-home.portal-page.gucc-enhanced .aura-hero .hero-scene{display:block;position:absolute;inset:0;pointer-events:none;opacity:1;z-index:-1}
@@ -61,5 +61,5 @@ body.aura-home #creatorDashboard{margin-top:12px!important}
 @media(prefers-reduced-motion:reduce){.aura-core,.aura-archive-entry{transition:none!important}}
 
 /* Quiet full-viewport optical atmosphere behind the primary surfaces. */
-body.aura-home.gucc-enhanced,body.aura-archive.gucc-enhanced{background:linear-gradient(100deg,rgba(14,16,32,.96) 0%,rgba(14,16,32,.86) 47%,rgba(14,16,32,.77) 100%),#0e1020 url("./aura-prism.svg") right center/cover fixed no-repeat!important;background-color:#0e1020!important}
-@media(max-width:700px){body.aura-home.gucc-enhanced,body.aura-archive.gucc-enhanced{background-position:70% center!important;background-attachment:scroll!important}}
+body.portal-page.aura-home.gucc-enhanced,body.aura-archive.gucc-enhanced{background:linear-gradient(100deg,rgba(14,16,32,.96) 0%,rgba(14,16,32,.86) 47%,rgba(14,16,32,.77) 100%),#0e1020 url("./aura-prism.svg") right center/cover fixed no-repeat!important;background-color:#0e1020!important}
+@media(max-width:700px){body.portal-page.aura-home.gucc-enhanced,body.aura-archive.gucc-enhanced{background-position:70% center!important;background-attachment:scroll!important}}

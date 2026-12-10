@@ -82,10 +82,12 @@
 
   const creatorSection = new URLSearchParams(location.search).get('view') || 'outcomes';
   const creatorHome = `${normalizedRoot}apps/video-workspace/production-system/`;
+  const studioLanding = `${normalizedRoot}studio.html`;
+  const studioActive = path.endsWith('/studio.html');
   const childRoutes = {
     dashboard: {
-      icon: 'PR', label: '项目中枢', note: '各项目 · 每条视频 · 六项验收',
-      href: creatorHome, active: productionActive && creatorSection === 'outcomes'
+      icon: 'PR', label: '项目中枢', note: '创作星环 · 并行项目 · 六项验收',
+      href: studioLanding, active: studioActive || (productionActive && creatorSection === 'outcomes')
     },
     workbench: {
       icon: 'FX', label: '创作工作台', note: '固定 Prompt / 灵活编排',
@@ -512,7 +514,8 @@
         {label:'登记新选题',note:'快速录入视频想法',url:()=>creatorRoute('outcomes',{newProject:'1'})},
         {label:'发布与复盘',note:'当前视频 / 发布资料',url:()=>creatorRoute('release')},
         {label:'规则与资料',note:'创作规范 / 能力',url:()=>creatorRoute('knowledge')},
-        {label:'返回指挥台',note:'首页 / 星环',url:()=>normalizedRoot},
+        {label:'创作工坊',note:'完整星环 / 并行项目',url:()=>studioLanding},
+        {label:'返回指挥台',note:'首页 / 游戏研究与创作',url:()=>normalizedRoot},
         {label:'研究资源',note:'官方资料 / 外部资料 / Notion',url:()=>new URL('reference/resource-library.html',normalizedRoot).href},
         {label:'系统指南',note:'维护 / 部署 / 设置',url:()=>new URL('docs/supabase-setup.html',normalizedRoot).href}
       ];

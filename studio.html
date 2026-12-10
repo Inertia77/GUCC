@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0e1020">
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GUCC" />
+  <meta http-equiv="Cache-Control" content="no-store" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>GUCC AURA · 创作工坊</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/gucc-icon.svg?v=6" />
+  <link rel="apple-touch-icon" href="./assets/icons/gucc-icon-192.png?v=3" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./assets/pwa-install.css?v=1" />
+  <link rel="stylesheet" href="./assets/creator-portal-dashboard.css?v=3" />
+  <link rel="stylesheet" href="./assets/gucc-shell-nav-v2.css?v=6" data-gucc-shell-nav-v2 />
+  <script src="./assets/access-guard.js?v=15" data-root="./"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070a10;
+      --panel: rgba(13, 18, 30, .88);
+      --panel2: rgba(18, 25, 39, .92);
+      --line: rgba(255, 255, 255, .115);
+      --text: #f3f7ff;
+      --muted: #9eaabd;
+      --dim: #6f8095;
+      --mint: #78ffba;
+      --cyan: #74f3ff;
+      --violet: #9da9ff;
+      --pink: #ff5da8;
+      --amber: #ffd166;
+      --radius: 22px;
+      --shadow: 0 18px 56px rgba(0, 0, 0, .32);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { min-height: 100%; background: var(--bg); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at 12% 4%, rgba(116, 243, 255, .16), transparent 35vw),
+        radial-gradient(circle at 92% 16%, rgba(255, 93, 168, .12), transparent 34vw),
+        radial-gradient(circle at 60% 100%, rgba(120, 255, 186, .10), transparent 42vw),
+        linear-gradient(155deg, #060912 0%, #0a0e18 56%, #071113 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .18;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 56px 56px;
+    }
+
+    a, button, input { font: inherit; }
+    a, button { -webkit-tap-highlight-color: transparent; }
+    button { cursor: pointer; }
+
+    .gate {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .gate-card {
+      width: min(440px, 100%);
+      padding: 24px;
+      border: 1px solid rgba(116,243,255,.28);
+      border-radius: 28px;
+      background: rgba(8, 13, 23, .92);
+      box-shadow: 0 28px 90px rgba(0,0,0,.48);
+      backdrop-filter: blur(22px);
+    }
+
+    .gate-brand, .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .gate-brand img { width: 48px; height: 48px; }
+    .gate-brand strong { display: block; font-size: 18px; }
+    .gate-brand span { display: block; margin-top: 3px; color: var(--dim); font-size: 11px; }
+    .gate-card > p { margin: 20px 0 0; color: var(--muted); line-height: 1.7; font-size: 13px; }
+    .gate-form { display: grid; gap: 10px; margin-top: 18px; }
+    .gate-form input {
+      width: 100%; min-height: 48px; padding: 0 14px;
+      border: 1px solid var(--line); border-radius: 14px;
+      outline: none; background: rgba(2,6,12,.75); color: var(--text);
+    }
+    .gate-form input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(116,243,255,.10); }
+    .primary-btn, .lock-btn, .install-btn {
+      min-height: 46px; padding: 0 15px; border-radius: 13px; font-weight: 900;
+    }
+    .primary-btn { border: 0; color: #06110f; background: linear-gradient(135deg, var(--mint), var(--cyan)); }
+    .lock-btn, .install-btn { border: 1px solid var(--line); color: var(--text); background: rgba(255,255,255,.055); }
+    .gate-error { min-height: 18px; margin: 0 !important; color: #ffb8d3 !important; font-size: 12px !important; }
+
+    .is-locked .portal { display: none; }
+
+    .portal {
+      width: min(1120px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: max(12px, env(safe-area-inset-top)) 0 calc(104px + env(safe-area-inset-bottom));
+      position: relative;
+      z-index: 1;
+    }
+
+    .topbar {
+      position: sticky;
+      top: max(7px, env(safe-area-inset-top));
+      z-index: 20;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 9px 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(7, 10, 16, .82);
+      box-shadow: 0 12px 36px rgba(0,0,0,.26);
+      backdrop-filter: blur(22px);
+    }
+
+    .brand { min-width: 0; color: inherit; text-decoration: none; }
+    .brand img { width: 39px; height: 39px; flex: 0 0 auto; }
+    .brand strong { display: block; font-size: 15px; line-height: 1; }
+    .brand small { display: block; margin-top: 4px; color: var(--dim); font-size: 10px; }
+    .top-actions { display: flex; gap: 7px; }
+    .top-actions button { min-height: 40px; padding-inline: 12px; font-size: 12px; }
+
+    .intro {
+      margin-top: 12px;
+      padding: 18px 18px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        radial-gradient(circle at 100% 0%, rgba(116,243,255,.09), transparent 40%),
+        linear-gradient(145deg, rgba(255,255,255,.07), rgba(8,13,23,.82));
+      box-shadow: var(--shadow);
+    }
+
+    .eyebrow {
+      margin: 0;
+      color: var(--cyan);
+      font-size: 10px;
+      font-weight: 950;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+
+    .intro h1 {
+      margin: 7px 0 0;
+      font-size: clamp(34px, 8vw, 58px);
+      line-height: .95;
+      letter-spacing: -.05em;
+    }
+
+    .intro h1 span { color: var(--mint); }
+    .intro p:last-child { margin: 10px 0 0; max-width: 760px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 15px 2px 9px;
+    }
+    .section-head h2 { margin: 0; font-size: 15px; letter-spacing: -.02em; }
+    .section-head span { color: var(--dim); font-size: 10px; }
+
+    .launch-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .launch-card {
+      min-width: 0;
+      min-height: 108px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      color: inherit;
+      text-decoration: none;
+      background:
+        radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 52%),
+        rgba(14, 19, 30, .82);
+      box-shadow: 0 10px 28px rgba(0,0,0,.20);
+      transition: transform .14s ease, border-color .14s ease, background .14s ease;
+    }
+
+    .launch-card:hover, .launch-card:focus-visible {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--accent) 48%, white 6%);
+      background: rgba(20, 27, 41, .94);
+    }
+
+    .launch-code {
+      width: max-content;
+      min-width: 34px;
+      min-height: 29px;
+      padding: 0 8px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 9px;
+      color: #06110f;
+      background: var(--accent);
+      font-size: 11px;
+      font-weight: 950;
+      letter-spacing: -.02em;
+    }
+
+    .launch-card strong { display: block; font-size: 15px; line-height: 1.12; }
+    .launch-card small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; line-height: 1.35; }
+    .launch-arrow { align-self: flex-end; color: var(--accent); font-size: 20px; line-height: .8; }
+
+    .system-panel {
+      margin-top: 13px;
+      border: 1px solid rgba(255,255,255,.075);
+      border-radius: 17px;
+      background: rgba(7,11,18,.58);
+      overflow: hidden;
+    }
+    .system-panel summary {
+      min-height: 48px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      list-style: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 850;
+    }
+    .system-panel summary::-webkit-details-marker { display: none; }
+    .system-panel summary span:last-child { color: var(--dim); font-size: 10px; }
+    .system-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      padding: 0 9px 9px;
+    }
+    .system-link {
+      min-height: 58px;
+      padding: 10px;
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 12px;
+      color: var(--muted);
+      text-decoration: none;
+      background: rgba(255,255,255,.025);
+      font-size: 10px;
+      line-height: 1.35;
+    }
+    .system-link strong { display: block; margin-bottom: 3px; color: var(--text); font-size: 11px; }
+
+    footer { margin-top: 13px; text-align: center; color: var(--dim); font-size: 9px; }
+
+    @supports not (color: color-mix(in srgb, red 50%, transparent)) {
+      .launch-card { background: rgba(14, 19, 30, .88); }
+    }
+
+    @media (max-width: 700px) {
+      .portal { width: min(100% - 18px, 1120px); padding-top: 7px; }
+      .topbar { top: 6px; min-height: 55px; border-radius: 17px; }
+      .brand small { display: none; }
+      .intro { margin-top: 9px; padding: 14px 14px 13px; border-radius: 18px; }
+      .intro h1 { font-size: 36px; }
+      .intro p:last-child { margin-top: 7px; font-size: 11px; line-height: 1.45; }
+      .section-head { margin-top: 12px; margin-bottom: 7px; }
+      .launch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+      .launch-card { min-height: 79px; padding: 10px 11px; border-radius: 14px; gap: 6px; }
+      .launch-code { min-height: 24px; min-width: 29px; padding: 0 6px; border-radius: 7px; font-size: 9px; }
+      .launch-card strong { font-size: 13px; }
+      .launch-card small { margin-top: 2px; font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .launch-arrow { display: none; }
+      .system-panel { margin-top: 9px; border-radius: 14px; }
+      .system-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      footer { display: none; }
+    }
+
+    @media (max-height: 760px) and (max-width: 700px) {
+      .intro p:last-child { display: none; }
+      .intro { padding-block: 12px; }
+      .launch-card { min-height: 72px; }
+      .section-head { margin-top: 9px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+<link rel="stylesheet" href="./assets/gucc-premium.css?v=4" data-gucc-premium>
+<link rel="stylesheet" href="assets/gucc-chroma-v1.css?v=1" id="gucc-chroma-final" data-gucc-chroma>
+<link rel="stylesheet" href="./assets/gucc-game-entry-v1.css?v=1" data-gucc-game-entry>
+<link rel="stylesheet" href="./assets/creator-portal-orbit.css?v=3" data-portal-orbit>
+<link rel="stylesheet" href="./assets/gucc-aura.css?v=1" data-gucc-aura>
+</head>
+<body class="gucc-enhanced portal-page aura-home aura-studio-landing is-locked">
+  <section class="gate" id="accessGate" aria-label="访问门禁">
+    <div class="gate-card">
+      <div class="gate-brand">
+        <img src="./assets/icons/gucc-icon.svg?v=6" alt="" />
+        <div><strong>GUCC Portal</strong><span>PERSONAL CREATOR SYSTEM</span></div>
+      </div>
+      <p>输入访问口令。验证通过后本机继续记住，不需要每次重输。</p>
+      <form class="gate-form" id="gateForm">
+        <input id="gatePass" type="password" autocomplete="current-password" placeholder="Access Key" aria-label="Access Key" />
+        <button class="primary-btn" type="submit">进入 GUCC</button>
+        <p class="gate-error" id="gateError" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <main class="portal" id="portalContent" aria-hidden="true">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="GUCC Portal 首页">
+        <img src="./assets/icons/gucc-icon.svg?v=6" alt="" />
+        <span><strong>GUCC AURA</strong><small>STUDIO / CREATIVE ATELIER</small></span>
+      </a>
+      <div class="top-actions">
+        <button class="install-btn" id="installAppBtn" type="button" hidden>安装</button>
+        <button class="lock-btn" id="lockBtn" type="button">锁定</button>
+      </div>
+    </header>
+
+    <section class="intro aura-hero aura-studio-hero" aria-labelledby="portalTitle">
+      <div class="hero-scene aura-prism-scene" aria-hidden="true"></div>
+      <div class="intro-content aura-hero-copy">
+        <p class="eyebrow">AURA / CREATIVE ATELIER</p>
+        <h1 id="portalTitle">创作工坊</h1>
+        <p class="aura-hero-description">让发现成为作品。每条星轨都属于一个真实创作项目。</p>
+        <div class="hero-actions"><a class="hero-enter" href="./apps/video-workspace/production-system/?newProject=1">＋ 新建项目</a></div>
+      </div>
+    </section>
+    <nav class="aura-studio-tools" aria-label="创作工具">
+      <a href="./apps/video-workspace/production-system/?view=creation"><strong>制作工作台</strong><small>Prompt · 成果制作</small></a>
+      <a href="./apps/video-workspace/production-system/?view=release"><strong>发行与回响</strong><small>发布 · 复盘</small></a>
+      <a href="./apps/video-workspace/production-system/?view=knowledge"><strong>创作知识</strong><small>规范 · 方法</small></a>
+    </nav>
+    <div class="portal-continue"><span>当前工作区</span><div data-creator-context></div></div>
+    <section class="creator-dashboard" id="creatorDashboard" aria-live="polite">
+      <div class="creator-loading">正在读取我的创作…</div>
+    </section>
+
+    <footer>GUCC AURA · OBSERVE / UNDERSTAND / CREATE</footer>
+  </main>
+
+  <script>
+    (() => {
+      const gate = document.querySelector('#accessGate');
+      const portal = document.querySelector('#portalContent');
+      const form = document.querySelector('#gateForm');
+      const input = document.querySelector('#gatePass');
+      const error = document.querySelector('#gateError');
+      const lockButton = document.querySelector('#lockBtn');
+
+      const unlock = () => {
+        document.body.classList.remove('is-locked');
+        gate.hidden = true;
+        portal.setAttribute('aria-hidden', 'false');
+      };
+
+      const finishUnlock = () => {
+        unlock();
+        const target = window.GuccAccess.redirectTarget();
+        if (target) window.location.replace(target);
+      };
+
+      if (window.GuccAccess.hasAccess()) {
+        finishUnlock();
+      } else {
+        requestAnimationFrame(() => input.focus());
+      }
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        error.textContent = '';
+        const passcode = input.value.trim();
+        if (!passcode) {
+          error.textContent = '请输入访问口令。';
+          return;
+        }
+        try {
+          const ok = await window.GuccAccess.verifyAndStore(passcode);
+          if (!ok) {
+            input.value = '';
+            error.textContent = '口令不正确。';
+            input.focus();
+            return;
+          }
+          finishUnlock();
+        } catch {
+          error.textContent = '当前浏览器无法完成口令校验，请使用 HTTPS 或 localhost。';
+        }
+      });
+
+      lockButton.addEventListener('click', () => {
+        window.GuccAccess.clearAccess();
+        window.location.reload();
+      });
+    })();
+  </script>
+  <script src="./assets/gucc-shell.js?v=20261109.1" data-root="./" defer></script>
+  <script src="./assets/pwa-install.js?v=2" data-root="./"></script>
+  <script type="module" src="./assets/creator-portal-dashboard.mjs?v=4"></script>
+<script src="./assets/creator-shared-context.js?v=2"></script>
+<script type="module" src="./assets/creator-shared-context-ui.mjs?v=6"></script>
+</body>
+</html>

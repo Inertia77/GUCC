@@ -73,7 +73,7 @@ const sizes = [
           await p.waitForFunction(()=>!!window.GuccCreatorContextUI);
           await card.locator("[data-discovery-convert]").click();
           assert(await p.locator("dialog[open]").filter({hasText:"创建统一创作项目"}).isVisible());
-          assert.equal(await p.locator("dialog[open] input").filter({visible:true}).first().inputValue(),"隔离测试：发现一个新机制");
+          assert.equal(await p.locator("dialog[open] textarea[placeholder=\"选填：目标、切入点、限制\"]").inputValue(),"隔离测试：发现一个新机制");
           await p.keyboard.press("Escape");
           assert.equal(f.writes.length,0,"Prefill does not create a cloud project");
         }

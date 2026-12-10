@@ -17,7 +17,11 @@ const file={name:'handoff.json',mimeType:'application/json',buffer:Buffer.from(J
  });
  await context.addInitScript(seed=>localStorage.setItem('gucc_publish_console_v1',JSON.stringify(seed)),seed);
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('https://gucc.test/apps/publishing-console/');
- await page.click('#goPreflightButton');assert.match(await page.textContent('#checkResults'),/核验实际文件/);assert.deepEqual(errors,[]);
+ await page.locator('body[data-publish-ready="true"]').waitFor({state:'attached'});assert.deepEqual(errors,[],'Publishing initialization must not throw');
+ assert.equal(await page.inputValue('#localVideoPath'),'C:\\private\\ONE\\FINAL_MASTER.mp4','Seeded draft must be hydrated before preflight');
+ await page.click('#goPreflightButton');
+ await page.waitForFunction(()=>document.querySelector('#view-preflight')?.classList.contains('active')&&document.querySelector('#checkResults')?.textContent.includes('核验实际文件')).catch(async error=>{throw new Error('Preflight did not reach verified warning: '+JSON.stringify({errors,active:await page.locator('.view.active').getAttribute('id'),checks:await page.textContent('#checkResults'),path:await page.inputValue('#localVideoPath')})+' '+error.message);});
+ assert.match(await page.textContent('#checkResults'),/核验实际文件/);assert.deepEqual(errors,[]);
  await page.click('[data-view="prepare"]');await page.locator('.assistant-setup > summary').click();await page.click('#discoverProjectAssetsButton');await page.waitForTimeout(100);
  await page.locator('#workspaceFile').setInputFiles(file);resolveFirst();await page.waitForTimeout(250);
  assert.equal(await page.inputValue('#localVideoPath'),'','late result from ONE cannot change TWO');assert.deepEqual(requests[0],{projectId:'QA-BROWSER',videoId:'ONE'});

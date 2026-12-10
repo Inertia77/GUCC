@@ -97,10 +97,7 @@
               <button id="searchCharBtn" type="button">搜索角色</button>
               <button id="clearCharFilters" type="button" class="secondary filter-clear">清空筛选</button>
               <button id="newCharBtn" type="button" class="secondary">新增角色</button>
-              <aside class="status-convention-note filter-guidance" aria-label="角色研究与养成状态记录规则">
-                <strong>状态记录规则</strong>
-                <span>研究与养成分别选择「◯ 完成 / △ 进行中 / ✕ 未开始 / 対象外」。旧记录显示「待核实」；校准选择仅存于浏览器，全部完成后导出给助手统一写入数据库。</span>
-              </aside>
+              <details class="status-convention-note filter-guidance aura-status-rules" aria-label="角色研究与养成状态记录规则"><summary>状态记录规则 <span aria-hidden="true">＋</span></summary><p>研究与养成分别选择「◯ 完成 / △ 进行中 / ✕ 未开始 / 対象外」。旧记录显示「待核实」；校准选择仅存于浏览器，全部完成后导出给助手统一写入数据库。</p></details>
               <div id="characterResultControls" class="result-view-controls" hidden>
                 <span>结果视图</span>
                 <div class="result-view-buttons" aria-label="角色结果显示方式">
@@ -134,10 +131,7 @@
               <button id="searchPartyBtn" type="button">搜索阵容</button>
               <button id="clearPartyFilters" type="button" class="secondary filter-clear">清空筛选</button>
               <button id="newPartyBtn" type="button" class="secondary">新增阵容</button>
-              <aside class="status-convention-note filter-guidance" aria-label="阵容研究状态记录规则">
-                <strong>状态记录规则</strong>
-                <span>阵容研究状态仅使用「◯ 已完成 / △ 进行中 / ✕ 未开始」，不提供「対象外」选项；所有阵容正常显示，不根据成员的角色状态过滤，也不判断持有状态。</span>
-              </aside>
+              <details class="status-convention-note filter-guidance aura-status-rules" aria-label="阵容研究状态记录规则"><summary>状态记录规则 <span aria-hidden="true">＋</span></summary><p>阵容研究状态仅使用「◯ 已完成 / △ 进行中 / ✕ 未开始」，不提供「対象外」选项；所有阵容正常显示，不根据成员的角色状态过滤，也不判断持有状态。</p></details>
               <div id="partyResultControls" class="result-view-controls" hidden>
                 <span>结果视图</span>
                 <div class="result-view-buttons" aria-label="阵容结果显示方式">

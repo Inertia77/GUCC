@@ -171,6 +171,23 @@ let browser;
     assert(await card.locator('.meta').isVisible(),`${fixture.tab}: expanded card lost metadata`);
    }
   }
+  // Density choices reuse the existing collapse store, independently per tab.
+  await p.setViewportSize({width:390,height:844});
+  await go('db');
+  for(const fixture of [{tab:'characters',id:'characterResults',controls:'characterResultControls'},{tab:'parties',id:'partyResults',controls:'partyResultControls'},{tab:'mechanisms',id:'mechanismResults',controls:'mechanismResultControls'},{tab:'versions',id:'versionResults',controls:'versionResultControls'}]){
+   await p.locator(`[data-tab="${fixture.tab}"]`).click();
+   await p.evaluate(({id,controls})=>{
+    document.getElementById(controls).hidden=false;
+    document.getElementById(id).innerHTML='<article class="item" data-item-id="aura-density-fixture"><div class="item-title">密度测试</div><button data-card-toggle aria-expanded="true">收起</button><div data-card-content>完整档案</div></article>';
+   },fixture);
+   const group=p.locator('#'+fixture.controls),card=p.locator('#'+fixture.id+' .item');
+   await group.locator('[data-card-action="collapse"]').click();
+   assert.equal(await group.locator('[data-card-action="collapse"]').getAttribute('aria-pressed'),'true');
+   assert(await card.locator('[data-card-content]').isHidden());
+   await group.locator('[data-card-action="expand"]').click();
+   assert.equal(await group.locator('[data-card-action="expand"]').getAttribute('aria-pressed'),'true');
+   assert(await card.locator('[data-card-content]').isVisible());
+  }
   // Isolated Chromium acceptance: all six material skins must keep identical
   // folded desktop heights. Very long translated names remain in expanded
   // records and a complete primary title stays available as a tooltip.

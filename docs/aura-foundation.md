@@ -6,3 +6,8 @@ This increment establishes an authored optical-core SVG, independent Atlas/Studi
 ## Studio landing increment
 
 The new root studio.html owns the existing full portfolio and orbit; homepage invokes the same authenticated RPC in resume mode for exactly one next action. Original per-video deep links, active-only lifecycle rules, rename and archive controls are unchanged. Legacy links remain. Discovery capture and DB editing improvements are not part of this increment.
+
+
+## Atlas density increment
+
+The existing four independent per-tab collapse preferences now expose explicit compact-list/archive-card controls with selected states. Existing preferences and individual card overrides remain intact, and status guidance is collapsible. This is not a new database schema or status-edit API; the canonical editors are unchanged.

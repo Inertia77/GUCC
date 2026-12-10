@@ -185,6 +185,16 @@ function setCardCollapsed(card, collapsed) {
   button.textContent = collapsed ? '展开' : '收起';
 }
 
+function syncViewPreference(container, storageKey) {
+  const controls=container?.closest('.tab-panel')?.querySelector('.result-view-controls');
+  if(!controls)return;
+  const state=readCollapseState()[storageKey] || {};
+  const defaultCollapsed=state.all === true;
+  controls.querySelectorAll('[data-card-action]').forEach(button=>{
+    button.setAttribute('aria-pressed',String((button.dataset.cardAction==='collapse')===defaultCollapsed));
+  });
+}
+
 export function applySavedCardState(container, storageKey) {
   if (!container || !storageKey) return;
   const state = readCollapseState()[storageKey] || {};
@@ -195,6 +205,7 @@ export function applySavedCardState(container, storageKey) {
       : Boolean(state.all);
     setCardCollapsed(card, collapsed);
   });
+  syncViewPreference(container,storageKey);
 }
 
 export function bindCollapsibleCards(container, storageKey = '') {
@@ -221,6 +232,8 @@ export function bindCollapsibleCards(container, storageKey = '') {
 export function bindCollapseAllControls(controls, container, storageKey = '') {
   if (!controls || !container) return;
   controls.querySelectorAll('[data-card-action]').forEach((button) => {
+    button.textContent=button.dataset.cardAction==='collapse'?'紧凑列表':'档案卡片';
+    button.setAttribute('aria-label',button.dataset.cardAction==='collapse'?'紧凑列表：全部收起':'档案卡片：全部展开');
     button.addEventListener('click', () => {
       const collapsed = button.dataset.cardAction === 'collapse';
       container.querySelectorAll('.item').forEach((card) => setCardCollapsed(card, collapsed));
@@ -229,8 +242,10 @@ export function bindCollapseAllControls(controls, container, storageKey = '') {
         state[storageKey] = { all: collapsed, items: {} };
         writeCollapseState(state);
       }
+      syncViewPreference(container,storageKey);
     });
   });
+  syncViewPreference(container,storageKey);
 }
 
 const progressiveState = new WeakMap();

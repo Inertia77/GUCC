@@ -182,7 +182,7 @@ const APP_SHELL = [
   "./apps/video-workspace/creator-governance/creator-governance-runtime.js?v=20261110",
   "./apps/video-workspace/production-system/index.html",
   "./apps/video-workspace/production-system/creator-os.css?v=2.1.0",
-  "./apps/video-workspace/production-system/creator-product-surface-v2.css?v=2",
+  "./apps/video-workspace/production-system/creator-product-surface-v2.css?v=3",
   "./apps/video-workspace/production-system/core-rules.js?v=2.2.1",
   "./apps/video-workspace/production-system/failure-prevention.js?v=2.0.1",
   "./apps/video-workspace/production-system/capability-library.js?v=2.2.1",

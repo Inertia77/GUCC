@@ -63,3 +63,7 @@ body.aura-home #creatorDashboard{margin-top:12px!important}
 /* Quiet full-viewport optical atmosphere behind the primary surfaces. */
 body.portal-page.aura-home.gucc-enhanced,body.aura-archive.gucc-enhanced{background:linear-gradient(100deg,rgba(14,16,32,.96) 0%,rgba(14,16,32,.86) 47%,rgba(14,16,32,.77) 100%),#0e1020 url("./aura-prism.svg") right center/cover fixed no-repeat!important;background-color:#0e1020!important}
 @media(max-width:700px){body.portal-page.aura-home.gucc-enhanced,body.aura-archive.gucc-enhanced{background-position:70% center!important;background-attachment:scroll!important}}
+
+/* Shared atmosphere: quiet enough for dense information and long reading sessions. */
+body.gucc-enhanced.aura-atlas-space.command-center-page,body.gucc-enhanced.aura-studio-space.production-system-page,body.gucc-enhanced.aura-studio-space.publishing-console-page,body.gucc-enhanced.aura-reference-space:not(.aura-archive){background:linear-gradient(100deg,rgba(14,16,32,.98),rgba(14,16,32,.92) 56%,rgba(14,16,32,.88)),#0e1020 url("./aura-prism.svg") right center/cover fixed no-repeat!important}
+@media(max-width:700px){body.gucc-enhanced.aura-atlas-space.command-center-page,body.gucc-enhanced.aura-studio-space.production-system-page,body.gucc-enhanced.aura-studio-space.publishing-console-page,body.gucc-enhanced.aura-reference-space:not(.aura-archive){background-attachment:scroll!important}}

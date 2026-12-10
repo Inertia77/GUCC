@@ -201,6 +201,7 @@ let browser;
    ]){
     await p.locator(`[data-tab="${fixture.tab}"]`).click();
     await p.waitForLoadState('networkidle'); // Finish tab's API response before installing layout-only cards.
+    await p.locator('#'+fixture.tab).waitFor({state:'visible'});
     const data=await p.evaluate(({id,tab})=>{
      const list=document.getElementById(id);
      const games=['崩','绝','鸣','终','异','阴'];
@@ -259,7 +260,7 @@ let browser;
      const mode=group.locator('.atlas-reader-mode');
      await mode.click();
      const layout=p.locator('#'+fixture.id).locator('xpath=..');
-     assert(await layout.locator('.atlas-reader-nav').isVisible(),fixture.tab+' reader index');
+     await layout.locator('.atlas-reader-nav').waitFor({state:'visible',timeout:5000}).catch(async error=>{throw Error(fixture.tab+' reader index: '+JSON.stringify(await layout.evaluate(e=>({width:innerWidth,wide:matchMedia('(min-width:1200px)').matches,active:e.className,cards:e.querySelectorAll('.item').length,navHidden:e.querySelector('nav')?.hidden,tab:e.closest('.tab-panel')?.className})))+' '+error.message)});
      assert.equal(await layout.locator('.atlas-reader-choice').count(),6);
      await layout.locator('.atlas-reader-choice').nth(1).click();
      const selected=layout.locator('.atlas-reader-selected');
@@ -274,6 +275,8 @@ let browser;
      assert(await mode.isHidden());
      assert.equal(await layout.locator('.item:visible').count(),6,'All original cards return on mobile');
      await p.setViewportSize({width:1366,height:900});
+     await p.waitForFunction(()=>matchMedia('(min-width:1200px)').matches);
+     await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     }
    }
   }

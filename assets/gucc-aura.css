@@ -80,7 +80,7 @@ body.aura-studio-landing.portal-page.gucc-enhanced .intro.aura-studio-hero{min-h
 .aura-studio-tools a{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;min-height:65px;padding:11px 13px;border:1px solid #48445f;border-radius:9px;background:#211f32;text-decoration:none;color:#ded5ef}
 .aura-studio-tools a small{font-size:11px;color:#b4aec8;line-height:1.4}
 .aura-studio-tools a:hover{border-color:#c3b6ef}
-@media(max-width:700px){body.aura-studio-landing.portal-page.gucc-enhanced .intro.aura-studio-hero{min-height:145px!important;padding:14px!important}.aura-studio-tools{gap:6px;margin:8px 0}.aura-studio-tools a{padding:8px 6px;min-height:58px}.aura-studio-tools strong{font-size:12px}.aura-studio-tools a small{font-size:10px}}
+@media(max-width:700px){body.aura-studio-landing.portal-page.gucc-enhanced .intro.aura-studio-hero{min-height:145px!important;padding:14px!important}.aura-studio-tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}.aura-studio-tools a{padding:8px 6px;min-height:58px}.aura-studio-tools strong{font-size:12px}.aura-studio-tools a small{font-size:10px}}
 
 /* ATLAS: explicit browsing density using the existing per-tab collapse store. */
 body.aura-atlas-space .result-view-controls{align-items:center!important;gap:6px!important}

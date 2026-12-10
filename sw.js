@@ -7,7 +7,7 @@ const APP_SHELL = [
   "./assets/aura-discoveries.css?v=2",
   "./assets/aura-discoveries.mjs?v=2",
   "./studio.html",
-  "./assets/gucc-aura.css?v=4",
+  "./assets/gucc-aura.css?v=5",
   "./assets/aura-prism.svg",
   "./assets/aura-prism-compact.svg",
   "./reference/aura-archive.html",

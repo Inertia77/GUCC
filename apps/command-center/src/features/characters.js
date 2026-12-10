@@ -182,6 +182,61 @@ function renderCharacterNotes(row) {
     </div>`;
 }
 
+async function openQuickStatus(id) {
+  const owner=characterOwner();
+  const findRevision=async()=>{
+    const rows=await API.characterVerifications();
+    if(!Array.isArray(rows))throw Error('无法核对角色状态版本');
+    return rows.find(v=>v.character_id===id)?.updated_at||null;
+  };
+  const revision=await findRevision();
+  const data=await API.getCharacterDetail({id});
+  if(!data||String(data.id)!==id||characterOwner()!==owner||!owner||revision!==await findRevision())throw Error('角色状态已变化，请重新打开');
+  const editor=$('#characterEditor');
+  editor.innerHTML=`
+    <div class="editor-header"><div><p class="kicker">ATLAS / PROGRESS</p><h2 id="characterEditorTitle">${escapeHtml(data.character_name||data.name||'角色')} · 快捷状态</h2></div><button type="button" class="icon-button" data-quick-close aria-label="关闭快捷状态">×</button></div>
+    <form id="quickCharStatusForm" class="editor-form">
+      <div class="editor-body form-grid">
+        <label>研究状态<select name="research_status" required data-autofocus>${renderFixedFieldOptions('characterResearchStatus',data.research_status)}</select></label>
+        <label>养成状态<select name="build_status" required>${renderFixedFieldOptions('characterBuildStatus',data.build_status)}</select></label>
+        <p class="hint wide">只更新这位角色的两个状态与人工核验记录。其他资料、备注及链接不变。</p>
+        <p class="wide" role="status" data-quick-feedback></p>
+      </div>
+      <div class="button-row editor-footer"><button type="submit">确认并保存状态</button><button type="button" class="ghost" data-quick-close>取消</button></div>
+    </form>`;
+  editor.setAttribute('role','dialog');editor.setAttribute('aria-modal','true');editor.setAttribute('aria-labelledby','characterEditorTitle');
+  editor.querySelectorAll('[data-quick-close]').forEach(b=>b.addEventListener('click',()=>closeDrawer(editor)));
+  const form=editor.querySelector('#quickCharStatusForm'),feedback=form.querySelector('[data-quick-feedback]');
+  openDrawer(editor);
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const button=form.querySelector('[type=submit]');
+    if(button.disabled)return;
+    const values=readForm(form),context=captureListContext($('#characterResults'),id);
+    let writeAttempted=false;
+    await withBusy(button,'核对并保存中…',async()=>{
+      try{
+        if(characterOwner()!==owner||!isLoggedIn())throw Error('登录身份已变化，请重新打开');
+        const payload={id,research_status:values.research_status,build_status:values.build_status,verification_source:'human_ui',expected_updated_at:revision};
+        writeAttempted=true;
+        const result=await API.verifyCharacterStatus(payload);
+        const after=await API.getCharacterDetail({id});
+        const verifications=await API.characterVerifications();
+        const verified=verifications.find(v=>v.character_id===id);
+        if(String(result?.id)!==id||String(after?.id)!==id||after.research_status!==payload.research_status||after.build_status!==payload.build_status||!verified?.verified_at||characterOwner()!==owner)throw Error('写入后回读未确认，请重新核对');
+        await searchCharacters({visibleCount:context.visibleCount,revealId:id});
+        closeDrawer(editor,{restoreFocus:false});
+        restoreListContext($('#characterResults'),context,{focusId:id,highlight:true});
+        showToast('角色状态已保存并回读核对。');
+      }catch(error){
+        feedback.textContent=(writeAttempted?'保存未获确认，请关闭后重新读取状态，勿重复提交：':'未保存：')+(error?.message||String(error));
+        if(writeAttempted)form.dataset.retryBlocked='true';
+      }
+    });
+    if(form.dataset.retryBlocked)button.disabled=true;
+  });
+}
+
 function openEditor(data = {}) {
   const names = data.names || data.localized_names || {};
   const links = data.links || data.resources || [];
@@ -367,6 +422,7 @@ function renderCharacterRows(rows, games, { visibleCount = 0, revealId = '', rem
         </div>
         <div class="item-content" data-card-content>
           <div class="item-content-title">角色详情</div>
+          <button type="button" class="secondary aura-quick-status" data-quick-char-status="${escapeHtml(row.id)}">快捷修改研究 / 养成状态</button>
           <nav class="db-related-links" aria-label="关联研究">
             <a href="?tab=parties&amp;pg=${encodeURIComponent(row.game_code||row.game_title||'')}&amp;pq=${encodeURIComponent(row.character_name||row.name||'')}&amp;ps=&amp;pgx=">查询关联阵容 ↗</a>
             <a href="?tab=versions&amp;vg=${encodeURIComponent(row.game_code||row.game_title||'')}&amp;vq=${encodeURIComponent(row.character_name||row.name||'')}&amp;vgx=">查询角色卡池与版本 ↗</a>
@@ -488,6 +544,8 @@ export function initCharacters() {
   $('#newCharBtn').addEventListener('click', () => openEditor({ links: [] }));
   initCharacterStatusWizard({ onSaved: searchCharacters });
   $('#characterResults').addEventListener('click', async (event) => {
+    const quickButton=event.target.closest('[data-quick-char-status]');
+    if(quickButton){await withBusy(quickButton,'读取状态…',async()=>{try{await openQuickStatus(quickButton.dataset.quickCharStatus);}catch(error){showToast(error?.message||String(error));}});return;}
     const detailButton = event.target.closest('[data-detail-char]');
     const deleteButton = event.target.closest('[data-delete-char]');
 

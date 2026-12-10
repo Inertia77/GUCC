@@ -12,6 +12,7 @@ const {chromium}=require('playwright-core'),F=require('./gucc-browser-fixture.cj
    if(u.pathname.endsWith('app_update_character_status')){
     const value=req.p_payload,row=Object.values(rows).find(r=>r.id===value.id);writes.push(value);row.research_status=value.research_status;row.build_status=value.build_status;verified[row.id]={updated_at:new Date().toISOString(),verified_at:new Date().toISOString()};return route.fulfill({json:{id:row.id,...verified[row.id]}});
    }
+   if(req.action==='getCharacterDetail')return route.fulfill({json:{ok:true,data:Object.values(rows).find(r=>r.id===req.payload?.id)}});
    return route.fulfill({json:{ok:true,data:req.action==='searchCharacters'?(rows[req.payload?.game_code]?[rows[req.payload.game_code]]:Object.values(rows)):[]}});
   }}});
   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
@@ -20,6 +21,26 @@ const {chromium}=require('playwright-core'),F=require('./gucc-browser-fixture.cj
   await page.locator('#wizardShowSummary').click();await page.locator('#wizardSubmitSelected').click();await page.waitForFunction(()=>document.querySelector('#characterStatusWizard').textContent.includes('已保存并回读核对 1 位'));
   assert.equal(writes.length,1);assert.equal(writes[0].verification_source,'human_ui');assert.equal(writes[0].research_status,'◯');assert.equal(writes[0].build_status,'△');assert.equal(Object.keys(verified).length,1);
   await fs.mkdir('tmp/stabilization-browser',{recursive:true});await page.screenshot({path:'tmp/stabilization-browser/character-verification-390.png',animations:'disabled'});assert.deepEqual(errors,[]);
+  // Quick status edit uses the same narrow RPC, not full-character save.
+  await page.locator('#closeStatusWizard').click();
+  await page.locator('[data-tab="characters"]').click();
+  await page.locator('#characterResults [data-quick-char-status]').first().waitFor({state:'attached'});
+  const card=page.locator('#characterResults .item').filter({hasText:'隔离角色0'}).first();
+  if(await card.locator('[data-card-content]').isHidden())await card.locator('[data-card-toggle]').click();
+  await card.locator('[data-quick-char-status]').click();
+  const form=page.locator('#quickCharStatusForm');await form.waitFor();
+  assert.equal(await form.locator('[name=research_status]').inputValue(),'◯');
+  assert.equal(await form.locator('[name=build_status]').inputValue(),'△');
+  await form.locator('[name=build_status]').selectOption('◯');
+  assert.equal(writes.length,1,'changing selection alone does not write');
+  await form.locator('[type=submit]').click();
+  await page.waitForFunction(()=>!document.querySelector('#characterEditor')||document.querySelector('#characterEditor').classList.contains('hidden'));
+  assert.equal(writes.length,2);assert.equal(writes[1].id,rows['绝'].id);
+  assert.equal(writes[1].research_status,'◯');assert.equal(writes[1].build_status,'◯');
+  assert(writes[1].expected_updated_at,'CAS revision required');
+  assert.equal(writes[1].verification_source,'human_ui');
+  assert.deepEqual(Object.keys(writes[1]).sort(),['build_status','expected_updated_at','id','research_status','verification_source']);
+  assert.deepEqual(errors,[]);
   console.log('Character verification Chromium: selections remain local, explicit selected-only submit, CAS payload, persisted metadata and readback; no production writes.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

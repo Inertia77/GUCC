@@ -11,3 +11,5 @@
 .aura-discovery-card{padding:10px 0;border-top:1px solid #423e50}.aura-discovery-card time,.aura-discovery-empty{font-size:11px;color:#aeb4c9}.aura-discovery-card p{margin:6px 0 9px;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 .aura-discovery-actions{display:flex;gap:6px;flex-wrap:wrap}.aura-discovery-actions .aura-discovery-remove{background:transparent;border-color:#60566b;color:#c6bed0}
 @media(max-width:430px){.aura-discovery{padding:11px}#auraDiscoveryForm{grid-template-columns:minmax(0,1fr)}#auraDiscoveryForm button{justify-self:end}.aura-discovery-head h2{font-size:16px}}
+
+.aura-discovery-sync{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0}.aura-discovery-sync #auraDiscoveryStatus{flex:1;min-width:0}.aura-discovery-sync #auraDiscoverySync{background:transparent;border-color:#827257;color:#e0cba8;flex-shrink:0;font-size:12px}

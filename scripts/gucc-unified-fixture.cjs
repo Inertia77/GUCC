@@ -22,6 +22,7 @@ function fixture() {
       lifecycle: "active",
     },
   ];
+  const cloudDiscoveryFixture=new Map();
   const snapshots = {
     A: {
       projectId: "A",
@@ -94,6 +95,14 @@ function fixture() {
         data = reqJson(route);
       if (u.origin === api) {
         const name = u.pathname.replace("/rest/v1/", "");
+        if(name==="rpc/aura_discovery_action"){
+          const notes=cloudDiscoveryFixture;
+          if(data.p_action==="list")return route.fulfill({json:[...notes.values()]});
+          const p=data.p_payload;
+          if(data.p_action==="save"){if(!notes.has(p.id))notes.set(p.id,{...p,deletedAt:null});return route.fulfill({json:notes.get(p.id)});}
+          if(data.p_action==="delete"&&notes.has(p.id)){const n=notes.get(p.id);n.text="";n.deletedAt=new Date().toISOString();return route.fulfill({json:n});}
+          return route.fulfill({status:400,json:{message:"Invalid discovery fixture action"}});
+        }
         if (name === "rpc/creator_os_save_project") {
           const id = data.p_project.projectId;
           if ((revisions[id] || null) !== data.p_expected_revision)

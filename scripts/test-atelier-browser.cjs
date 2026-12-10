@@ -62,13 +62,15 @@ const sizes = [
         assert.equal(await p.locator(".aura-studio").getAttribute("href"),"./studio.html");
         if(w===390){
           const input=p.locator("#auraDiscoveryText");
+          await p.locator("#auraDiscoveryForm button").waitFor({state:"visible"});
+          await p.waitForFunction(()=>!document.querySelector("#auraDiscoveryForm button").disabled);
           await input.fill("隔离测试：发现一个新机制");
           await p.locator("#auraDiscoveryForm button").click();
-          await p.locator(".aura-discovery-card").filter({hasText:"隔离测试：发现一个新机制"}).waitFor();
+          await p.locator(".aura-discovery-card[data-discovery-storage=cloud]").filter({hasText:"隔离测试：发现一个新机制"}).waitFor();
           assert.equal(f.writes.length,0,"Discovery does not create a cloud project");
           await p.reload();
           await p.locator("#auraDiscoveryShelf summary").click();
-          const card=p.locator(".aura-discovery-card").filter({hasText:"隔离测试：发现一个新机制"}).first();
+          const card=p.locator(".aura-discovery-card[data-discovery-storage=cloud]").filter({hasText:"隔离测试：发现一个新机制"}).first();
           await card.waitFor();
           await p.waitForFunction(()=>!!window.GuccCreatorContextUI);
           await card.locator("[data-discovery-convert]").click();

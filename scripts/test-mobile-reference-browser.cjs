@@ -318,7 +318,7 @@ let browser;
   await p.setViewportSize({width:390,height:844});await go('db');
   await p.setViewportSize({width:390,height:844});
   await p.locator('[data-tab="more"]').click();await shot('db-more-390');
-  await p.setViewportSize({width:390,height:500});await p.getByRole('button',{name:'资料',exact:true}).click();await shot('short-screen-menu-390');await p.keyboard.press('Escape');
+  await p.setViewportSize({width:390,height:500});await p.getByRole('button',{name:'更多',exact:true}).click();await shot('short-screen-menu-390');await p.keyboard.press('Escape');
   await p.emulateMedia({reducedMotion:'reduce'});await p.keyboard.press('Tab');
   assert(await p.locator('.gucc-shell-link').first().evaluate(e=>parseFloat(getComputedStyle(e).transitionDuration)<=.001));
   assert.equal(writes.length,0,'Layout and navigation never write records');assert.deepEqual(errors,[]);

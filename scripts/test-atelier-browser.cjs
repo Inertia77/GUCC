@@ -108,6 +108,10 @@ const sizes = [
         const core=await p.locator(".aura-core-grid").boundingBox();
         const resume=await p.locator(".aura-resume").boundingBox();
         assert(core.y<resume.y,"Game research and creation precede resume");
+        const activity=await p.locator(".aura-activity-grid").evaluate(el=>({columns:getComputedStyle(el).gridTemplateColumns.split(" ").length,width:el.getBoundingClientRect().width}));
+        assert.equal(activity.columns,w>=900?2:1,"Activity grid adapts without duplicating modules");
+        assert.equal(await p.locator("#auraDiscovery").count(),1);
+        assert.equal(await p.locator("#creatorDashboard").count(),1);
         assert.match(gameEntry.background, /gradient/, "Portal has an authored game scene");
         assert(gameEntry.enterHeight >= 44, "Portal main action meets touch target");
         assert(gameEntry.command, "Portal CTA opens shared command palette");
@@ -156,6 +160,7 @@ const sizes = [
       if (name === "auraStudio") {
         await p.waitForSelector("#creatorDashboard .cp-today");
         assert.equal(await p.locator(".cp-orbit").count(),1,"One data-driven creator orbit in Studio");
+        assert(await p.evaluate(()=>document.querySelector("#creatorDashboard").compareDocumentPosition(document.querySelector("#auraDiscovery")) & Node.DOCUMENT_POSITION_FOLLOWING),"Studio places real project progress before the inspiration notebook");
         assert.equal(await p.locator(".aura-studio-tools a").count(),3,"Production, release and knowledge remain accessible");
         assert.equal(await p.locator(".cp-counter").count(),4,"Active portfolio counts");
         assert.equal(await p.locator(".cp-counter[data-cp-filter]").count(),0,"History is not a dashboard filter");

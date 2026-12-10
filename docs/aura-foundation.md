@@ -16,3 +16,8 @@ The existing four independent per-tab collapse preferences now expose explicit c
 ## Atlas reader increment
 
 Optional desktop-only split reader (1200 CSS px and above) uses an index derived from currently loaded cards and shows the selected original card, not a duplicate editor. Existing pagination, research actions, edit handlers, game skins and saved compact/card preferences stay canonical. On mobile it restores the prior layout. No database mutation.
+
+
+## Spatial finish increment
+
+Home arranges the live continuation summary and discovery notebook as a responsive activity layer below the two primary spaces and archive. Studio prioritizes actual project progress before the notebook. The original prism scene is retained, with optical framing, controlled contrast and space-specific material accents. Archive shelves use distinct restrained spectral edge cues; original routes and game card skins remain unchanged. Automated browser geometry is not a substitute for signed-in human visual review.

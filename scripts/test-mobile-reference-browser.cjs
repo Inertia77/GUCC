@@ -60,6 +60,8 @@ let browser;
     const brand=await p.locator('.brand').boundingBox(),back=await p.locator('.back').boundingBox();
     assert(brand.x+brand.width<=back.x+1||brand.y+brand.height<=back.y,`${name}: brand / return overlap`);
     assert((await p.locator('.hero h1').boundingBox()).height<100,`${name}: hero text inflated`);
+    assert.equal(await p.locator('.reference-source-info').getAttribute('open'),null,'Source metadata starts collapsed');
+    assert(await p.locator('.reference-source-info > summary').isVisible(),'Source metadata can be opened at every viewport');
    }
    if(w>=1024){const dock=await p.locator('.gucc-shell-dock').boundingBox();const content=await p.locator(name==='db'?'#mainView':name==='resource'?'.library-shell':'.wrap').boundingBox();assert(content.x+content.width<=dock.x-8,`${name} ${w}: content overlaps desktop rail`);}
    if(name==='db')assert.equal(await p.locator('#tab-more').evaluate(e=>getComputedStyle(e).whiteSpace),'nowrap');
@@ -99,7 +101,7 @@ let browser;
   }finally{releaseCatalog();await c.unroute('**/FILE_MANIFEST.md?catalog=*',delayed);}
   await p.setViewportSize({width:390,height:844});await go('story');
   await p.locator('#libraryNavToggle').click();assert.equal(await p.locator('#libraryNavToggle').getAttribute('aria-expanded'),'true');await shot('story-catalog-390');
-  await p.locator('#search').fill('时间线');const target=p.locator('.doc-link').filter({hasText:'时间线'}).first();await target.click();await p.waitForFunction(()=>document.querySelector('#readerTitle').textContent.includes('时间线'));assert.equal(await p.locator('#libraryNavToggle').getAttribute('aria-expanded'),'false');await shot('story-reading-390');
+  await p.locator('#search').fill('时间线');const target=p.locator('.doc-link').filter({hasText:'时间线'}).first();await target.click();await p.waitForFunction(()=>document.querySelector('#readerTitle').textContent.includes('时间线'));assert.equal(await p.locator('#libraryNavToggle').getAttribute('aria-expanded'),'false');assert.equal(await p.locator('.doc-link[aria-current=page]').count(),1,'One selected story document');await shot('story-reading-390');
   await p.getByRole('button',{name:'资料',exact:true}).click();await shot('reference-menu-390');await p.keyboard.press('Escape');
   await go('resource');for(const name of ['official','intel','projects']){await p.locator(`.view-switch[data-view="${name}"]`).click();assert.equal(await p.locator(`.view-switch[data-view="${name}"]`).getAttribute('aria-pressed'),'true');await shot('resource-'+name+'-390');}
   await go('db');

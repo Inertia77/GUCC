@@ -16,3 +16,8 @@ The existing four independent per-tab collapse preferences now expose explicit c
 ## Atlas reader increment
 
 Optional desktop-only split reader (1200 CSS px and above) uses an index derived from currently loaded cards and shows the selected original card, not a duplicate editor. Existing pagination, research actions, edit handlers, game skins and saved compact/card preferences stay canonical. On mobile it restores the prior layout. No database mutation.
+
+
+## Optical edition polish
+
+Desktop hero now contains the full optical prism instead of cropping tall facets inside wide panels. Compact viewport artwork is a separately composed viewBox of the same authored prism. Home resume and Studio portfolio precede the expandable discovery notebook. Surface edges, material distinctions, archive and studio accents are tuned without changing game skins, canonical data, or acceptance controls. Browser fixtures validate layout and artwork selection; a human visual review of the production screen is not yet performed.

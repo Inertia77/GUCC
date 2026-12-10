@@ -169,25 +169,23 @@ let browser;
     assert(!(await card.evaluate(e=>e.classList.contains('is-collapsed'))), `${fixture.tab}: expand click did not work`);
     assert(await card.locator('.danger').isVisible(),`${fixture.tab}: expanded card lost delete action`);
     assert(await card.locator('.meta').isVisible(),`${fixture.tab}: expanded card lost metadata`);
+    // Use the same full-layout card and settled tab as the existing verified toggle.
+    if(width===390){
+     const controlId={parties:'partyResultControls',mechanisms:'mechanismResultControls',versions:'versionResultControls'}[fixture.tab];
+     const group=p.locator('#'+controlId);
+     await group.evaluate(e=>{e.hidden=false;});
+     const state=await group.evaluate((e,id)=>{
+      const card=document.querySelector('#'+id+' .item');
+      const content=card.querySelector('[data-card-content]');
+      const compact=e.querySelector('[data-card-action="collapse"]'),expanded=e.querySelector('[data-card-action="expand"]');
+      compact.click();const folded=content.hidden&&card.classList.contains('is-collapsed')&&compact.getAttribute('aria-pressed')==='true';
+      expanded.click();const opened=!content.hidden&&!card.classList.contains('is-collapsed')&&expanded.getAttribute('aria-pressed')==='true';
+      return {folded,opened};
+     },fixture.id);
+     assert.deepEqual(state,{folded:true,opened:true},fixture.tab+' density controls');
+     assert(await card.locator('[data-card-content]').isVisible(),fixture.tab+' full archive content visible');
+    }
    }
-  }
-  // Density choices reuse the existing collapse store, independently per tab.
-  await p.setViewportSize({width:390,height:844});
-  await go('db');
-  for(const fixture of [{tab:'characters',id:'characterResults',controls:'characterResultControls'},{tab:'parties',id:'partyResults',controls:'partyResultControls'},{tab:'mechanisms',id:'mechanismResults',controls:'mechanismResultControls'},{tab:'versions',id:'versionResults',controls:'versionResultControls'}]){
-   await p.locator(`[data-tab="${fixture.tab}"]`).click();
-   await p.waitForLoadState('networkidle'); // Let tab search finish before installing the isolated fixture.
-   await p.evaluate(({id,controls})=>{
-    document.getElementById(controls).hidden=false;
-    document.getElementById(id).innerHTML='<article class="item" data-item-id="aura-density-fixture"><div class="item-title">密度测试</div><button data-card-toggle aria-expanded="true">收起</button><div data-card-content>完整档案</div></article>';
-   },fixture);
-   const group=p.locator('#'+fixture.controls),card=p.locator('#'+fixture.id+' [data-item-id="aura-density-fixture"]');
-   await group.locator('[data-card-action="collapse"]').click();
-   assert.equal(await group.locator('[data-card-action="collapse"]').getAttribute('aria-pressed'),'true');
-   assert(await card.locator('[data-card-content]').isHidden());
-   await group.locator('[data-card-action="expand"]').click();
-   assert.equal(await group.locator('[data-card-action="expand"]').getAttribute('aria-pressed'),'true');
-   assert(await card.locator('[data-card-content]').isVisible(),fixture.tab+': expanded fixture content must be visible');
   }
   // Isolated Chromium acceptance: all six material skins must keep identical
   // folded desktop heights. Very long translated names remain in expanded

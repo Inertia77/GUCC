@@ -122,6 +122,10 @@
       href: `${normalizedRoot}reference/ai-prompts.html`,
       active: isActive('/reference/ai-prompts')
     },
+    archive: {
+      icon: 'LIB', label: '知识与资料中心', note: '游戏知识 · 研究资源 · 创作知识',
+      href: `${normalizedRoot}reference/aura-archive.html`, active: isActive('/reference/aura-archive')
+    },
     story: {
       icon: 'ST', label: '剧情库', note: 'Story Library',
       href: `${normalizedRoot}reference/story-library.html`,
@@ -158,7 +162,7 @@
     library: {
       title: '资料与研究',
       hint: 'Prompt · 剧情 · 资料',
-      items: [childRoutes.prompt, childRoutes.story, childRoutes.resource]
+      items: [childRoutes.archive, childRoutes.prompt, childRoutes.story, childRoutes.resource]
     },
     more: {
       title: '系统与维护',

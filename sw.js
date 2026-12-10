@@ -4,6 +4,9 @@ const RUNTIME_LIMIT = 180;
 let runtimeWrite = Promise.resolve();
 
 const APP_SHELL = [
+  "./assets/gucc-aura.css?v=1",
+  "./assets/aura-prism.svg",
+  "./reference/aura-archive.html",
   "./assets/access-guard.js?v=15",
   "./assets/gucc-premium.css?v=4",
   "./assets/gucc-chroma-v1.css?v=1",

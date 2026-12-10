@@ -86,6 +86,11 @@ const sizes = [
           };
         });
         assert.equal(gameEntry.sceneHidden, "true", "Portal scene is decorative and inaccessible");
+        assert.match(gameEntry.background, /aura-prism\.svg/, "AURA authored scene is loaded");
+        assert.equal(await p.locator(".aura-core-grid a").count(),2,"Two independent core activities");
+        assert.equal(await p.locator(".aura-quick-links").getAttribute("open"),null,"Secondary shortcuts start collapsed");
+        const core=await p.locator(".aura-core-grid").boundingBox();
+        assert(core.y<sections.taskTop,"Game research and creation precede project statistics");
         assert.match(gameEntry.background, /gradient/, "Portal has an authored game scene");
         assert(gameEntry.enterHeight >= 44, "Portal main action meets touch target");
         assert(gameEntry.command, "Portal CTA opens shared command palette");
@@ -127,11 +132,20 @@ const sizes = [
           const panel=await p.locator(".cp-today").boundingBox();
           assert(panel.height<=280,"Single-mission compact dashboard must fit 280 CSS px");
           const counts=await p.locator(".cp-counters").boundingBox();
-          assert(counts.y+counts.height<=h-45,"Status controls must be reachable above the bottom dock on first screen");
+          assert(counts.y>panel.y,"Portfolio counts follow current mission; core activities now take precedence on the first screen");
         }
-        if (w === 390 && sections.taskCardTop != null)
-          assert(sections.taskCardTop < 760,
-            "390px Portal: current task must be reachable in the first screen");
+        if (w === 390) {
+          const archive=await p.locator(".aura-archive-entry").boundingBox();
+          assert(archive.y+archive.height<h-45,"Primary research, studio and archive entries accessible on the first screen");
+          await p.locator(".aura-archive-entry").click();
+          await p.locator("#auraArchiveSearch").waitFor();
+          await p.locator("#auraArchiveSearch").fill("Photoshop");
+          assert.equal(await p.locator(".aura-shelf a:visible").count(),1);
+          assert.match(await p.locator(".aura-shelf a:visible").textContent(),/Photoshop/);
+          assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"AURA archive mobile fits");
+          await p.goBack();
+          await p.waitForSelector("#creatorDashboard .cp-today");
+        }
       }
 
       if (name === "creator") {

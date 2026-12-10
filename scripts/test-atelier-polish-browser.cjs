@@ -75,8 +75,8 @@ let browser;
  assert(!(await p.locator('.gucc-shell-dock').isVisible()),'Dock yields to text input');await shot('studio-keyboard-layout-390');
  await p.locator('#promptText').blur();await p.setViewportSize({width:390,height:844});await p.waitForFunction(()=>!document.body.classList.contains('gucc-shell-keyboard'));
  assert(await p.locator('.gucc-shell-dock').isVisible(),'Dock recovers after text input');
- await p.getByRole('button',{name:'创作',exact:true}).click();await shot('dock-menu-390');await p.keyboard.press('Escape');
- assert.equal(await p.getByRole('button',{name:'创作',exact:true}).getAttribute('aria-expanded'),'false');
+ await p.getByRole('button',{name:'更多',exact:true}).click();await shot('dock-menu-390');await p.keyboard.press('Escape');
+ assert.equal(await p.getByRole('button',{name:'更多',exact:true}).getAttribute('aria-expanded'),'false');
  await go('publish');await p.getByRole('button',{name:'选择流程',exact:true}).click();await shot('publish-flow-390');await p.keyboard.press('Escape');
  for(const i of [1,2,3,0]){await choose('流程',i);assert(await p.locator(['#view-prepare','#view-preflight','#view-execute','#view-review'][i]).isVisible());}
  await p.getByRole('button',{name:'选择平台',exact:true}).click();await shot('publish-platforms-390');await p.keyboard.press('Escape');

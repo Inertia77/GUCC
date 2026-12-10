@@ -92,3 +92,6 @@ body.aura-atlas-space .aura-status-rules>summary{display:flex;justify-content:sp
 body.aura-atlas-space .aura-status-rules>summary span{font-size:13px;color:#a4cdd5}
 body.aura-atlas-space .aura-status-rules p{margin:6px 0 3px;color:#bdc6d9;font-size:12px;line-height:1.6}
 body.aura-atlas-space .aura-status-rules[open]>summary span{transform:rotate(45deg)}
+
+body.aura-atlas-space .aura-quick-status{min-height:44px!important;margin:0 0 8px;padding:8px 13px!important;border-color:#688598!important;color:#d5edf3!important;background:#243548!important;max-width:100%}
+body.aura-atlas-space #quickCharStatusForm [data-quick-feedback]{color:#e8c59e;white-space:normal;overflow-wrap:anywhere}

@@ -318,8 +318,9 @@
 <link rel="stylesheet" href="assets/gucc-chroma-v1.css?v=1" id="gucc-chroma-final" data-gucc-chroma>
 <link rel="stylesheet" href="./assets/gucc-game-entry-v1.css?v=1" data-gucc-game-entry>
 <link rel="stylesheet" href="./assets/creator-portal-orbit.css?v=3" data-portal-orbit>
+<link rel="stylesheet" href="./assets/gucc-aura.css?v=1" data-gucc-aura>
 </head>
-<body class="gucc-enhanced portal-page is-locked">
+<body class="gucc-enhanced portal-page aura-home is-locked">
   <section class="gate" id="accessGate" aria-label="访问门禁">
     <div class="gate-card">
       <div class="gate-brand">
@@ -339,7 +340,7 @@
     <header class="topbar">
       <a class="brand" href="./" aria-label="GUCC Portal 首页">
         <img src="./assets/icons/gucc-icon.svg?v=6" alt="" />
-        <span><strong>GUCC Portal</strong><small>GAMEUP / CREATOR COMMAND</small></span>
+        <span><strong>GUCC AURA</strong><small>PERSONAL GAME &amp; CREATOR ATELIER</small></span>
       </a>
       <div class="top-actions">
         <button class="install-btn" id="installAppBtn" type="button" hidden>安装</button>
@@ -347,33 +348,38 @@
       </div>
     </header>
 
-    <section class="intro" aria-labelledby="portalTitle">
-      <div class="intro-content">
-        <p class="eyebrow">CREATOR OS / ORBIT COMMAND</p>
-        <h1 id="portalTitle">创作指挥室<em>星环指挥台</em></h1>
+    <section class="intro aura-hero" aria-labelledby="portalTitle">
+      <div class="hero-scene aura-prism-scene" aria-hidden="true"></div>
+      <div class="intro-content aura-hero-copy">
+        <p class="eyebrow">AURA / PERSONAL GAME ATELIER</p>
+        <h1 id="portalTitle">观察 · 理解 · 创造</h1>
+        <p class="aura-hero-description">在游戏中发现，在研究中理解，在创作中表达。</p>
         <div class="hero-actions" aria-label="主要行动">
-          <button class="hero-enter" type="button" data-gucc-command>快速搜索与操作 <span aria-hidden="true">⌕</span></button>
+          <button class="hero-enter" type="button" data-gucc-command>搜索与快捷操作 <span aria-hidden="true">⌕</span></button>
         </div>
       </div>
-      <div class="hero-scene" aria-hidden="true">
-        <div class="scene-rays"></div>
-        <div class="scene-ring"></div>
-        <div class="scene-core"><strong>G.</strong><small>COMMAND</small></div>
-        <span class="scene-marker scene-marker-a">01 / CREATE</span>
-        <span class="scene-marker scene-marker-b">06 / WORLDS</span>
-        <span class="scene-marker scene-marker-c">TDX // OS</span>
-      </div>
     </section>
+    <section class="aura-core-grid" aria-label="两大核心空间">
+      <a class="aura-core aura-atlas" href="./apps/command-center/">
+        <span class="aura-code">01 / ATLAS</span>
+        <svg aria-hidden="true" viewBox="0 0 80 80" fill="none"><circle cx="40" cy="40" r="29" stroke="currentColor" opacity=".32"/><circle cx="40" cy="40" r="20" stroke="currentColor" stroke-dasharray="2 5"/><path d="M40 9 68 25 68 55 40 71 12 55 12 25ZM12 25 40 41 68 25M40 41V71M40 9V41" stroke="currentColor" stroke-width=".9"/><circle cx="40" cy="41" r="3" fill="currentColor"/></svg>
+        <strong>游戏档案</strong><span>角色 · 阵容 · 机制 · 版本</span><small>查询与研究、养成记录 <b aria-hidden="true">↗</b></small>
+      </a>
+      <a class="aura-core aura-studio" href="./apps/video-workspace/production-system/?view=outcomes">
+        <span class="aura-code">02 / STUDIO</span>
+        <svg aria-hidden="true" viewBox="0 0 80 80" fill="none"><circle cx="40" cy="40" r="28" stroke="currentColor" opacity=".3"/><ellipse cx="40" cy="40" rx="35" ry="13" transform="rotate(-35 40 40)" stroke="currentColor" opacity=".65"/><path d="m40 10 18 30-18 30-18-30ZM22 40h36M40 10v60" stroke="currentColor" stroke-width=".9"/><circle cx="40" cy="40" r="3" fill="currentColor"/></svg>
+        <strong>创作工坊</strong><span>项目 · 制作 · 发布与复盘</span><small>从想法到作品 <b aria-hidden="true">↗</b></small>
+      </a>
+    </section>
+    <a class="aura-archive-entry" href="./reference/aura-archive.html"><span class="aura-code">03 / ARCHIVE</span><strong>知识与资料中心</strong><span>剧情 · 研究资源 · AI 助手 · 创作知识</span><b aria-hidden="true">↗</b></a>
 
     <div class="portal-continue"><span>当前工作区</span><div data-creator-context></div></div>
     <section class="creator-dashboard" id="creatorDashboard" aria-live="polite">
       <div class="creator-loading">正在读取我的创作…</div>
     </section>
 
-    <div class="section-head">
-      <h2>功能终端 <small>MODULE SELECT</small></h2>
-      <span>08 · 模块</span>
-    </div>
+    <details class="aura-quick-links">
+      <summary>全部功能快捷入口 <span>08 · MODULES</span></summary>
 
     <section class="launch-grid" aria-label="GUCC 常用入口">
       <a class="launch-card" data-hud-slot="01" href="./apps/command-center/" style="--accent: var(--mint)">
@@ -424,6 +430,7 @@
         <span class="launch-arrow">›</span>
       </a>
     </section>
+    </details>
 
     <details class="system-panel">
       <summary><span>系统与维护</span><span>低频内容 · 点开再看</span></summary>
@@ -435,7 +442,7 @@
       </div>
     </details>
 
-    <footer>GUCC · 高频功能在前，维护资料退后。</footer>
+    <footer>GUCC AURA · OBSERVE / UNDERSTAND / CREATE</footer>
   </main>
 
   <script>

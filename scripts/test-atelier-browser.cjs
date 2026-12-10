@@ -86,6 +86,11 @@ const sizes = [
           };
         });
         assert.equal(gameEntry.sceneHidden, "true", "Portal scene is decorative and inaccessible");
+        assert.match(gameEntry.background, /aura-prism\.svg/, "AURA authored scene is loaded");
+        assert.equal(await p.locator(".aura-core-grid a").count(),2,"Two independent core activities");
+        assert.equal(await p.locator(".aura-quick-links").getAttribute("open"),null,"Secondary shortcuts start collapsed");
+        const core=await p.locator(".aura-core-grid").boundingBox();
+        assert(core.y<sections.taskTop,"Game research and creation precede project statistics");
         assert.match(gameEntry.background, /gradient/, "Portal has an authored game scene");
         assert(gameEntry.enterHeight >= 44, "Portal main action meets touch target");
         assert(gameEntry.command, "Portal CTA opens shared command palette");
@@ -110,11 +115,15 @@ const sizes = [
         assert.equal(gameEntry.slotCount, 8, "Game menu visual slots are present");
         assert(gameEntry.heroBottom < gameEntry.taskTop,
           "The atmospheric hero must not obscure actionable production tasks");
-        if (w <= 430) assert.equal(gameEntry.columns, 2,
-          "Small-screen game menu remains a scannable 2-column grid");
+        if (w <= 430) {
+          await p.locator(".aura-quick-links > summary").click();
+          const columns=await p.locator(".launch-grid").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length);
+          assert.equal(columns,2,"Small-screen secondary menu remains a scannable 2-column grid");
+        }
         if (w <= 430) {
           const sizes=await p.locator(".launch-card").evaluateAll(els=>els.map(e=>e.getBoundingClientRect().height));
-          assert(sizes.every(h=>h<=110),"Portal module entries must stay compact");
+          assert(sizes.every(h=>h>0&&h<=110),"Portal module entries must stay compact");
+          await p.locator(".aura-quick-links > summary").click();
           const orbit=await p.locator(".cp-orbit").boundingBox();
           const mission=await p.locator(".cp-orbit-mission").boundingBox();
           const header=await p.locator(".cp-head").boundingBox();
@@ -127,11 +136,23 @@ const sizes = [
           const panel=await p.locator(".cp-today").boundingBox();
           assert(panel.height<=280,"Single-mission compact dashboard must fit 280 CSS px");
           const counts=await p.locator(".cp-counters").boundingBox();
-          assert(counts.y+counts.height<=h-45,"Status controls must be reachable above the bottom dock on first screen");
+          assert(counts.y>panel.y,"Portfolio counts follow current mission; core activities now take precedence on the first screen");
         }
-        if (w === 390 && sections.taskCardTop != null)
-          assert(sections.taskCardTop < 760,
-            "390px Portal: current task must be reachable in the first screen");
+        if (w === 390) {
+          const archive=await p.locator(".aura-archive-entry").boundingBox();
+          assert(archive.y+archive.height<h-45,"Primary research, studio and archive entries accessible on the first screen");
+          await p.locator(".hero-enter").click();
+          await p.locator("#guccCommandPalette[open]").waitFor();
+          await p.locator("#guccCommandPalette input").fill("Photoshop");
+          await p.locator("#guccCommandResults a").filter({hasText:"搜索资料目录：Photoshop"}).click();
+          await p.locator("#auraArchiveSearch").waitFor();
+          assert.equal(await p.locator("#auraArchiveSearch").inputValue(),"Photoshop","Global search carries its query to the archive");
+          assert.equal(await p.locator(".aura-shelf a:visible").count(),1);
+          assert.match(await p.locator(".aura-shelf a:visible").textContent(),/Photoshop/);
+          assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"AURA archive mobile fits");
+          await p.goBack();
+          await p.waitForSelector("#creatorDashboard .cp-today");
+        }
       }
 
       if (name === "creator") {

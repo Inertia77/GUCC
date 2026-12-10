@@ -1425,7 +1425,7 @@ window.GuccCreatorWorkspace = {
 window.GuccCreatorContextUI = {
   reload: load,
   openSwitcher,
-  openNewProject:()=>{if(!getSession()&&window.GuccCreatorOS?.openAdvancedProject)return window.GuccCreatorOS.openAdvancedProject();openCreation(false);},
+  openNewProject:(prefill)=>{if(!getSession()&&window.GuccCreatorOS?.openAdvancedProject)return window.GuccCreatorOS.openAdvancedProject();openCreation(false);if(typeof prefill==="string"&&prefill.trim()){const value=prefill.trim();nameInput.value=value.slice(0,160);ideaInput.value=value;dialogMessage.textContent="已从本机灵感预填。确认创建前不会写入项目，原灵感草稿保留。";}},
   openAddVideo:async id=>{if(!getSession()||!id)return;await load({projectId:id,videoId:lastVideoFor(id)});if(project.value===id&&snapshot)openCreation(true);else openSwitcher();},
   openOutcome,
   selected: () => ({ projectId: project.value, videoId: video.value }),

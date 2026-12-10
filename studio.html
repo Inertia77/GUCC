@@ -319,6 +319,7 @@
 <link rel="stylesheet" href="./assets/gucc-game-entry-v1.css?v=1" data-gucc-game-entry>
 <link rel="stylesheet" href="./assets/creator-portal-orbit.css?v=3" data-portal-orbit>
 <link rel="stylesheet" href="./assets/gucc-aura.css?v=1" data-gucc-aura>
+<link rel="stylesheet" href="./assets/aura-discoveries.css?v=1">
 </head>
 <body class="gucc-enhanced portal-page aura-home aura-studio-landing is-locked">
   <section class="gate" id="accessGate" aria-label="访问门禁">
@@ -362,6 +363,13 @@
       <a href="./apps/video-workspace/production-system/?view=release"><strong>发行与回响</strong><small>发布 · 复盘</small></a>
       <a href="./apps/video-workspace/production-system/?view=knowledge"><strong>创作知识</strong><small>规范 · 方法</small></a>
     </nav>
+    <section class="aura-discovery" id="auraDiscovery" aria-label="灵感台">
+      <div class="aura-discovery-head"><div><p class="aura-code">DISCOVERY / INSPIRATION</p><h2>随手记录发现</h2></div><span class="aura-discovery-local">本机草稿</span></div>
+      <p class="aura-discovery-intro">一句话就够。不必立项，不必安排截止日期。</p>
+      <form id="auraDiscoveryForm"><label class="aura-discovery-label" for="auraDiscoveryText">你的发现</label><textarea id="auraDiscoveryText" maxlength="2000" required rows="2" placeholder="今天在游戏中发现了……"></textarea><button type="submit">保存灵感</button></form>
+      <p role="status" id="auraDiscoveryStatus"></p>
+      <details id="auraDiscoveryShelf" open><summary>我的灵感 <span id="auraDiscoveryCount"></span></summary><div id="auraDiscoveryList"></div></details>
+    </section>
     <div class="portal-continue"><span>当前工作区</span><div data-creator-context></div></div>
     <section class="creator-dashboard" id="creatorDashboard" aria-live="polite">
       <div class="creator-loading">正在读取我的创作…</div>
@@ -430,5 +438,6 @@
   <script type="module" src="./assets/creator-portal-dashboard.mjs?v=4"></script>
 <script src="./assets/creator-shared-context.js?v=2"></script>
 <script type="module" src="./assets/creator-shared-context-ui.mjs?v=6"></script>
+<script type="module" src="./assets/aura-discoveries.mjs?v=1"></script>
 </body>
 </html>

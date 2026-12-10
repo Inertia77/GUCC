@@ -169,6 +169,22 @@ let browser;
     assert(!(await card.evaluate(e=>e.classList.contains('is-collapsed'))), `${fixture.tab}: expand click did not work`);
     assert(await card.locator('.danger').isVisible(),`${fixture.tab}: expanded card lost delete action`);
     assert(await card.locator('.meta').isVisible(),`${fixture.tab}: expanded card lost metadata`);
+    // Use the same full-layout card and settled tab as the existing verified toggle.
+    if(width===390){
+     const controlId={parties:'partyResultControls',mechanisms:'mechanismResultControls',versions:'versionResultControls'}[fixture.tab];
+     const group=p.locator('#'+controlId);
+     await group.evaluate(e=>{e.hidden=false;});
+     const state=await group.evaluate((e,id)=>{
+      const card=document.querySelector('#'+id+' .item');
+      const content=card.querySelector('[data-card-content]');
+      const compact=e.querySelector('[data-card-action="collapse"]'),expanded=e.querySelector('[data-card-action="expand"]');
+      compact.click();const folded=content.hidden&&card.classList.contains('is-collapsed')&&compact.getAttribute('aria-pressed')==='true';
+      expanded.click();const opened=!content.hidden&&!card.classList.contains('is-collapsed')&&expanded.getAttribute('aria-pressed')==='true';
+      return {folded,opened};
+     },fixture.id);
+     assert.deepEqual(state,{folded:true,opened:true},fixture.tab+' density controls');
+     assert(await card.locator('[data-card-content]').isVisible(),fixture.tab+' full archive content visible');
+    }
    }
   }
   // Isolated Chromium acceptance: all six material skins must keep identical

@@ -81,3 +81,17 @@ body.aura-studio-landing.portal-page.gucc-enhanced .intro.aura-studio-hero{min-h
 .aura-studio-tools a small{font-size:11px;color:#b4aec8;line-height:1.4}
 .aura-studio-tools a:hover{border-color:#c3b6ef}
 @media(max-width:700px){body.aura-studio-landing.portal-page.gucc-enhanced .intro.aura-studio-hero{min-height:145px!important;padding:14px!important}.aura-studio-tools{gap:6px;margin:8px 0}.aura-studio-tools a{padding:8px 6px;min-height:58px}.aura-studio-tools strong{font-size:12px}.aura-studio-tools a small{font-size:10px}}
+
+/* ATLAS: explicit browsing density using the existing per-tab collapse store. */
+body.aura-atlas-space .result-view-controls{align-items:center!important;gap:8px!important}
+body.aura-atlas-space .result-view-buttons{display:flex!important;gap:5px!important;flex-wrap:wrap}
+body.aura-atlas-space .result-view-buttons button{min-height:44px!important;padding:7px 12px!important;white-space:nowrap!important}
+body.aura-atlas-space .result-view-buttons button[aria-pressed="true"]{background:#293b4d!important;border-color:#91bdcc!important;color:#e5f3f8!important;box-shadow:inset 0 -2px #91bdcc!important}
+body.aura-atlas-space .aura-status-rules{display:block!important;min-width:0;padding:5px 10px!important;border:1px solid #3d485c!important;background:#171e2b!important;border-radius:8px!important}
+body.aura-atlas-space .aura-status-rules>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:32px;cursor:pointer;color:#bdc9d9;font-size:12px}
+body.aura-atlas-space .aura-status-rules>summary span{font-size:13px;color:#a4cdd5}
+body.aura-atlas-space .aura-status-rules p{margin:6px 0 3px;color:#bdc6d9;font-size:12px;line-height:1.6}
+body.aura-atlas-space .aura-status-rules[open]>summary span{transform:rotate(45deg)}
+
+body.aura-atlas-space .aura-quick-status{min-height:44px!important;margin:0 0 8px;padding:8px 13px!important;border-color:#688598!important;color:#d5edf3!important;background:#243548!important;max-width:100%}
+body.aura-atlas-space #quickCharStatusForm [data-quick-feedback]{color:#e8c59e;white-space:normal;overflow-wrap:anywhere}

@@ -995,7 +995,7 @@
 
   function showView(name) {
     $$(".view").forEach((view) => view.classList.toggle("active", view.id === `view-${name}`));
-    $(".flow-step").forEach((button) => {
+    $$(".flow-step").forEach((button) => {
       const active=button.dataset.view===name;
       button.classList.toggle("active",active);
       if(active)button.setAttribute("aria-current","step");

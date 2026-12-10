@@ -20,7 +20,7 @@ import {
   renderListState,
   renderMeta,
   renderCollapseButton,
-  renderMultilineText,
+  renderRichText,
   renderProgressiveList,
   restoreListContext,
   showToast,
@@ -177,7 +177,7 @@ function renderCharacterNotes(row) {
       ${notes.map((item) => `
         <section class="note-block">
           <div class="note-label">${escapeHtml(item.label)}</div>
-          ${renderMultilineText(item.value)}
+          ${renderRichText(item.value)}
         </section>`).join('')}
     </div>`;
 }
@@ -402,13 +402,13 @@ function renderCharacterRows(rows, games, { visibleCount = 0, revealId = '', rem
           <div class="item-summary">
             ${renderCharacterTitle(row)}
             ${renderMeta([
+              { value: '研究 ' + displayCharacterStatus(row.research_status), tone: 'progress' },
+              { value: '养成 ' + displayCharacterStatus(row.build_status), tone: 'state' },
               row.game_code || row.game_title,
               row.release_date ? `上线 ${row.release_date}` : null,
               row.rarity,
               row.element,
               row.game_code === '阴' && row.profession === '式神' ? null : row.profession,
-              { value: '研究 ' + displayCharacterStatus(row.research_status), tone: 'progress' },
-              { value: '养成 ' + displayCharacterStatus(row.build_status), tone: 'state' },
               row.like_level,
               row.role_type,
               row.power_rank
@@ -421,8 +421,10 @@ function renderCharacterRows(rows, games, { visibleCount = 0, revealId = '', rem
           </div>
         </div>
         <div class="item-content" data-card-content>
-          <div class="item-content-title">角色详情</div>
-          <button type="button" class="secondary aura-quick-status" data-quick-char-status="${escapeHtml(row.id)}">快捷修改研究 / 养成状态</button>
+          <div class="record-section-head">
+            <div class="item-content-title">角色详情</div>
+            <button type="button" class="secondary aura-quick-status" data-quick-char-status="${escapeHtml(row.id)}">编辑研究 / 养成</button>
+          </div>
           <nav class="db-related-links" aria-label="关联研究">
             <a href="?tab=parties&amp;pg=${encodeURIComponent(row.game_code||row.game_title||'')}&amp;pq=${encodeURIComponent(row.character_name||row.name||'')}&amp;ps=&amp;pgx=">查询关联阵容 ↗</a>
             <a href="?tab=versions&amp;vg=${encodeURIComponent(row.game_code||row.game_title||'')}&amp;vq=${encodeURIComponent(row.character_name||row.name||'')}&amp;vgx=">查询角色卡池与版本 ↗</a>

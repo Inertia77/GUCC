@@ -995,7 +995,12 @@
 
   function showView(name) {
     $$(".view").forEach((view) => view.classList.toggle("active", view.id === `view-${name}`));
-    $$(".flow-step").forEach((button) => button.classList.toggle("active", button.dataset.view === name));
+    $(".flow-step").forEach((button) => {
+      const active=button.dataset.view===name;
+      button.classList.toggle("active",active);
+      if(active)button.setAttribute("aria-current","step");
+      else button.removeAttribute("aria-current");
+    });
     if (name === "preflight") renderPreviews();
     if (name === "execute") renderExecution();
     if (name === "review") renderReview();

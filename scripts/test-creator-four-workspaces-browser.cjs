@@ -42,6 +42,13 @@ const {fixture}=require("./gucc-unified-fixture.cjs");
    assert(await page.locator("#guccShellMenu").isHidden());
    assert.equal(await page.locator(".gucc-shell-dock > a").count(),5);
    assert(await page.locator("#view-outcomes").isVisible());
+   assert.equal(await page.locator("#outcomeProjectSelect").count(),0,"Do not duplicate project switching in the hub");
+   assert(await page.locator("#outcomeProjectName").isVisible());
+   await page.locator(".gcc-context-trigger").click();
+   const jumpLinks=page.locator("#guccProjectSwitcher .gcc-links a");
+   assert.equal(await jumpLinks.count(),3,"Only canonical workspaces in the switcher");
+   for(const link of await jumpLinks.all()){const url=new URL(await link.getAttribute("href"));assert(url.pathname.endsWith("/production-system/"));assert.equal(url.searchParams.get("project"),"A");assert.equal(url.searchParams.get("video"),"FIONI");}
+   await page.keyboard.press("Escape");
    await page.waitForFunction(()=>document.querySelector("#portfolioStatus")?.textContent==="正式成果已核对");
    assert.equal(await page.locator('[data-portfolio-project="A"]').count(),0,"Current project should not repeat in Other Projects");
    assert((await page.locator("#outcomeProgressText").innerText()).includes("1 / 6"));
@@ -64,11 +71,11 @@ const {fixture}=require("./gucc-unified-fixture.cjs");
      const toolbar=await page.locator('#view-outcomes .outcomes-toolbar').evaluate(el=>{
        const create=el.querySelector('#outcomeNewProject')?.getBoundingClientRect();
        const more=el.querySelector('.outcomes-more > summary')?.getBoundingClientRect();
-       const selector=el.querySelector('#outcomeProjectSelect')?.getBoundingClientRect();
+       const selector=el.querySelector('#outcomeProjectName')?.getBoundingClientRect();
        return {create:create?.height,more:more?.height,selector:selector?.height,parallel:Math.abs((create?.top??0)-(more?.top??0))<=2};
      });
      assert(toolbar.create>=44&&toolbar.more>=44,"Creator actions need >=44px touch targets");
-     assert(toolbar.selector>=43,"Creator project selector remains usable");
+     assert(toolbar.selector>=43,"Current project identity remains legible");
      assert(toolbar.parallel,"Primary and secondary actions align on mobile");
    }
 

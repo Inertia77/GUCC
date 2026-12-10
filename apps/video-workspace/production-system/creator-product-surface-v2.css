@@ -559,3 +559,6 @@ body.creator-os-page.gucc-enhanced #view-outcomes .outcomes-intro{padding-block:
 body.creator-os-page #view-outcomes .outcomes-intro p{margin:4px 0!important}
 body.creator-os-page .outcomes-more-menu #boardFixedPrompt,body.creator-os-page .outcomes-more-menu #boardDynamicPrompt{min-height:44px}
 @media(max-width:700px){body.creator-os-page .aura-studio-back{min-height:44px}body.creator-os-page.gucc-enhanced #view-outcomes .outcomes-intro{padding-block:5px!important;margin-bottom:6px!important}}
+
+/* Identity is displayed here; the shared switcher and active tabs own selection. */
+body.creator-os-page #outcomeProjectName{display:flex;align-items:center;min-width:0;min-height:44px;padding:6px 0;font-size:18px;line-height:1.35;overflow-wrap:anywhere;color:var(--product-text,#eef0fa)}

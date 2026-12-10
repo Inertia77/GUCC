@@ -596,7 +596,7 @@
     document.body.appendChild(dock);
     const refreshContextRoutes = (ctx) => {
       document.querySelectorAll('a[data-gucc-context-route]').forEach(a=>{
-        const target=a.dataset.guccContextRoute || a.getAttribute('href');
+        const target=a.dataset.guccContextRoute || a.href;
         if(!target)return;
         if(!a.dataset.guccContextRoute)a.dataset.guccContextRoute=target;
         a.href=contextRoute(target,ctx);

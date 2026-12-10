@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="../../../assets/gucc-premium.css?v=4" data-gucc-premium>
 <link rel="stylesheet" href="../../../assets/gucc-chroma-v1.css?v=1" id="gucc-chroma-final" data-gucc-chroma>
 <link rel="stylesheet" href="./creator-game-hud-v1.css?v=1" data-gucc-creator-game-hud>
-<link rel="stylesheet" href="./creator-product-surface-v2.css?v=3" data-creator-product-ui>
+<link rel="stylesheet" href="./creator-product-surface-v2.css?v=4" data-creator-product-ui>
 <script src="../../../assets/creator-project-folders.js?v=2" defer></script>
 </head>
 <body class="creator-os-page">
@@ -67,7 +67,7 @@
         <div><h2>项目与交付</h2></div>
       </div>
       <div class="outcomes-toolbar">
-        <div class="outcome-project-picker"><label for="outcomeProjectSelect">当前项目</label><div class="outcome-title-row"><select id="outcomeProjectSelect" aria-label="选择管理的项目"></select><button type="button" id="outcomeRenameProject" class="text-action" aria-label="修改当前项目标题" title="修改项目标题" disabled>✎</button></div></div>
+        <div class="outcome-project-picker"><label>当前项目</label><div class="outcome-title-row"><strong id="outcomeProjectName" aria-live="polite">正在读取项目</strong><button type="button" id="outcomeRenameProject" class="text-action" aria-label="修改当前项目标题" title="修改项目标题" disabled>✎</button></div></div>
         <div class="outcomes-project-meta" id="outcomeProjectMeta" aria-live="polite"></div>
         <button class="button primary" type="button" id="outcomeNewProject">＋ 新建项目</button>
         <details class="outcomes-more">
@@ -447,10 +447,10 @@
 <script src="./creator-os-validation.js?v=1"></script>
 <script src="./creator-os-step-history.js?v=2"></script>
 <script src="./creator-os-outcomes.js?v=3"></script>
-<script src="./creator-os-app.js?v=4.0.5"></script>
+<script src="./creator-os-app.js?v=4.0.6"></script>
 <script type="module" src="./creator-os-cloud.mjs?v=4"></script>
 <script type="module" src="./creator-os-local-folder.mjs?v=1"></script>
-<script type="module" src="../../../assets/creator-shared-context-ui.mjs?v=6"></script>
+<script type="module" src="../../../assets/creator-shared-context-ui.mjs?v=7"></script>
 <script type="module" src="./creator-learning-loop.mjs?v=1"></script>
 </body>
 </html>

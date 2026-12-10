@@ -14,8 +14,8 @@ const states=Outcomes.IDS.map(id=>({id,status:id==="sound"?"review":id==="visual
 assert.equal(Outcomes.nextAction({loaded:true,items:states}).id,"sound","A pending review outranks earlier untouched work");
 assert.equal(Outcomes.nextAction({loaded:false,items:states}),null,"Never recommend from unverified records");
 assert.equal(Outcomes.nextAction({loaded:true,items:states.map(x=>({...x,status:"confirmed"}))}),null,"Nothing to recommend after all six confirmed");
-for(const key of ["outcomeProjectSelect","outcomeVideoTabs","outcomeNextAction","outcomePendingToggle","outcomeCards","outcomeStatusBreakdown","outcomeProgressMeter","outcomeFoldersBtn","outcomeRefresh","outcomeNewProject"])assert(html.includes('id="'+key+'"'),"Missing existing or new UI hook "+key);
-assert(html.includes('data-creator-product-ui')&&html.includes("creator-product-surface-v2.css?v=3"));
+for(const key of ["outcomeProjectName","outcomeVideoTabs","outcomeNextAction","outcomePendingToggle","outcomeCards","outcomeStatusBreakdown","outcomeProgressMeter","outcomeFoldersBtn","outcomeRefresh","outcomeNewProject"])assert(html.includes('id="'+key+'"'),"Missing existing or new UI hook "+key);
+assert(html.includes('data-creator-product-ui')&&html.includes("creator-product-surface-v2.css?v=4"));
 assert(js.includes("renderNextOutcome(p,video,total,error)"),"Next-step uses project-scoped read error");
 const sharedUi=read("assets/creator-shared-context-ui.mjs");
 assert(sharedUi.includes('confirmedByOwner ? "人工判断"'),"Manual judgment requires explicit confirmation source");
@@ -41,5 +41,5 @@ assert(!js.includes("officialProjectRecords.set(id,[]);"));
 assert(css.includes("@media(max-width:700px)"));
 assert(css.includes("@media(max-width:1100px)"));
 assert(css.includes("prefers-reduced-motion:reduce"));
-assert(read("sw.js").includes("creator-product-surface-v2.css?v=3"));
+assert(read("sw.js").includes("creator-product-surface-v2.css?v=4"));
 console.log("Creator Product Surface v2 contract: UI hooks, verified next action, view-only filter, responsive treatment, offline shell PASS.");

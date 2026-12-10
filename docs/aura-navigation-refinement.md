@@ -1,3 +1,7 @@
 # AURA Navigation & Interaction Refinement I
 
 Home, DB, Studio and Archive are direct global destinations; only More opens a menu. Studio landing and per-video Project Hub have distinct labels and four direct internal workspace routes. Carry current document project/video identity to Studio, its tools and fullscreen creator tools rather than silently prefer another tab's localStorage. Keep server validation and existing draft isolation. More points to the HTML maintenance readers. Replace former no-op/multi-menu browser contracts with round-trip identity and stable destination tests. No database writes. Remaining: shared switcher legacy routes, duplicate controls, history semantics, resource link targets, mobile selectors and user guide. Actual signed-in visual QA remains separate.
+
+## II. Project controls
+
+The hub displays current project identity plus its adjacent rename action; it no longer duplicates the native project dropdown. Retain shared project/video switcher, active project quick tabs, other project progress cards and video tabs (distinct navigation roles). The switcher points to the three canonical workspace views, with the currently selected verified identity; hide jump links while target selection loads or is an unregistered legacy branch. Optional cover and legacy tools remain available inside their owning workflows, not in the common switcher. Resolve contextual anchors relative to the actual document, not site root. Extend round-trip and canonical link acceptance; preserve original draft and lifecycle tests.

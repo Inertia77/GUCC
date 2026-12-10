@@ -176,17 +176,18 @@ let browser;
   await go('db');
   for(const fixture of [{tab:'characters',id:'characterResults',controls:'characterResultControls'},{tab:'parties',id:'partyResults',controls:'partyResultControls'},{tab:'mechanisms',id:'mechanismResults',controls:'mechanismResultControls'},{tab:'versions',id:'versionResults',controls:'versionResultControls'}]){
    await p.locator(`[data-tab="${fixture.tab}"]`).click();
+   await p.waitForLoadState('networkidle'); // Let tab search finish before installing the isolated fixture.
    await p.evaluate(({id,controls})=>{
     document.getElementById(controls).hidden=false;
     document.getElementById(id).innerHTML='<article class="item" data-item-id="aura-density-fixture"><div class="item-title">密度测试</div><button data-card-toggle aria-expanded="true">收起</button><div data-card-content>完整档案</div></article>';
    },fixture);
-   const group=p.locator('#'+fixture.controls),card=p.locator('#'+fixture.id+' .item');
+   const group=p.locator('#'+fixture.controls),card=p.locator('#'+fixture.id+' [data-item-id="aura-density-fixture"]');
    await group.locator('[data-card-action="collapse"]').click();
    assert.equal(await group.locator('[data-card-action="collapse"]').getAttribute('aria-pressed'),'true');
    assert(await card.locator('[data-card-content]').isHidden());
    await group.locator('[data-card-action="expand"]').click();
    assert.equal(await group.locator('[data-card-action="expand"]').getAttribute('aria-pressed'),'true');
-   assert(await card.locator('[data-card-content]').isVisible());
+   assert(await card.locator('[data-card-content]').isVisible(),fixture.tab+': expanded fixture content must be visible');
   }
   // Isolated Chromium acceptance: all six material skins must keep identical
   // folded desktop heights. Very long translated names remain in expanded

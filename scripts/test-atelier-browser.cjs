@@ -102,7 +102,7 @@ const sizes = [
           };
         });
         assert.equal(gameEntry.sceneHidden, "true", "Portal scene is decorative and inaccessible");
-        assert.match(gameEntry.background, /aura-prism\.svg/, "AURA authored scene is loaded");
+        assert.match(gameEntry.background, w<=700?/aura-prism-compact\.svg/:/aura-prism\.svg/, "AURA scene uses viewport-specific composition");
         assert.equal(await p.locator(".aura-core-grid a").count(),2,"Two independent core activities");
         assert.equal(await p.locator(".aura-quick-links").getAttribute("open"),null,"Secondary shortcuts start collapsed");
         const core=await p.locator(".aura-core-grid").boundingBox();
@@ -161,6 +161,8 @@ const sizes = [
         await p.waitForSelector("#creatorDashboard .cp-today");
         assert.equal(await p.locator(".cp-orbit").count(),1,"One data-driven creator orbit in Studio");
         assert(await p.evaluate(()=>document.querySelector("#creatorDashboard").compareDocumentPosition(document.querySelector("#auraDiscovery")) & Node.DOCUMENT_POSITION_FOLLOWING),"Studio places real project progress before the inspiration notebook");
+        assert.equal(await p.locator("#auraDiscoveryShelf").getAttribute("open"),null,"Inspiration archive starts collapsed");
+        assert.match(await p.locator(".aura-studio-hero").evaluate(e=>getComputedStyle(e).backgroundImage),w<=700?/aura-prism-compact\.svg/:/aura-prism\.svg/);
         assert.equal(await p.locator(".aura-studio-tools a").count(),3,"Production, release and knowledge remain accessible");
         assert.equal(await p.locator(".cp-counter").count(),4,"Active portfolio counts");
         assert.equal(await p.locator(".cp-counter[data-cp-filter]").count(),0,"History is not a dashboard filter");

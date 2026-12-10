@@ -21,3 +21,5 @@ Optional desktop-only split reader (1200 CSS px and above) uses an index derived
 ## Spatial finish increment
 
 Home arranges the live continuation summary and discovery notebook as a responsive activity layer below the two primary spaces and archive. Studio prioritizes actual project progress before the notebook. The original prism scene is retained, with optical framing, controlled contrast and space-specific material accents. Archive shelves use distinct restrained spectral edge cues; original routes and game card skins remain unchanged. Automated browser geometry is not a substitute for signed-in human visual review.
+
+Optical edition from PR #120 is integrated here: viewport-specific prism compositions and full crystal containment, collapsed Studio notebook and corresponding browser assertions. Retain the activity grid and archive shelf cues from this branch.

@@ -1,0 +1,5 @@
+import assert from 'node:assert/strict';
+import {validateGovernance,governanceText,enrichPrompt} from '../apps/video-workspace/production-system/creator-governance-cloud.mjs';
+const docs=['creator.rulebook','creator.capabilities','creator.tasks'].map(key=>({key,version:1,state:'archived',source_sha:'a'.repeat(40),body:key+' '.repeat(1600)}));docs.push({key:'creator.expression',state:'active',version:2,body:'作者偏好'});
+const data={mode:'creator_governance',runtime_version:'2026-11-10',documents:docs};
+assert.equal(validateGovernance(data).style.version,2);assert.match(governanceText(data,true),/creator.tasks/);assert(!governanceText(data,false).includes('creator.tasks'));assert(enrichPrompt('硬规则',data).startsWith('硬规则\n\n'));assert.match(enrichPrompt('任务',data),/v2/);assert.throws(()=>enrichPrompt('任务',{...data,documents:docs.slice(0,3)}));assert.throws(()=>enrichPrompt('任务',{...data,runtime_version:'wrong'}));assert.throws(()=>enrichPrompt('',data));console.log('NEXUS creator cloud governance and original prompt preservation PASS');

@@ -1,0 +1,59 @@
+/* Keep neutral UI actions readable without overriding per-game result-card controls. */
+body.command-center-page :is(.filter-toolbar, .editor, .auxiliary-card, .result-view-controls, .topbar) button:is(.secondary, .ghost):is(:hover, :focus, :focus-visible, :active) {
+  border-color: var(--zzz-line-strong, var(--line)) !important;
+  color: var(--zzz-text, var(--text)) !important;
+  background: #1d2025 !important;
+}
+
+/* Character resource colors: official stays green in app.css.
+   AI analysis = blue/cyan, persona = purple/pink, build = amber/orange. */
+body.command-center-page .link-btn.chatgpt-research-link,
+body.command-center-page .link-btn[data-relation-type="notion_research"],
+body.command-center-page .link-btn[data-relation-type="notion_analysis"] {
+  color: #eef7ff !important;
+  border-color: rgba(103, 191, 255, .82) !important;
+  background: linear-gradient(135deg, rgba(70, 139, 255, .27), rgba(74, 232, 255, .12)) !important;
+  box-shadow: 0 0 0 1px rgba(103, 191, 255, .11) inset, 0 0 17px rgba(70, 139, 255, .18) !important;
+  font-weight: 800;
+}
+
+body.command-center-page .link-btn.chatgpt-research-link:is(:hover, :focus, :focus-visible, :active),
+body.command-center-page .link-btn[data-relation-type="notion_research"]:is(:hover, :focus, :focus-visible, :active),
+body.command-center-page .link-btn[data-relation-type="notion_analysis"]:is(:hover, :focus, :focus-visible, :active) {
+  color: #ffffff !important;
+  border-color: #8fd2ff !important;
+  background: linear-gradient(135deg, rgba(70, 139, 255, .39), rgba(74, 232, 255, .19)) !important;
+  box-shadow: 0 0 0 1px rgba(103, 191, 255, .16) inset, 0 0 23px rgba(70, 139, 255, .28) !important;
+}
+
+body.command-center-page .link-btn[data-relation-type="notion_persona"] {
+  color: #fff0ff !important;
+  border-color: rgba(205, 132, 255, .82) !important;
+  background: linear-gradient(135deg, rgba(165, 93, 255, .27), rgba(255, 104, 196, .12)) !important;
+  box-shadow: 0 0 0 1px rgba(205, 132, 255, .11) inset, 0 0 17px rgba(165, 93, 255, .18) !important;
+  font-weight: 800;
+}
+
+body.command-center-page .link-btn[data-relation-type="notion_persona"]:is(:hover, :focus, :focus-visible, :active) {
+  color: #ffffff !important;
+  border-color: #dfadff !important;
+  background: linear-gradient(135deg, rgba(165, 93, 255, .39), rgba(255, 104, 196, .19)) !important;
+  box-shadow: 0 0 0 1px rgba(205, 132, 255, .16) inset, 0 0 23px rgba(165, 93, 255, .28) !important;
+}
+
+body.command-center-page .link-btn.chatgpt-build-link,
+body.command-center-page .link-btn[data-relation-type="notion_build"] {
+  color: #fff7dc !important;
+  border-color: rgba(255, 194, 77, .84) !important;
+  background: linear-gradient(135deg, rgba(255, 174, 51, .26), rgba(255, 103, 77, .12)) !important;
+  box-shadow: 0 0 0 1px rgba(255, 194, 77, .11) inset, 0 0 17px rgba(255, 174, 51, .17) !important;
+  font-weight: 800;
+}
+
+body.command-center-page .link-btn.chatgpt-build-link:is(:hover, :focus, :focus-visible, :active),
+body.command-center-page .link-btn[data-relation-type="notion_build"]:is(:hover, :focus, :focus-visible, :active) {
+  color: #ffffff !important;
+  border-color: #ffd87f !important;
+  background: linear-gradient(135deg, rgba(255, 174, 51, .39), rgba(255, 103, 77, .19)) !important;
+  box-shadow: 0 0 0 1px rgba(255, 194, 77, .16) inset, 0 0 23px rgba(255, 174, 51, .27) !important;
+}

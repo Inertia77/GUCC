@@ -1,0 +1,443 @@
+/* Atelier navigation. This file owns the global Dock and responsive workspace pickers. */
+body.gucc-enhanced {
+  --g-dock-clearance: calc(80px + env(safe-area-inset-bottom));
+  padding-bottom: var(--g-dock-clearance);
+  scroll-padding-bottom: var(--g-dock-clearance);
+}
+
+/* Hidden is a behavior contract; guard it against host display rules. */
+body.gucc-enhanced .gucc-shell-dock[hidden], body:has(dialog[open]) .gucc-shell-dock, .gucc-shell-menu[hidden], .gucc-enhanced.editor-open .gucc-shell-dock, .gucc-enhanced.editor-open .gucc-shell-menu, .is-locked .gucc-shell-dock, .gucc-mobile-picker[hidden] {
+  display: none !important;
+}
+
+body.gucc-enhanced .gucc-shell-dock {
+  position: fixed;
+  inset: auto 12px calc(6px + env(safe-area-inset-bottom));
+  width: min(520px, calc(100% - 24px));
+  margin-inline: auto;
+  z-index: 1000;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--g-border-soft, #253038);
+  border-radius: var(--g-radius, 3px);
+  background: var(--g-surface, #141a1f);
+  box-shadow: 0 4px 16px #0003;
+  font-family: var(--g-font, system-ui);
+}
+
+body.gucc-enhanced .gucc-shell-dock > :is(.gucc-shell-link, .gucc-shell-trigger) {
+  position: relative;
+  appearance: none;
+  min-width: 0;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 5px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--g-muted, #a7b4ba);
+  text-decoration: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+  touch-action: manipulation;
+}
+
+/* Labels have the same horizontal contract on phones and the desktop rail. */
+body.gucc-enhanced .gucc-shell-dock > :is(.gucc-shell-link, .gucc-shell-trigger) > span {
+  display: block;
+  flex: none;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.25;
+  white-space: nowrap;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  writing-mode: horizontal-tb;
+  text-orientation: mixed;
+}
+
+.gucc-shell-dock svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+body.gucc-enhanced .gucc-shell-dock > :is(.gucc-shell-link, .gucc-shell-trigger):hover, body.gucc-enhanced .gucc-shell-dock > .gucc-shell-trigger[aria-expanded="true"] {
+  color: var(--g-text, #e9eeeb);
+  background: var(--g-raised, #1b2329);
+}
+
+body.gucc-enhanced .gucc-shell-dock > .is-active {
+  color: var(--g-mint, #a4e1c9);
+  background: color-mix(in srgb, var(--g-mint, #a4e1c9) 6%, transparent);
+}
+
+.gucc-shell-dock > .is-active::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto;
+  width: 16px;
+  height: 2px;
+  background: currentColor;
+}
+
+.gucc-shell-dock :is(a, button):focus-visible {
+  outline: 2px solid var(--g-mint, #a4e1c9);
+  outline-offset: 2px;
+}
+
+.gucc-shell-dock :is(a, button):active {
+  opacity: .75;
+}
+
+body.gucc-enhanced .gucc-shell-menu {
+  position: absolute;
+  inset: auto 0 calc(100% + 8px);
+  max-height: min(70dvh, 470px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+  border: 1px solid var(--g-line, #303b43);
+  border-radius: var(--g-radius-dialog, 8px);
+  background: var(--g-surface, #141a1f);
+  box-shadow: 0 12px 32px #0005;
+}
+
+.gucc-shell-menu-head {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.gucc-shell-menu-head strong {
+  color: var(--g-text, #e9eeeb);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.gucc-shell-menu-head span {
+  color: var(--g-muted, #a7b4ba);
+  font-size: 12px;
+}
+
+.gucc-shell-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.gucc-shell-menu[data-group="create"] .gucc-shell-menu-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.gucc-shell-menu-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 84px;
+  min-width: 0;
+  padding: 12px 8px;
+  border-top: 1px solid var(--g-line, #303b43);
+  color: var(--g-text, #e9eeeb);
+  text-decoration: none;
+}
+
+.gucc-shell-menu-item:hover, .gucc-shell-menu-item.is-active {
+  background: var(--g-raised, #1b2329);
+}
+
+.gucc-shell-menu-item b {
+  color: var(--g-mint, #a4e1c9);
+  font: 12px var(--g-mono, monospace);
+  font-weight: 400;
+}
+
+.gucc-shell-menu-item strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.gucc-shell-menu-item small {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--g-muted, #a7b4ba);
+}
+
+.gucc-mobile-picker {
+  display: none;
+}
+
+@media (max-width: 1000px) {
+  body.gucc-enhanced .gucc-mobile-picker-1000 + .gucc-picker-source {
+    display: none;
+  }
+
+  body.creator-os-page.gucc-enhanced .gucc-mobile-picker-1000 {
+    display: grid;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    padding-inline: 18px;
+  }
+
+}
+
+@media (max-width: 700px) {
+  body.gucc-enhanced .gucc-mobile-picker-700 + .gucc-picker-source,   #sixNavList.gucc-picker-source,   #platformEditorNav.gucc-picker-source {
+    display: none;
+  }
+
+  .gucc-mobile-picker-700 {
+    display: grid;
+  }
+
+  .gucc-mobile-picker + .flow-nav {
+    margin: 0;
+  }
+
+  .publishing-console-page .gucc-mobile-picker {
+    margin: 16px 0 24px;
+  }
+
+  .publishing-console-page .gucc-mobile-picker:has(+ .platform-editor-nav) {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+}
+
+body.gucc-enhanced .gucc-mobile-picker {
+  position: relative;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  border-block: 1px solid var(--g-line, #303b43);
+  background: var(--g-ink, #0c1013);
+  color: var(--g-muted, #a7b4ba);
+  font: 13px/1.5 var(--g-font, system-ui);
+}
+
+body.gucc-enhanced .gucc-mobile-picker > button {
+  appearance: none;
+  text-align: left;
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  padding: 8px 24px 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--g-mint, #a4e1c9);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.gucc-mobile-picker::after {
+  content: "";
+  position: absolute;
+  right: 69px;
+  top: calc(50% - 4px);
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.gucc-picker-count {
+  font: 12px var(--g-mono, monospace);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+@media (max-width: 1023px) {
+  body.gucc-shell-keyboard .gucc-shell-dock {
+    display: none;
+  }
+
+}
+
+@media (min-width: 1024px) {
+  body.gucc-enhanced {
+    --g-dock-clearance: 32px;
+    padding-right: 82px;
+  }
+
+  body.gucc-enhanced .gucc-shell-dock {
+    inset: 50% 14px auto auto;
+    transform: translateY(-50%);
+    width: 94px;
+    max-width: 94px;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px;
+    align-items: stretch;
+  }
+  /* The narrow desktop rail previously inherited mobile label wrapping,
+     rendering Chinese labels as vertical columns. Keep entire labels readable. */
+  body.gucc-enhanced .gucc-shell-dock > :is(.gucc-shell-link, .gucc-shell-trigger) {
+    width: 100%;
+    min-width: 0;
+    min-height: 52px;
+    padding: 7px 4px;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: keep-all;
+    line-height: 1.25;
+    font-size: 12px;
+  }
+
+  body.gucc-enhanced {
+    padding-right: 122px;
+  }
+
+  body.gucc-enhanced .gucc-shell-menu {
+    inset: 0 calc(100% + 10px) auto auto;
+    width: 360px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.gucc-enhanced .gucc-shell-dock > :is(.gucc-shell-link, .gucc-shell-trigger) {
+    transition: none;
+  }
+
+}
+
+/* One quiet navigation sheet for every tool. No project state lives here. */
+body.gucc-enhanced .gucc-nav-dialog {
+  box-sizing: border-box;
+  width: min(460px, calc(100% - 40px));
+  max-height: calc(100dvh - 40px);
+  margin: auto;
+  padding: 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--g-line);
+  border-radius: var(--g-radius-dialog);
+  color: var(--g-text);
+  background: var(--g-surface);
+  font-family: var(--g-font);
+  box-shadow: 0 20px 60px #0005;
+}
+
+.gucc-nav-dialog::backdrop {
+  background: #05090dbb;
+}
+
+.gucc-nav-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.gucc-nav-dialog header h2 {
+  font-size: 20px;
+  font-weight: 500;
+  margin: 0;
+}
+
+body.gucc-enhanced .gucc-nav-dialog button {
+  font: inherit;
+  min-height: 48px;
+  border-radius: var(--g-radius);
+  cursor: pointer;
+  color: var(--g-text);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.gucc-nav-dialog header button {
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.gucc-nav-dialog nav {
+  display: grid;
+  gap: 4px;
+}
+
+body.gucc-enhanced .gucc-nav-dialog nav button {
+  display: grid;
+  grid-template-columns: 28px 1fr 18px;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px;
+  text-align: left;
+  border-top: 1px solid var(--g-border-soft);
+  font-size: 15px;
+}
+
+.gucc-nav-dialog nav button span:first-child {
+  color: var(--g-muted);
+  font: 12px var(--g-mono);
+}
+
+body.gucc-enhanced .gucc-nav-dialog nav button[aria-current] {
+  color: var(--g-mint);
+  background: var(--g-raised);
+}
+
+.gucc-nav-dialog nav button[aria-current]::after {
+  content: '✓';
+  font-size: 14px;
+}
+
+body.gucc-enhanced .gucc-nav-dialog button:hover {
+  background: var(--g-raised);
+}
+
+.gucc-nav-dialog button:focus-visible {
+  outline: 2px solid var(--g-mint);
+  outline-offset: -2px;
+}
+
+@media (max-width: 700px) {
+  body.gucc-enhanced .gucc-nav-dialog {
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0;
+    max-height: calc(100dvh - env(safe-area-inset-top) - 20px);
+    padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+    border-radius: 12px 12px 0 0;
+    border-bottom: 0;
+  }
+
+}
+
+/* Nexus command palette: native modal, no additional fixed mobile chrome. */
+.gucc-command-palette{width:min(560px,calc(100vw - 24px));max-height:min(82dvh,680px);overflow:auto;padding:18px;border:1px solid #526783;border-radius:18px;background:#172134;color:#e7eefb;box-shadow:0 24px 70px #0009;box-sizing:border-box}
+.gucc-command-palette::backdrop{background:#080d18b8;backdrop-filter:blur(4px)}
+.gucc-command-palette header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.gucc-command-palette header small{font-size:10px;letter-spacing:.16em;color:#a8bfdc}.gucc-command-palette h2{font-size:20px;margin:4px 0}.gucc-command-palette input{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;background:#111a2b;border:1px solid #657d9a;border-radius:10px;color:#eef5ff;font-size:16px}.gucc-command-note{font-size:12px;color:#b7c6dc;line-height:1.5}.gucc-command-palette nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}.gucc-command-palette nav a{display:flex;flex-direction:column;gap:4px;min-width:0;padding:10px;border-radius:8px;border:1px solid #657d9a45;color:#e7eefb;background:#243249;text-decoration:none;overflow-wrap:anywhere}.gucc-command-palette nav a small{font-size:11px;color:#c0cde0}.gucc-command-palette nav a:focus-visible,.gucc-command-palette nav a:hover{outline:2px solid #9bc9ed;outline-offset:1px;background:#354e6d}@media(max-width:480px){.gucc-command-palette{padding:12px}.gucc-command-palette nav{grid-template-columns:1fr}.gucc-command-palette h2{font-size:18px}}

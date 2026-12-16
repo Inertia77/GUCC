@@ -1,0 +1,804 @@
+/* GUCC DB / Atelier Cards v2 · 2026-11-05
+   The six records are operational database controls, not decorative posters.
+   New identity plate is presentational only; status/data and controls remain
+   owned by their existing renderers. This layer comes LAST after Chroma.
+   Art direction: six coherent materials, consistent information semantics.
+*/
+body.command-center-page.gucc-enhanced .item[data-card-kind] {
+  --atelier-line: color-mix(in srgb,var(--game-accent,#b9c7ff) 45%,transparent);
+  --atelier-line-soft: color-mix(in srgb,var(--game-accent,#b9c7ff) 17%,transparent);
+  --atelier-glass: rgba(255,255,255,.025);
+  --atelier-glow: color-mix(in srgb,var(--game-accent,#b9c7ff) 18%,transparent);
+  --atelier-crest-base:rgba(16,20,32,.86);
+  --atelier-label:var(--game-secondary,#d3dded);
+  --atelier-plate-bg:linear-gradient(90deg,rgba(255,255,255,.038),transparent);
+  position:relative;
+  min-width:0;
+  overflow:hidden;
+  isolation:isolate;
+  border:1px solid var(--atelier-line)!important;
+  transition:border-color .18s ease,box-shadow .18s ease,filter .18s ease;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind] > .game-card-plate{
+  position:absolute!important;
+  z-index:4!important;
+  pointer-events:none;
+  left:14px;
+  right:14px;
+  top:8px;
+  height:23px;
+  display:flex;
+  align-items:center;
+  min-width:0;
+  gap:8px;
+  padding:0 0 0 4px;
+  border-bottom:1px solid var(--atelier-line-soft);
+  background:var(--atelier-plate-bg);
+  color:var(--atelier-label);
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .game-card-plate__crest{
+  position:relative;
+  flex:0 0 21px;
+  width:21px;
+  height:21px;
+  display:grid;
+  place-items:center;
+  border:1px solid var(--atelier-line);
+  border-radius:5px;
+  background:var(--atelier-crest-base);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.095),0 1px 7px rgba(0,0,0,.23);
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .game-card-plate__glyph{
+  position:relative;
+  display:block;
+  width:11px;
+  height:11px;
+  border:1px solid var(--game-accent,#adbeff);
+  box-shadow:0 0 8px var(--atelier-glow);
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .game-card-plate__glyph::before,
+body.command-center-page.gucc-enhanced .item[data-card-kind] .game-card-plate__glyph::after{
+  content:"";position:absolute;pointer-events:none;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .game-card-plate__name{
+  flex:0 0 auto;
+  font-size:11px;
+  font-weight:850;
+  letter-spacing:.085em;
+  line-height:1.3;
+  color:var(--game-title,#fff);
+  white-space:nowrap;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .game-card-plate__serial{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:var(--atelier-label);
+  font-size:9px;
+  letter-spacing:.13em;
+  line-height:1.3;
+  font-weight:750;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .game-card-plate__kind{
+  margin-left:auto;
+  flex:0 0 auto;
+  padding:3px 7px;
+  border:1px solid var(--atelier-line-soft);
+  background:color-mix(in srgb,var(--game-inset,#101727) 88%,transparent);
+  color:var(--atelier-label);
+  font-size:10px;
+  font-weight:800;
+  line-height:1;
+  letter-spacing:.055em;
+  white-space:nowrap;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:not(.is-collapsed){
+  padding-top:43px!important;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:not(.is-collapsed) .item-head{
+  padding-bottom:11px;
+  border-bottom:1px solid var(--atelier-line-soft);
+  transition:border-color .18s ease;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .item-summary{min-width:0;}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .item-title{position:relative;max-width:100%;text-wrap:pretty;}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .character-title-primary{letter-spacing:.015em!important;}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .meta{row-gap:7px!important;}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .meta .badge{
+  border:1px solid var(--atelier-line-soft)!important;
+  background:color-mix(in srgb,var(--game-inset,#111722) 91%,white 9%)!important;
+  color:var(--game-secondary,#dae0ef)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04)!important;
+  text-shadow:none!important;
+  padding-block:5px!important;
+  font-weight:700;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .meta .badge.status-highlight{
+  border-color:var(--atelier-line)!important;
+  background:linear-gradient(104deg,var(--atelier-glow),transparent 85%),var(--game-inset,#111722)!important;
+  color:var(--game-title,#fff)!important;
+  font-weight:850;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .item-content{
+  min-width:0;
+  border:1px solid var(--atelier-line-soft)!important;
+  border-top:1px solid var(--atelier-line)!important;
+  border-radius:8px!important;
+  background:linear-gradient(154deg,rgba(255,255,255,.022),transparent 50%),color-mix(in srgb,var(--game-inset,#121827) 95%,black 5%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.02)!important;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .item-content-title{
+  color:var(--game-title,#fff)!important;
+  font-size:12px!important;
+  letter-spacing:.055em!important;
+  margin-bottom:1px!important;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .item-content-title::before{
+  content:"";
+  display:inline-block;
+  flex:0 0 4px;
+  width:4px;height:14px;
+  background:var(--game-accent,#a9bfff);
+  box-shadow:0 0 11px var(--atelier-glow);
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .item-content-title::after{
+  background:linear-gradient(90deg,var(--atelier-line),transparent)!important;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind] :is(.note-block,.mechanism-section,.resource-card,.banner-phase,.version-acquisitions,.version-note){
+  border-color:var(--atelier-line-soft)!important;
+  color:var(--game-text,#f2f5fc)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.024)!important;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .note-label,
+body.command-center-page.gucc-enhanced .item[data-card-kind] .mechanism-section h3,
+body.command-center-page.gucc-enhanced .item[data-card-kind] .phase-head{
+  font-weight:800;
+  letter-spacing:.025em;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .actions button{
+  min-height:40px!important;
+  border:1px solid var(--atelier-line)!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.04),transparent 65%),var(--game-inset,#101727)!important;
+  color:var(--game-title,#fff)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.06),inset 0 -1px rgba(0,0,0,.3)!important;
+  transition:filter .15s ease,transform .12s ease,border-color .15s ease,background-color .15s ease!important;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .actions .collapse-toggle{
+  border-color:var(--atelier-line)!important;
+  color:var(--game-accent,#acc9ff)!important;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .actions .danger{
+  border-color:rgba(235,130,139,.45)!important;
+  background:linear-gradient(180deg,rgba(215,106,113,.21),rgba(91,37,47,.64))!important;
+  color:#ffe8e9!important;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .actions .secondary:not(.collapse-toggle){
+  border-color:var(--atelier-line)!important;
+  background:linear-gradient(180deg,var(--atelier-glow),transparent),var(--game-inset,#101727)!important;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .actions button:focus-visible{
+  outline:2px solid var(--game-accent,#abc5ff)!important;
+  outline-offset:2px;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .actions button:active{
+  transform:translateY(1px) scale(.986)!important;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:focus-within{
+  outline:2px solid var(--game-accent,#abc5ff)!important;
+  outline-offset:2px;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind].is-recently-updated{
+  border-color:var(--game-accent,#abc5ff)!important;
+  box-shadow:0 0 0 1px var(--atelier-line),0 0 24px var(--atelier-glow)!important;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .version-title .version-no{
+  min-width:3ch;
+  text-align:center;
+  padding:4px 9px!important;
+  margin-right:3px;
+  border:1px solid var(--atelier-line)!important;
+  background:var(--game-inset,#111722)!important;
+  border-radius:5px;
+  font-size:16px!important;
+  font-variant-numeric:tabular-nums;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .banner-chip{
+  border:1px solid var(--atelier-line-soft)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.035);
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind].is-collapsed .game-card-plate{
+  top:3px;height:13px;
+  border-bottom:0;
+  background:transparent;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind].is-collapsed .game-card-plate__crest,
+body.command-center-page.gucc-enhanced .item[data-card-kind].is-collapsed .game-card-plate__serial,
+body.command-center-page.gucc-enhanced .item[data-card-kind].is-collapsed .game-card-plate__kind{display:none;}
+body.command-center-page.gucc-enhanced .item[data-card-kind].is-collapsed .game-card-plate__name{
+  padding-left:7px;
+  border-left:2px solid var(--game-accent,#abc5ff);
+  font-size:9px;
+  font-weight:850;
+  line-height:1;
+  letter-spacing:.10em;
+  color:var(--game-secondary,#dde4f3);
+}
+@media(hover:hover) and (pointer:fine){
+  body.command-center-page.gucc-enhanced .item[data-card-kind]:hover{
+    border-color:color-mix(in srgb,var(--game-accent,#acbfff) 72%,white 28%)!important;
+    filter:brightness(1.035);
+  }
+  body.command-center-page.gucc-enhanced .item[data-card-kind]:hover .game-card-plate{
+    border-bottom-color:var(--atelier-line);
+  }
+  body.command-center-page.gucc-enhanced .item[data-card-kind]:hover .game-card-plate__glyph{
+    box-shadow:0 0 14px var(--atelier-glow);
+  }
+  body.command-center-page.gucc-enhanced .item[data-card-kind] .actions button:hover{
+    filter:brightness(1.11)!important;
+  }
+}
+@media(max-width:900px){
+  body.command-center-page.gucc-enhanced .item[data-card-kind]:not(.is-collapsed){padding-top:44px!important;}
+  body.command-center-page.gucc-enhanced .item[data-card-kind].is-collapsed{padding-top:28px!important;}
+  body.command-center-page.gucc-enhanced .item[data-card-kind] > .game-card-plate{left:12px;right:12px;top:7px;height:24px;}
+  body.command-center-page.gucc-enhanced .item[data-card-kind].is-collapsed > .game-card-plate{top:7px;height:15px;}
+  body.command-center-page.gucc-enhanced .item[data-card-kind] .game-card-plate__serial{letter-spacing:.07em;font-size:8.5px;}
+  body.command-center-page.gucc-enhanced .item[data-card-kind] .game-card-plate__kind{font-size:9px;padding:3px 5px;}
+  body.command-center-page.gucc-enhanced .item[data-card-kind] .actions button{min-height:44px!important;}
+  body.command-center-page.gucc-enhanced .item[data-card-kind] .item-content{border-radius:6px!important;padding:12px!important;}
+}
+@media(max-width:360px){
+  body.command-center-page.gucc-enhanced .item[data-card-kind] .game-card-plate__serial{display:none;}
+  body.command-center-page.gucc-enhanced .item[data-card-kind] .game-card-plate__name{font-size:10.5px;}
+  body.command-center-page.gucc-enhanced .item[data-card-kind] .game-card-plate__kind{font-size:9px;}
+}
+@media(prefers-reduced-motion:reduce){
+  body.command-center-page.gucc-enhanced .item[data-card-kind],body.command-center-page.gucc-enhanced .item[data-card-kind] *,body.command-center-page.gucc-enhanced .item[data-card-kind] *::before,body.command-center-page.gucc-enhanced .item[data-card-kind] *::after{
+    animation:none!important;transition:none!important;scroll-behavior:auto!important;
+  }
+}
+
+/* STAR RAIL — independent physical design grammar. */
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="崩"],[data-game-code="HSR"],:has(> [data-game-skin="HSR"])){--atelier-line:rgba(201,190,147,.58);--atelier-line-soft:rgba(190,198,208,.21);--atelier-glow:rgba(173,200,246,.17);--atelier-plate-bg:linear-gradient(90deg,rgba(204,184,119,.105),transparent 65%);--atelier-label:#bbc9db;--atelier-crest-base:#14212b;
+border-color:rgba(176,176,164,.43)!important;border-radius:3px 14px 3px 14px!important;
+ background:radial-gradient(ellipse at 88% 7%,rgba(153,190,232,.14),transparent 27%),linear-gradient(115deg,rgba(204,179,118,.085),transparent 25%),linear-gradient(155deg,#1d2a36 0%,#141d29 52%,#0d131f 100%)!important;
+ box-shadow:inset 0 1px rgba(240,240,255,.09),inset 0 -2px #05090ea6,0 12px 30px #0007!important;}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="崩"],[data-game-code="HSR"],:has(> [data-game-skin="HSR"])) .game-card-plate__crest{border-radius:50%;border-color:rgba(217,184,109,.8);box-shadow:0 0 0 2px #263039,inset 0 0 0 2px #111926;}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="崩"],[data-game-code="HSR"],:has(> [data-game-skin="HSR"])) .game-card-plate__glyph{clip-path:polygon(50% 0%,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);background:#d4c293;transform:rotate(-12deg);border:0;}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="崩"],[data-game-code="HSR"],:has(> [data-game-skin="HSR"])):not(.is-collapsed) .item-head{border-bottom-color:rgba(205,184,137,.24);}
+
+/* ZENLESS — independent physical design grammar. */
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="绝"],[data-game-code="ZZZ"],:has(> [data-game-skin="ZZZ"])){--atelier-line:rgba(238,222,61,.64);--atelier-line-soft:rgba(234,228,132,.19);--atelier-glow:rgba(238,226,59,.12);--atelier-plate-bg:linear-gradient(90deg,rgba(235,227,64,.10),transparent 68%);--atelier-label:#d6d7cc;--atelier-crest-base:#15171a;
+border-radius:2px!important;border-color:rgba(236,226,69,.54)!important;
+ background:linear-gradient(112deg,rgba(234,228,65,.075) 0 2px,transparent 2px 100%),repeating-linear-gradient(90deg,rgba(237,239,218,.017) 0 1px,transparent 1px 5px),radial-gradient(ellipse at 93% -12%,rgba(234,226,64,.13),transparent 44%),linear-gradient(155deg,#292c30,#171a1e 52%,#111217)!important;
+ box-shadow:inset 0 1px rgba(255,254,236,.08),4px 5px 0 #090a0bd9,0 13px 26px #0007!important;}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="绝"],[data-game-code="ZZZ"],:has(> [data-game-skin="ZZZ"])) .game-card-plate__crest{border-radius:3px;transform:rotate(-5deg);border:2px solid #e9e040;background:#171b1e;}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="绝"],[data-game-code="ZZZ"],:has(> [data-game-skin="ZZZ"])) .game-card-plate__glyph{height:9px;width:13px;border:2px solid #eee857;border-radius:2px;background:radial-gradient(circle at 25% 50%,#eee857 0 2px,transparent 2.5px),radial-gradient(circle at 75% 50%,#eee857 0 2px,transparent 2.5px);}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="绝"],[data-game-code="ZZZ"],:has(> [data-game-skin="ZZZ"])):not(.is-collapsed) .item-head{border-bottom-style:dashed;}
+
+/* WUTHERING WAVES — independent physical design grammar. */
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="鸣"],[data-game-code="WW"],:has(> [data-game-skin="WW"])){--atelier-line:rgba(133,223,217,.44);--atelier-line-soft:rgba(163,220,215,.17);--atelier-glow:rgba(125,216,210,.16);--atelier-plate-bg:linear-gradient(90deg,rgba(135,217,211,.07),transparent 60%);--atelier-label:#afcfcd;--atelier-crest-base:#0d2427;
+border-radius:19px 5px 19px 5px!important;border-color:rgba(128,215,210,.40)!important;
+ background:radial-gradient(ellipse at 87% 0%,rgba(117,223,218,.17),transparent 37%),radial-gradient(circle at 95% 26%,transparent 0 33px,rgba(169,233,229,.09) 34px 35px,transparent 36px 56px,rgba(129,218,213,.04) 57px 58px,transparent 59px),linear-gradient(150deg,#1a3034,#101e26 58%,#0c171e)!important;
+ box-shadow:inset 0 1px rgba(219,255,248,.09),inset 0 0 0 1px rgba(135,235,225,.02),0 12px 30px #0006!important;}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="鸣"],[data-game-code="WW"],:has(> [data-game-skin="WW"])) .game-card-plate__crest{border-radius:50%;box-shadow:inset 0 0 0 2px rgba(140,224,220,.12);}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="鸣"],[data-game-code="WW"],:has(> [data-game-skin="WW"])) .game-card-plate__glyph{border-radius:50%;border:1px solid #a2e9e6;background:radial-gradient(circle,#b9fff8 0 1px,transparent 2px);box-shadow:0 0 8px #7edbd877;}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="鸣"],[data-game-code="WW"],:has(> [data-game-skin="WW"])):not(.is-collapsed) .item-head{border-bottom-color:rgba(139,218,213,.19);}
+
+/* ENDFIELD — independent physical design grammar. */
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="终"],[data-game-code="末"],[data-game-code="ENF"],:has(> [data-game-skin="ENF"])){--atelier-line:rgba(216,166,70,.62);--atelier-line-soft:rgba(216,182,116,.22);--atelier-glow:rgba(223,175,71,.12);--atelier-plate-bg:linear-gradient(90deg,rgba(218,168,63,.09),transparent 75%);--atelier-label:#c9c5b5;--atelier-crest-base:#24231d;
+border-radius:2px!important;border-color:#847552!important;border-top:3px solid #dbad49!important;
+ background:linear-gradient(90deg,rgba(218,178,87,.038) 0 1px,transparent 1px 28px),linear-gradient(0deg,rgba(214,218,222,.025) 0 1px,transparent 1px 28px),linear-gradient(155deg,#262929,#191d20 56%,#111516)!important;
+ background-size:28px 28px,28px 28px,auto!important;
+ box-shadow:inset 0 1px #fff2c914,inset 0 -3px #0009,0 14px 27px #0007!important;}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="终"],[data-game-code="末"],[data-game-code="ENF"],:has(> [data-game-skin="ENF"])) .game-card-plate__crest{border-radius:2px;border:1px solid #d1ae59;box-shadow:inset 0 0 0 3px #29271c,0 0 0 1px rgba(220,176,87,.26);}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="终"],[data-game-code="末"],[data-game-code="ENF"],:has(> [data-game-skin="ENF"])) .game-card-plate__glyph{border:0;width:13px;height:13px;background:linear-gradient(90deg,transparent 45%,#ddb85d 45% 55%,transparent 55%),linear-gradient(0deg,transparent 45%,#ddb85d 45% 55%,transparent 55%);}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="终"],[data-game-code="末"],[data-game-code="ENF"],:has(> [data-game-skin="ENF"])):not(.is-collapsed) .item-head{border-bottom-style:solid;}
+
+/* NEVERNESS — independent physical design grammar. */
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="异"],[data-game-code="NTE"],:has(> [data-game-skin="NTE"])){--atelier-line:rgba(121,213,241,.48);--atelier-line-soft:rgba(194,142,224,.22);--atelier-glow:rgba(167,123,227,.20);--atelier-plate-bg:linear-gradient(90deg,rgba(94,193,234,.09),rgba(201,109,198,.04),transparent 82%);--atelier-label:#c0c5e4;--atelier-crest-base:#1c203d;
+border-radius:18px 5px 17px 5px!important;border-color:rgba(147,168,245,.46)!important;
+ background:linear-gradient(121deg,rgba(131,208,255,.08),transparent 24% 63%,rgba(217,126,211,.075)),radial-gradient(ellipse at 90% 0%,rgba(101,221,252,.18),transparent 40%),linear-gradient(145deg,#232941,#151b31 58%,#111324)!important;
+ box-shadow:inset 0 1px rgba(228,240,255,.12),inset 1px 0 rgba(180,186,255,.03),0 16px 35px #0007!important;}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="异"],[data-game-code="NTE"],:has(> [data-game-skin="NTE"])) .game-card-plate__crest{border-radius:6px 2px 6px 2px;border:1px solid #92daf0;transform:rotate(45deg);box-shadow:0 0 12px #bb8fff55;}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="异"],[data-game-code="NTE"],:has(> [data-game-skin="NTE"])) .game-card-plate__glyph{border-color:#d8a7ee;transform:rotate(45deg);width:8px;height:8px;background:linear-gradient(45deg,rgba(109,224,239,.6),transparent);}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="异"],[data-game-code="NTE"],:has(> [data-game-skin="NTE"])):not(.is-collapsed) .item-head{border-bottom-color:rgba(197,144,231,.32);}
+
+/* ONMYOJI — independent physical design grammar. */
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="阴"],[data-game-code="YYS"],:has(> [data-game-skin="YYS"])){--atelier-line:rgba(186,146,100,.53);--atelier-line-soft:rgba(191,141,109,.20);--atelier-glow:rgba(185,96,82,.16);--atelier-plate-bg:linear-gradient(90deg,rgba(152,83,69,.10),transparent 75%);--atelier-label:#bdaeaa;--atelier-crest-base:#261b20;
+border-radius:2px 13px 2px 13px!important;border-color:#77604e!important;border-left:4px solid #a96553!important;
+ background:radial-gradient(ellipse at 88% 0%,rgba(174,89,79,.13),transparent 35%),repeating-linear-gradient(0deg,rgba(209,177,137,.018) 0 1px,transparent 1px 9px),linear-gradient(145deg,#231a1d,#17141b 61%,#111016)!important;
+ box-shadow:inset 0 1px rgba(241,219,178,.07),inset 4px 0 rgba(176,76,61,.12),0 14px 31px #0008!important;}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="阴"],[data-game-code="YYS"],:has(> [data-game-skin="YYS"])) .game-card-plate__crest{border-radius:2px;transform:rotate(6deg);border:1px solid #c49a72;box-shadow:inset 0 0 0 2px #25161a;}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="阴"],[data-game-code="YYS"],:has(> [data-game-skin="YYS"])) .game-card-plate__glyph{border:1px solid #c26959;transform:rotate(45deg);height:10px;width:10px;background:linear-gradient(135deg,#ab5249aa,transparent);}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="阴"],[data-game-code="YYS"],:has(> [data-game-skin="YYS"])):not(.is-collapsed) .item-head{border-bottom-color:rgba(194,155,113,.2);}
+
+/* The new designed plate replaces the old duplicate in-chip product-family serial. */
+body.command-center-page.gucc-enhanced .item[data-card-kind] .item-summary > .meta::before{
+  display:none!important;
+}
+/* Themes now have a small, distinct signature even without saturation. */
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="崩"],[data-game-code="HSR"],:has(> [data-game-skin="HSR"])) .meta .badge{border-radius:3px 9px 3px 9px!important;}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="绝"],[data-game-code="ZZZ"],:has(> [data-game-skin="ZZZ"])) .meta .badge{border-radius:1px!important;letter-spacing:.035em;}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="鸣"],[data-game-code="WW"],:has(> [data-game-skin="WW"])) .meta .badge{border-radius:12px!important;}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="终"],[data-game-code="末"],[data-game-code="ENF"],:has(> [data-game-skin="ENF"])) .meta .badge{border-radius:1px!important;border-left-width:3px!important;}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="异"],[data-game-code="NTE"],:has(> [data-game-skin="NTE"])) .meta .badge{border-radius:9px 3px 9px 3px!important;}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="阴"],[data-game-code="YYS"],:has(> [data-game-skin="YYS"])) .meta .badge{border-radius:2px 8px 2px 8px!important;border-bottom-width:2px!important;}
+
+/* Make the same card become a readable dossier when expanded, not a table dump. */
+body.command-center-page.gucc-enhanced .item[data-card-kind]:not(.is-collapsed) .item-content {
+  margin-top:9px!important;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .actions .collapse-toggle[aria-expanded="true"]{
+  background:linear-gradient(116deg,var(--atelier-glow),transparent 85%),var(--game-inset,#111722)!important;
+  border-color:var(--game-accent,#abc7ff)!important;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:not(.is-collapsed) .game-card-plate__kind{
+  border-color:var(--atelier-line);
+}
+/* Source/evidence typography remains neutral and fully readable. */
+body.command-center-page.gucc-enhanced .item[data-card-kind] :is(.preserved-text,.rich-text,.mechanism-description,.mechanism-note,.version-note p,.resource-note){
+  text-shadow:none!important;
+  line-height:1.7;
+  overflow-wrap:anywhere;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:not(.is-collapsed) :is(.meta,.item-content,.note-block,.mechanism-section,.resource-card,.banner-phase,.version-acquisitions,.version-note){
+  min-width:0;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind] :is(.meta .badge,.actions button,.banner-chip,.game-card-plate__kind){
+  -webkit-font-smoothing:antialiased;
+}
+
+/* AZUR PROMILIA — Starfield Journal: a sky-blue travel folio with warm brass
+   edges and quiet rolling meadows. Independent from the urban neon and
+   resonance skins; decorative landscape stays behind all live controls. */
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="AZUR_PROMILIA"],[data-game-code="蓝"],[data-game-code="蓝色星原"],[data-game-code="蓝色星原：旅谣"],[data-game-code="蓝色星原:旅谣"],:has(> [data-game-skin="AZUR_PROMILIA"])){
+  --game-surface:#192a42;--game-surface-2:#111d30;--game-inset:#101c2d;
+  --game-border:#6986a4;--game-border-soft:#384e69;
+  --game-accent:#a9dcff;--game-accent-2:#f2d49a;
+  --game-title:#f5faff;--game-text:#e8f2ff;--game-secondary:#c9ddf2;--game-muted:#b5cbe1;
+  --atelier-line:rgba(162,211,245,.62);
+  --atelier-line-soft:rgba(166,207,239,.23);
+  --atelier-glow:rgba(144,204,255,.18);
+  --atelier-label:#d2e7f9;--atelier-crest-base:#152b43;
+  --atelier-plate-bg:linear-gradient(90deg,rgba(148,206,252,.12),rgba(242,212,154,.035),transparent 78%);
+  border-radius:10px 24px 10px 24px!important;
+  border-color:#6487a8!important;
+  border-top-color:#a6cee9!important;
+  border-left:3px solid #d7bc87!important;
+  background:
+    radial-gradient(ellipse at 91% 0%,rgba(114,178,240,.27),transparent 48%),
+    linear-gradient(123deg,rgba(232,207,150,.085),transparent 23%),
+    linear-gradient(155deg,#20334c 0%,#17263b 49%,#101d30 100%)!important;
+  box-shadow:inset 0 1px rgba(214,237,255,.13),inset 0 0 0 1px rgba(207,225,248,.04),0 10px 26px #0005!important;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="AZUR_PROMILIA"],[data-game-code="蓝"],[data-game-code="蓝色星原"],[data-game-code="蓝色星原：旅谣"],[data-game-code="蓝色星原:旅谣"],:has(> [data-game-skin="AZUR_PROMILIA"]))::before{
+  inset:0 0 auto auto;
+  width:min(44%,190px);height:100px;z-index:0;
+  opacity:.62;
+  background:
+    radial-gradient(circle at 15% 29%,#e1f3ff 0 1px,transparent 1.7px),
+    radial-gradient(circle at 48% 12%,#f5dda7 0 1.4px,transparent 2px),
+    radial-gradient(circle at 75% 25%,#c3e9ff 0 1px,transparent 1.8px),
+    radial-gradient(circle at 87% 8%,#ecf8ff 0 1px,transparent 1.5px),
+    radial-gradient(circle at 63% 44%,#d7efff 0 1px,transparent 1.7px);
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="AZUR_PROMILIA"],[data-game-code="蓝"],[data-game-code="蓝色星原"],[data-game-code="蓝色星原：旅谣"],[data-game-code="蓝色星原:旅谣"],:has(> [data-game-skin="AZUR_PROMILIA"]))::after{
+  inset:auto 0 0 auto;width:min(48%,210px);height:69px;z-index:0;
+  opacity:.65;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 210 69'%3E%3Cpath d='M0 69 Q55 52 95 42 Q145 30 210 45 V69Z' fill='%23517f9c' fill-opacity='.30'/%3E%3Cpath d='M0 69 Q68 46 115 52 Q155 56 210 29 V69Z' fill='%2375a69e' fill-opacity='.24'/%3E%3Cpath d='M0 68 Q68 46 115 52 Q155 56 210 29' fill='none' stroke='%23a8d6ca' stroke-opacity='.4' stroke-width='.8'/%3E%3Cpath d='M170 2 L173 10 L181 13 L173 16 L170 24 L167 16 L159 13 L167 10Z' fill='%23f2d49a' fill-opacity='.65'/%3E%3C/svg%3E");
+  background-size:100% 100%;background-repeat:no-repeat;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="AZUR_PROMILIA"],[data-game-code="蓝"],[data-game-code="蓝色星原"],[data-game-code="蓝色星原：旅谣"],[data-game-code="蓝色星原:旅谣"],:has(> [data-game-skin="AZUR_PROMILIA"])) .game-card-plate__crest{
+  border-radius:50%;border-color:#c9b27c;
+  box-shadow:inset 0 0 0 2px #15273d,0 0 9px rgba(177,213,242,.2);
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="AZUR_PROMILIA"],[data-game-code="蓝"],[data-game-code="蓝色星原"],[data-game-code="蓝色星原：旅谣"],[data-game-code="蓝色星原:旅谣"],:has(> [data-game-skin="AZUR_PROMILIA"])) .game-card-plate__glyph{
+  width:13px;height:13px;border:0;transform:rotate(-12deg);
+  background:#f2d49a;
+  clip-path:polygon(50% 0%,59% 34%,85% 15%,66% 41%,100% 50%,66% 59%,85% 85%,59% 66%,50% 100%,41% 66%,15% 85%,34% 59%,0% 50%,34% 41%,15% 15%,41% 34%);
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="AZUR_PROMILIA"],[data-game-code="蓝"],[data-game-code="蓝色星原"],[data-game-code="蓝色星原：旅谣"],[data-game-code="蓝色星原:旅谣"],:has(> [data-game-skin="AZUR_PROMILIA"])).is-collapsed .game-card-plate__name{border-left-color:#f2d49a;color:#d6e8f9;}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="AZUR_PROMILIA"],[data-game-code="蓝"],[data-game-code="蓝色星原"],[data-game-code="蓝色星原：旅谣"],[data-game-code="蓝色星原:旅谣"],:has(> [data-game-skin="AZUR_PROMILIA"])) .game-card-plate__kind{border-radius:3px 9px 3px 9px;}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="AZUR_PROMILIA"],[data-game-code="蓝"],[data-game-code="蓝色星原"],[data-game-code="蓝色星原：旅谣"],[data-game-code="蓝色星原:旅谣"],:has(> [data-game-skin="AZUR_PROMILIA"])) .meta .badge{border-radius:6px 12px 6px 12px!important;}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="AZUR_PROMILIA"],[data-game-code="蓝"],[data-game-code="蓝色星原"],[data-game-code="蓝色星原：旅谣"],[data-game-code="蓝色星原:旅谣"],:has(> [data-game-skin="AZUR_PROMILIA"])) .meta .badge.status-highlight::before{transform:translateY(-50%) rotate(45deg);border-radius:1px;}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="AZUR_PROMILIA"],[data-game-code="蓝"],[data-game-code="蓝色星原"],[data-game-code="蓝色星原：旅谣"],[data-game-code="蓝色星原:旅谣"],:has(> [data-game-skin="AZUR_PROMILIA"])) .actions .collapse-toggle{
+  border-radius:8px 17px 8px 17px!important;
+  background:linear-gradient(145deg,rgba(157,208,250,.12),transparent 80%),var(--game-inset)!important;
+  color:var(--game-accent)!important;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="AZUR_PROMILIA"],[data-game-code="蓝"],[data-game-code="蓝色星原"],[data-game-code="蓝色星原：旅谣"],[data-game-code="蓝色星原:旅谣"],:has(> [data-game-skin="AZUR_PROMILIA"])) .actions .collapse-toggle[aria-expanded="true"]{
+  border-color:var(--game-accent-2)!important;
+  background:linear-gradient(145deg,rgba(242,212,154,.12),transparent 80%),var(--game-inset)!important;
+}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="AZUR_PROMILIA"],[data-game-code="蓝"],[data-game-code="蓝色星原"],[data-game-code="蓝色星原：旅谣"],[data-game-code="蓝色星原:旅谣"],:has(> [data-game-skin="AZUR_PROMILIA"])) .item-content{border-radius:8px 16px 8px 16px!important;}
+body.command-center-page.gucc-enhanced .item[data-card-kind]:is([data-game-code="AZUR_PROMILIA"],[data-game-code="蓝"],[data-game-code="蓝色星原"],[data-game-code="蓝色星原：旅谣"],[data-game-code="蓝色星原:旅谣"],:has(> [data-game-skin="AZUR_PROMILIA"])) .item-content-title::before{background:var(--game-accent-2);}
+
+
+/* GUCC DB / Atelier Cards v3 — editorial identity, functional hierarchy.
+   One visual owner for all four record types. No invented game/status data.
+   The motif is a quiet illustration, never a control or a text background. */
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]{
+  --folio-accent:#bac7e3;--folio-secondary:#d5deef;--folio-mid:#26344a;--folio-deep:#141d2d;
+  --folio-edge:#566580;--folio-radius:12px;--folio-seal:7px;--folio-art:none;
+  position:relative;isolation:isolate;min-width:0;
+  border:1px solid var(--folio-edge)!important;
+  border-radius:var(--folio-radius)!important;
+  clip-path:none!important;
+  background:linear-gradient(105deg,var(--folio-mid),var(--folio-deep) 80%)!important;
+  box-shadow:inset 0 1px 0 #ffffff14,0 3px 9px #0004!important;
+  color:#edf3fb!important;
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]::before{
+  content:"";display:block!important;pointer-events:none;position:absolute;z-index:0!important;
+  inset:0 0 auto auto!important;width:min(46%,200px)!important;height:100px!important;
+  opacity:.34!important;transform:none!important;clip-path:none!important;
+  background:var(--folio-art) right top/contain no-repeat!important;
+  mask-image:linear-gradient(90deg,transparent,#000 30%);
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]::after{
+  content:"";display:block!important;pointer-events:none;position:absolute;z-index:0!important;
+  inset:0 0 auto 0!important;width:auto!important;height:2px!important;
+  opacity:1!important;transform:none!important;
+  background:linear-gradient(90deg,var(--folio-accent) 0 42px,var(--folio-edge) 42px 50px,transparent 80%)!important;
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] > .game-card-plate,
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed > .game-card-plate{
+  top:8px!important;left:12px!important;right:12px!important;height:21px!important;
+  gap:7px!important;padding:0!important;border:0!important;background:none!important;
+  align-items:center;pointer-events:none;
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] .game-card-plate__crest,
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .game-card-plate__crest{
+  display:grid!important;width:18px!important;height:18px!important;flex:0 0 18px!important;
+  transform:none!important;border-radius:var(--folio-seal)!important;
+  background:var(--folio-deep)!important;border:1px solid var(--folio-accent)!important;
+  box-shadow:none!important;
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] .game-card-plate__name,
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .game-card-plate__name{
+  padding:0!important;border:0!important;letter-spacing:.09em!important;
+  font-weight:800!important;font-size:11px!important;line-height:1.2!important;color:var(--folio-accent)!important;
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] .game-card-plate__serial{color:var(--folio-secondary)!important;opacity:.85;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] .game-card-plate__kind{border-radius:5px!important;color:var(--folio-secondary)!important;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:has(> .game-card-plate):not(.is-collapsed){padding-top:39px!important;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] .item-summary::before,body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] .item-summary::after{display:none!important;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] :is(.item-title,.character-title-primary,.version-title > span:last-child){
+  color:#f7f8fc!important;letter-spacing:.012em!important;text-shadow:none!important;
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] .meta .badge.status-highlight{
+  border:1px solid color-mix(in srgb,var(--folio-accent) 32%,var(--folio-deep))!important;
+  background:color-mix(in srgb,var(--folio-deep) 86%,var(--folio-accent))!important;
+  color:#f1f4fa!important;border-radius:6px!important;clip-path:none!important;
+  box-shadow:none!important;padding:4px 8px!important;line-height:1.25!important;
+  letter-spacing:0!important;font-weight:650!important;
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] .meta .badge.status-highlight::before{display:none!important;content:none!important;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] .actions .collapse-toggle{
+  clip-path:none!important;border-radius:8px!important;box-shadow:none!important;
+  border:1px solid color-mix(in srgb,var(--folio-accent) 42%,var(--folio-deep))!important;
+  background:color-mix(in srgb,var(--folio-deep) 85%,var(--folio-accent))!important;
+  color:var(--folio-accent)!important;font-weight:700!important;
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] .actions .collapse-toggle[aria-expanded="true"]{border-color:var(--folio-accent)!important;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] .actions .collapse-toggle::after{
+  content:"";display:inline-block;width:6px;height:6px;border:solid currentColor;
+  border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-left:7px;vertical-align:3px;
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] .actions .collapse-toggle[aria-expanded="true"]::after{transform:rotate(225deg);vertical-align:0;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] .actions button:focus-visible{outline:2px solid var(--folio-accent)!important;outline-offset:2px;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:focus-within{outline:none!important;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:focus-visible{outline:2px solid var(--folio-accent)!important;outline-offset:2px;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-recently-updated{border-color:var(--folio-accent)!important;box-shadow:0 0 0 1px var(--folio-accent)!important;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] .item-content{
+  background:color-mix(in srgb,var(--folio-deep) 94%,black)!important;
+  border:1px solid color-mix(in srgb,var(--folio-edge) 65%,transparent)!important;
+  color:#edf3fb!important;
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] .item-content-title::before{background:var(--folio-accent)!important;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] .item-content-title{color:#f7f8fc!important;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:is([data-game-code="崩"],[data-game-code="HSR"],:has(> [data-game-skin="HSR"])){
+  --folio-accent:#e7c587;--folio-secondary:#aacdf7;--folio-mid:#1c3048;--folio-deep:#101b2d;
+  --folio-edge:#806c4c;--folio-radius:18px 5px 18px 5px;--folio-seal:50%;
+  --folio-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22100%22%20viewBox%3D%220%200%20200%20100%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23a8cdf4%22%3E%3Cellipse%20cx%3D%22126%22%20cy%3D%2247%22%20rx%3D%2253%22%20ry%3D%2223%22%20transform%3D%22rotate(-24%20126%2047)%22%2F%3E%3Cellipse%20cx%3D%22126%22%20cy%3D%2247%22%20rx%3D%2253%22%20ry%3D%2223%22%20transform%3D%22rotate(32%20126%2047)%22%2F%3E%3Ccircle%20cx%3D%22126%22%20cy%3D%2247%22%20r%3D%2217%22%2F%3E%3Cpath%20d%3D%22M28%2076h31l18-18h20m41-25h23l16-16h23%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23e7c587%22%3E%3Cpath%20d%3D%22M126%2032l4%2011%2011%204-11%204-4%2011-4-11-11-4%2011-4Z%22%2F%3E%3Ccircle%20cx%3D%2259%22%20cy%3D%2276%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%22177%22%20cy%3D%2217%22%20r%3D%223%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:is([data-game-code="绝"],[data-game-code="ZZZ"],:has(> [data-game-skin="ZZZ"])){
+  --folio-accent:#f0ec64;--folio-secondary:#e2e5d9;--folio-mid:#303430;--folio-deep:#171a1d;
+  --folio-edge:#777a40;--folio-radius:4px 16px 4px 16px;--folio-seal:3px;
+  --folio-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22100%22%20viewBox%3D%220%200%20200%20100%22%3E%3Cg%20stroke%3D%22%23f0ec64%22%20fill%3D%22none%22%20stroke-width%3D%222%22%3E%3Crect%20x%3D%2270%22%20y%3D%2221%22%20width%3D%22112%22%20height%3D%2259%22%20rx%3D%225%22%2F%3E%3Crect%20x%3D%2280%22%20y%3D%2230%22%20width%3D%2292%22%20height%3D%2226%22%20rx%3D%224%22%2F%3E%3Ccircle%20cx%3D%2298%22%20cy%3D%2243%22%20r%3D%229%22%2F%3E%3Ccircle%20cx%3D%22154%22%20cy%3D%2243%22%20r%3D%229%22%2F%3E%3Cpath%20d%3D%22M107%2043h38M93%2079l9-15h48l9%2015%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%23f0ec64%22%20stroke-width%3D%224%22%3E%3Cpath%20d%3D%22M22%2080l12-16m0%2016%2012-16m0%2016%2012-16%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:is([data-game-code="鸣"],[data-game-code="WW"],:has(> [data-game-skin="WW"])){
+  --folio-accent:#a2e8d6;--folio-secondary:#e0d6a5;--folio-mid:#183c40;--folio-deep:#102327;
+  --folio-edge:#467a73;--folio-radius:24px 8px 24px 8px;--folio-seal:50%;
+  --folio-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22100%22%20viewBox%3D%220%200%20200%20100%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23a2e8d6%22%3E%3Ccircle%20cx%3D%22143%22%20cy%3D%2249%22%20r%3D%2240%22%2F%3E%3Ccircle%20cx%3D%22143%22%20cy%3D%2249%22%20r%3D%2231%22%20stroke-dasharray%3D%222%205%22%2F%3E%3Ccircle%20cx%3D%22143%22%20cy%3D%2249%22%20r%3D%2221%22%2F%3E%3Cpath%20stroke-width%3D%222%22%20d%3D%22M14%2049h24l8-8%208%2018%209-31%2010%2039%2011-25%2010%207h104%22%2F%3E%3C%2Fg%3E%3Cpath%20fill%3D%22%23e0d6a5%22%20d%3D%22M143%2043l6%206-6%206-6-6Z%22%2F%3E%3C%2Fsvg%3E");
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:is([data-game-code="终"],[data-game-code="末"],[data-game-code="ENF"],:has(> [data-game-skin="ENF"])){
+  --folio-accent:#f1bd62;--folio-secondary:#c3d1c9;--folio-mid:#323934;--folio-deep:#1b2223;
+  --folio-edge:#82704e;--folio-radius:3px;--folio-seal:2px;
+  --folio-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22100%22%20viewBox%3D%220%200%20200%20100%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23f1bd62%22%3E%3Cpath%20d%3D%22M75%2018h100v63H75zM88%2030h74v39H88zM75%2049H53m122%200h24m-74-31V8m0%2073v13M88%2040h74M88%2059h74M104%2030v39m21-39v39m21-39v39%22%2F%3E%3Cpath%20stroke-width%3D%222%22%20d%3D%22M75%2027v-9h9m82%200h9v9m0%2045v9h-9m-82%200h-9v-9%22%2F%3E%3C%2Fg%3E%3Cpath%20fill%3D%22%23f1bd62%22%20d%3D%22M16%2070h15l-9%2012H7Zm20%200h15l-9%2012H27Zm20%200h15l-9%2012H47Z%22%2F%3E%3C%2Fsvg%3E");
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:is([data-game-code="异"],[data-game-code="NTE"],:has(> [data-game-skin="NTE"])){
+  --folio-accent:#91dfff;--folio-secondary:#e3a7f5;--folio-mid:#303151;--folio-deep:#161c33;
+  --folio-edge:#716ca5;--folio-radius:8px 26px 8px 26px;--folio-seal:9px 2px 9px 2px;
+  --folio-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22100%22%20viewBox%3D%220%200%20200%20100%22%3E%3Cg%20stroke%3D%22%2391dfff%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M20%2085V57h16v-9h16v37M57%2085V35h23V15h22v70M110%2085V53h17V38h13v47M148%2085V24h28v61M183%2085V63h15%22%2F%3E%3Cpath%20d%3D%22M20%2085h178%22%20stroke-width%3D%222%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23e3a7f5%22%3E%3Cpath%20d%3D%22M98%2050l28-27%2027%2027-27%2027Z%22%2F%3E%3Ccircle%20cx%3D%22126%22%20cy%3D%2250%22%20r%3D%2213%22%2F%3E%3Cpath%20d%3D%22M112%2050h28m-14-14v28%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:is([data-game-code="阴"],[data-game-code="YYS"],:has(> [data-game-skin="YYS"])){
+  --folio-accent:#efb296;--folio-secondary:#e4c88e;--folio-mid:#3c292d;--folio-deep:#21191f;
+  --folio-edge:#8d6055;--folio-radius:4px 14px 4px 14px;--folio-seal:3px;
+  --folio-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22100%22%20viewBox%3D%220%200%20200%20100%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23e4c88e%22%3E%3Ccircle%20cx%3D%22146%22%20cy%3D%2243%22%20r%3D%2231%22%2F%3E%3Ccircle%20cx%3D%22146%22%20cy%3D%2243%22%20r%3D%2226%22%20stroke-dasharray%3D%222%204%22%2F%3E%3Cpath%20d%3D%22M146%2020c10%2012%2020%2015%2014%2026s-20%208-14-26Zm-22%2032c15-5%2024%200%2025%2011s-16%2011-25-11Zm45%200c-15-5-24%200-25%2011s16%2011%2025-11Z%22%2F%3E%3Cpath%20d%3D%22M27%2075q10-20%2020%200%2010-20%2020%200%2010-20%2020%200m-50%209q10-20%2020%200%2010-20%2020%200%2010-20%2020%200%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%22178%22%20y%3D%2262%22%20width%3D%2216%22%20height%3D%2216%22%20rx%3D%222%22%20stroke%3D%22%23efb296%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E");
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:is([data-game-code="AZUR_PROMILIA"],[data-game-code="蓝"],[data-game-code="蓝色星原"],[data-game-code="蓝色星原：旅谣"],[data-game-code="蓝色星原:旅谣"],:has(> [data-game-skin="AZUR_PROMILIA"])){
+  --folio-accent:#b5e5ff;--folio-secondary:#f3d49b;--folio-mid:#294c69;--folio-deep:#162b43;
+  --folio-edge:#729db3;--folio-radius:15px 26px 15px 26px;--folio-seal:50%;
+  --folio-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22100%22%20viewBox%3D%220%200%20200%20100%22%3E%3Cpath%20d%3D%22M0%2088Q31%2059%2063%2075T123%2063Q162%2043%20200%2062V100H0Z%22%20fill%3D%22%2370b9b3%22%20opacity%3D%22.3%22%2F%3E%3Cpath%20d%3D%22M0%2098Q37%2077%2075%2086T147%2076Q181%2067%20200%2077V100H0Z%22%20fill%3D%22%23a4d7b1%22%20opacity%3D%22.23%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23b5e5ff%22%3E%3Ccircle%20cx%3D%22151%22%20cy%3D%2233%22%20r%3D%2226%22%20stroke-dasharray%3D%222%204%22%2F%3E%3Cpath%20d%3D%22M13%2049q18-15%2036-2%2012-15%2027-4M70%2023q13-12%2026%200m18%2032%2037-22%2033%2018%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23f3d49b%22%3E%3Cpath%20d%3D%22M151%2012l4%2016%2016%205-16%204-4%2016-4-16-16-4%2016-5Z%22%2F%3E%3Ccircle%20cx%3D%22114%22%20cy%3D%2255%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22184%22%20cy%3D%2251%22%20r%3D%222%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+}
+/* Compact records keep the game's crest and palette, but not the ornamental
+   serial, kind label, or large motif. Statuses remain textual and accessible. */
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed > .game-card-plate{
+  top:5px!important;height:18px!important;gap:5px!important;
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .game-card-plate__crest{
+  width:16px!important;height:16px!important;flex-basis:16px!important;
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed :is(.game-card-plate__serial,.game-card-plate__kind,.game-card-plate__orbit small){display:none!important}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed::before{opacity:.10!important}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .actions .collapse-toggle{
+  background:transparent!important;box-shadow:none!important;
+}
+@media(min-width:901px){
+  body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed:has(> .game-card-plate){
+    height:auto!important;min-height:74px!important;max-height:none!important;
+    padding:27px 12px 6px!important;align-content:center!important;
+  }
+  body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .item-summary{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    gap:10px!important;
+  }
+  body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .item-summary > .meta{flex-wrap:wrap!important;overflow:visible!important;gap:5px!important;}
+  body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .actions .collapse-toggle{min-height:36px!important;}
+}
+@media(max-width:900px){
+  body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed:has(> .game-card-plate){
+    padding:27px 10px 7px!important;min-height:78px!important;
+    height:auto!important;max-height:none!important;
+  }
+  body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .item-head{
+    display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+    align-items:center!important;gap:9px!important;min-width:0!important;
+  }
+  body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .item-summary{
+    display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+    flex-wrap:nowrap!important;gap:3px!important;padding:0!important;min-width:0!important;
+    max-width:100%!important;
+  }
+  body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed :is(.item-title,.character-title,.character-title-primary,.character-title-mainline){
+    display:block!important;white-space:normal!important;overflow-wrap:anywhere!important;
+    overflow:visible!important;max-width:100%!important;
+    font-size:17px!important;line-height:1.25!important;
+  }
+  body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .version-title{display:flex!important;flex-wrap:wrap!important;gap:5px!important;}
+  body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .version-title .version-no{font-size:14px!important;padding:3px 6px!important;}
+  body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .item-summary > .meta{
+    display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:5px!important;
+    margin:0!important;min-width:0!important;max-width:100%!important;overflow:visible!important;
+  }
+  body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .meta:not(:has(.status-highlight)){display:none!important;}
+  body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .meta .badge:not(.status-highlight){display:none!important;}
+  body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .meta .badge.status-highlight{
+    display:inline-flex!important;flex:0 0 auto!important;min-height:20px!important;
+    font-size:11px!important;padding:2px 6px!important;white-space:nowrap!important;
+  }
+  body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .actions.collapsible-actions{width:auto!important;min-width:0!important;}
+  body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .actions .collapse-toggle{
+    min-width:58px!important;min-height:44px!important;padding:7px 9px!important;
+    font-size:12px!important;white-space:nowrap!important;
+  }
+  body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]::before{opacity:.27!important;}
+}
+@media(max-width:360px){
+  body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed:has(> .game-card-plate){padding-inline:9px!important;}
+  body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .item-head{gap:6px!important;}
+  body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .meta .badge.status-highlight{padding-inline:5px!important;}
+}
+@media(prefers-reduced-motion:reduce){
+  body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code],body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] *{transition:none!important;animation:none!important;}
+}
+
+/* Production games may have a null short_code; the plate carries the resolved
+   presentation identity. Never change the raw game code or database record. */
+
+/* GUCC DB / Atelier Typography 5.0 — a single shared ZCOOL KuaiLe title family. Theme identity belongs to card colors, motif, crest and layout. */
+@font-face{font-family:"GUCC Card Title";src:url("../../../assets/fonts/game-titles/b-cjk.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;}
+@font-face{font-family:"GUCC Card Title";src:url("../../../assets/fonts/game-titles/b-latin.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]{--title-face:"GUCC Card Title","GUCC Sans",sans-serif;--title-weight:400;--title-track:.015em;--title-style:oblique 7deg;--title-ink:#f7f8fc;--title-shadow:none;--title-leading:1.3;--title-number-radius:5px;--title-number-edge:solid;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:has(> .game-card-plate[data-game-skin="HSR"]){--title-ink:#fff3d4;--title-shadow:0 1px 0 #b38e49,0 2px 2px #071320,0 0 12px #d4b16b38;--title-number-radius:4px 10px 4px 10px;--title-number-edge:solid;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:has(> .game-card-plate[data-game-skin="ZZZ"]){--title-ink:#fbffda;--title-shadow:1px 1px 0 #c1c74555;--title-number-radius:2px;--title-number-edge:solid;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:has(> .game-card-plate[data-game-skin="WW"]){--title-ink:#ddfff3;--title-shadow:0 1px 1px #14332f;--title-number-radius:14px;--title-number-edge:solid;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:has(> .game-card-plate[data-game-skin="ENF"]){--title-ink:#ffefca;--title-shadow:0 1px 0 #bfa14b66;--title-number-radius:2px;--title-number-edge:dashed;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:has(> .game-card-plate[data-game-skin="NTE"]){--title-ink:#eaf5ff;--title-shadow:1px 1px 0 #5ba8d7,-1px -1px 0 #b18bfa35,0 3px 0 #11182f;--title-number-radius:7px 13px 7px 13px;--title-number-edge:solid;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:has(> .game-card-plate[data-game-skin="YYS"]){--title-ink:#fff0d6;--title-shadow:0 1px 0 #b2725340;--title-number-radius:3px;--title-number-edge:double;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:has(> .game-card-plate[data-game-skin="AZUR_PROMILIA"]){--title-ink:#f4faff;--title-shadow:0 0 12px #a1dcff44;--title-number-radius:14px 5px 14px 5px;--title-number-edge:solid;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] :is(.item-title:not(.character-title):not(.version-title),.character-title-primary,.version-title > span:last-child:not(.version-no)){
+ font-family:var(--title-face)!important;font-weight:var(--title-weight)!important;
+ font-style:var(--title-style)!important;letter-spacing:var(--title-track)!important;
+ color:var(--title-ink)!important;text-shadow:var(--title-shadow)!important;
+ line-height:var(--title-leading)!important;font-synthesis:style;
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] .version-title .version-no{
+ font-family:var(--title-face)!important;font-weight:var(--title-weight)!important;
+ font-variant-numeric:tabular-nums;letter-spacing:.025em!important;
+ color:var(--folio-accent)!important;border-radius:var(--title-number-radius)!important;
+ border-style:var(--title-number-edge)!important;
+ max-width:100%;overflow-wrap:anywhere;white-space:normal;
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] .game-card-plate__name{font-family:var(--title-face)!important;font-weight:var(--title-weight)!important;letter-spacing:.055em!important;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] .game-card-plate__kind{border-radius:var(--title-number-radius)!important;}
+@media(min-width:901px){
+ body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed :is(.item-title:not(.character-title):not(.version-title),.character-title-primary,.version-title > span:last-child:not(.version-no)){line-height:var(--title-leading)!important;}
+}
+@media(max-width:900px){
+ body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed :is(.item-title:not(.character-title):not(.version-title),.character-title-primary,.version-title > span:last-child:not(.version-no)){
+ font-size:clamp(17px,4.65vw,20px)!important;line-height:var(--title-leading)!important;
+ overflow-wrap:anywhere!important;white-space:normal!important;
+ }
+ body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .version-title > span{max-width:100%;min-width:0;}
+ body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .version-title .version-no{font-size:13px!important;}
+}
+
+/* ORBIT-5 stellar inscription: separate policy identity from record rarity/status. */
+body.command-center-page.gucc-enhanced .item[data-card-kind] .game-card-plate__orbit{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;white-space:nowrap;line-height:1;color:#f1d28e;border:1px solid #eab94e88;padding:2px 5px;border-radius:10px;background:#161c29;font-size:10px}
+body.command-center-page.gucc-enhanced .item[data-card-kind] .game-card-plate__orbit[data-orbit-tier="2"]{color:#d4bcff;border-color:#a478e8aa}
+.game-card-plate__orbit b{font-weight:700}.game-card-plate__orbit small{font:10px/1 Georgia,serif;color:inherit;display:none}
+@media(min-width:1200px){.game-card-plate__orbit small{display:inline}}
+@media(max-width:480px){body.command-center-page.gucc-enhanced .item[data-card-kind] .game-card-plate__orbit{padding:2px 3px;font-size:9px;gap:2px}}
+
+
+body.command-center-page.gucc-enhanced .item[data-card-kind] .game-card-plate__orbit[data-orbit-tier="3"]{color:#bce5ff;border-color:#77b4e4aa}
+
+/* Research cross-navigation uses existing DB query URLs, no new state store. */
+.db-related-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 12px}.db-related-links a{display:inline-flex;align-items:center;min-height:32px;padding:5px 9px;border:1px solid var(--folio-accent,#60748a);border-radius:6px;color:inherit;font-size:12px;line-height:1.4;text-decoration:none}.db-related-links a:hover,.db-related-links a:focus-visible{background:#819dc325;outline-offset:2px}.db-related-links a:active{opacity:.8}
+
+/* Compact research terminal; visual hierarchy follows existing game card materials. */
+.db-research-overview{margin-bottom:10px;padding:10px 14px}.db-research-overview summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none;gap:8px}.db-research-overview summary small{display:block;font-size:11px;opacity:.75;margin-top:3px}.db-overview-toolbar{display:flex;gap:8px;align-items:end;margin:10px 0}.db-overview-toolbar label{flex:1;min-width:0;font-size:12px}.db-overview-toolbar select{width:100%;min-width:0}.db-overview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.db-overview-link{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;color:inherit;text-decoration:none;border:1px solid #829bb848;background:#829bb810;border-radius:7px;padding:8px 4px;min-height:32px}.db-overview-grid strong{font-size:22px;line-height:1.05;font-variant-numeric:tabular-nums}.db-overview-grid small{font-size:11px}.db-overview-link:hover,.db-overview-link:focus-visible{background:#829bb830}.db-overview-gaps{font-size:12px;margin:10px 0;color:inherit;opacity:.86}.db-research-overview h3{font-size:14px;margin:12px 0 6px}.db-overview-matrix{width:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed;font-size:12px;text-align:center}.db-overview-matrix th{font-weight:500;opacity:.85}.db-overview-matrix td{padding:0}.db-overview-matrix .db-overview-link{padding:5px;font-variant-numeric:tabular-nums}.db-overview-matrix th:first-child{width:23%}@media(max-width:480px){.db-research-overview{padding:9px}.db-overview-matrix{border-spacing:2px}.db-overview-matrix th{font-size:10px}.db-overview-grid strong{font-size:18px}}
+
+/* GUCC DB reading polish: glyph-only compact statuses, independent reading panes and first releases. */
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults)>.item[data-card-kind][data-game-code].is-collapsed .item-summary:has(>.meta .badge.status-highlight[data-status-symbol]){
+ display:grid!important;grid-template-columns:minmax(0,1fr) max-content!important;grid-auto-flow:row!important;align-items:center!important;gap:10px!important;min-width:0!important;width:100%!important;
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults)>.item[data-card-kind][data-game-code].is-collapsed .item-summary:has(>.meta .badge.status-highlight[data-status-symbol])>.item-title{grid-column:1!important;grid-row:1!important;min-width:0!important;width:100%!important;max-width:100%!important;overflow-wrap:anywhere!important;white-space:normal!important;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults)>.item[data-card-kind][data-game-code].is-collapsed .item-summary>.meta:has(.badge[data-status-symbol]){
+ display:flex!important;grid-column:2!important;grid-row:1!important;justify-self:end!important;width:max-content!important;max-width:none!important;flex-wrap:nowrap!important;justify-content:flex-end!important;align-items:center!important;gap:8px!important;min-width:0!important;overflow:visible!important;
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults)>.item[data-card-kind][data-game-code].is-collapsed .meta .badge.status-highlight[data-status-symbol]{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;width:24px!important;min-width:24px!important;height:26px!important;min-height:26px!important;
+ padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font-family:system-ui,sans-serif!important;font-weight:650!important;font-size:16px!important;line-height:1!important;letter-spacing:0!important;
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults)>.item[data-card-kind][data-game-code].is-collapsed .meta .badge.status-highlight[data-status-symbol] .status-label{display:none!important}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults)>.item[data-card-kind][data-game-code].is-collapsed .meta .badge.status-highlight[data-status-symbol]::before{display:none!important}
+body.command-center-page.gucc-enhanced :is(.badge[data-status-symbol],.atlas-reader-status)[data-status-state="done"]{color:#7dc6ac!important}
+body.command-center-page.gucc-enhanced :is(.badge[data-status-symbol],.atlas-reader-status)[data-status-state="partial"]{color:#d2b274!important}
+body.command-center-page.gucc-enhanced :is(.badge[data-status-symbol],.atlas-reader-status)[data-status-state="none"]{color:#8d9bb4!important}
+body.command-center-page.gucc-enhanced :is(.badge[data-status-symbol],.atlas-reader-status)[data-status-state="unknown"]{color:#8290a8!important}
+body.command-center-page.gucc-enhanced .version-debut-summary{
+ display:flex;align-items:baseline;flex-wrap:wrap;gap:10px 14px;padding:12px 14px;margin:0 0 16px;border:1px solid color-mix(in srgb,var(--folio-accent,#a6a3ff) 40%,transparent);border-radius:8px;background:color-mix(in srgb,var(--folio-accent,#a6a3ff) 8%,transparent);
+}
+body.command-center-page.gucc-enhanced .version-debut-summary>strong{color:var(--folio-accent,#a6a3ff);font-size:13px;white-space:nowrap}
+body.command-center-page.gucc-enhanced .version-debut-summary>div{display:flex;flex-wrap:wrap;gap:8px 16px}
+body.command-center-page.gucc-enhanced .version-debut-summary>div>span{font-weight:600;color:#f1f4fb}
+body.command-center-page.gucc-enhanced .banner-chip.is-debut{border-inline-start:3px solid var(--folio-accent,#a6a3ff)!important;box-shadow:inset 3px 0 0 color-mix(in srgb,var(--folio-accent,#a6a3ff) 20%,transparent)!important}
+body.command-center-page.gucc-enhanced .version-debut-tag{display:inline-block;margin-inline-start:8px;padding:1px 6px;border-radius:4px;border:1px solid color-mix(in srgb,var(--folio-accent,#a6a3ff) 45%,transparent);color:var(--folio-accent,#a6a3ff);font:600 11px/1.5 system-ui,sans-serif;vertical-align:middle;white-space:nowrap}
+@media(min-width:1200px){
+ body.command-center-page.gucc-enhanced .atlas-reader-layout.atlas-reader-active{
+  display:grid!important;grid-template-columns:minmax(230px,26%) minmax(0,1fr)!important;gap:12px!important;align-items:stretch!important;
+  position:relative!important;top:auto!important;
+ }
+ /* In reader mode the search toolbar must remain in normal flow. Two
+    separately sticky siblings overlap at the end of the tab's scroll range. */
+ body.command-center-page.gucc-enhanced .tab-panel:has(>.atlas-reader-active)>.toolbar{
+  position:relative!important;top:auto!important;
+ }
+ body.command-center-page.gucc-enhanced .atlas-reader-active>.atlas-reader-nav,
+ body.command-center-page.gucc-enhanced .atlas-reader-active>:is(#characterResults,#partyResults,#mechanismResults,#versionResults){
+  position:relative!important;top:auto!important;height:var(--atlas-pane-height,65vh)!important;max-height:var(--atlas-pane-height,65vh)!important;min-height:0!important;min-width:0!important;
+  overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior-y:contain!important;scrollbar-gutter:stable;align-self:start!important;scroll-padding-block:8px;overflow-anchor:none;
+ }
+ body.command-center-page.gucc-enhanced .atlas-reader-active>:is(#characterResults,#partyResults,#mechanismResults,#versionResults){display:block!important;padding-bottom:12px!important}
+ body.command-center-page.gucc-enhanced .atlas-reader-active>:is(#characterResults,#partyResults,#mechanismResults,#versionResults)>.item:not(.atlas-reader-selected){display:none!important}
+ body.command-center-page.gucc-enhanced .atlas-reader-active .atlas-reader-choice{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"title status" "identity status";align-items:center!important;gap:3px 8px!important;text-align:left!important;min-height:56px!important;padding:9px 10px!important;}
+ body.command-center-page.gucc-enhanced .atlas-reader-choice .atlas-reader-title{grid-area:title;min-width:0;line-height:1.35!important;white-space:normal!important;overflow-wrap:anywhere}
+ body.command-center-page.gucc-enhanced .atlas-reader-choice .atlas-reader-identity{grid-area:identity;font-size:11px!important;line-height:1.3!important}
+ body.command-center-page.gucc-enhanced .atlas-reader-choice .atlas-reader-statuses{grid-area:status;display:flex!important;gap:7px!important;align-items:center!important;justify-content:flex-end!important}
+ body.command-center-page.gucc-enhanced .atlas-reader-choice .atlas-reader-status{display:inline-flex!important;justify-content:center!important;width:18px;min-width:18px;font:650 15px/1 system-ui,sans-serif!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+}
+@media(max-width:600px){
+ body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults)>.item[data-card-kind][data-game-code].is-collapsed .item-summary:has(>.meta .badge.status-highlight[data-status-symbol]){gap:4px!important}
+ body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults)>.item[data-card-kind][data-game-code].is-collapsed .item-summary>.meta:has(.badge[data-status-symbol]){gap:3px!important}
+ body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults)>.item[data-card-kind][data-game-code].is-collapsed .meta .badge.status-highlight[data-status-symbol]{width:18px!important;min-width:18px!important;font-size:14px!important}
+}
+
+/* Character build guide: reference recommendations are separate from personal status. */
+.character-build-guide{margin-block:12px;padding:12px;border:1px solid color-mix(in srgb,var(--folio-accent,#9aa6c3) 38%,transparent);border-radius:8px;min-width:0;overflow-wrap:anywhere;background:color-mix(in srgb,var(--folio-accent,#9aa6c3) 4%,transparent)}
+.character-build-guide>summary{cursor:pointer;font-weight:650;color:var(--folio-accent,#aebcdb);padding:2px 0}
+.character-build-guide>summary small{font-weight:400;color:#c5cbd7;margin-inline-start:8px}
+.build-guide-empty{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 12px}
+.build-guide-empty small,.build-guide-context,.build-guide-plan small{color:#c5cbd7;font-size:12px;line-height:1.6}
+.build-guide-plan{padding-top:12px;margin-top:10px;border-top:1px solid color-mix(in srgb,var(--folio-accent,#9aa6c3) 24%,transparent);min-width:0}
+.build-guide-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 12px}
+.build-guide-heading>strong{color:#f2f4fa;font-size:15px}
+.build-guide-heading>span{color:#d2bb91;font-size:12px}
+.build-guide-plan h4,.build-guide-text>b,.build-guide-sources>b{display:block;margin:12px 0 5px;color:var(--folio-accent,#aebcdb);font-size:13px;font-weight:650}
+.build-guide-plan p{margin:4px 0;line-height:1.65;white-space:pre-wrap;color:#e4e8f0}
+.build-guide-equipment,.build-guide-mainstats,.build-guide-targets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
+.build-guide-equipment>div,.build-guide-mainstats>div,.build-guide-target{min-width:0;border-radius:6px;padding:9px;background:rgba(0,0,0,.19);border:1px solid rgba(160,175,204,.17)}
+.build-guide-equipment b,.build-guide-mainstats b,.build-guide-target b{color:#e8edf7;font-size:13px}
+.build-guide-mainstats>div{display:flex;flex-direction:column;gap:3px}
+.build-guide-target>div{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:4px}
+.build-guide-target>strong{display:block;color:var(--folio-accent,#aebcdb);font-size:23px;font-variant-numeric:tabular-nums;margin:4px 0}
+.build-guide-sources .meta{margin-top:4px}
+
+/* Reference shelf: keep real resource links before long reading content. */
+body.command-center-page .db-reference-top {
+  min-width:0; margin:6px 0 12px; padding:8px 10px;
+  border:1px solid color-mix(in srgb,var(--folio-accent,#8397b5) 32%,transparent);
+  border-radius:7px; background:color-mix(in srgb,var(--folio-accent,#8397b5) 5%,transparent);
+}
+body.command-center-page .db-reference-top>summary {
+  cursor:pointer; color:var(--folio-accent,#aebcdb); font-weight:600; font-size:13px;
+}
+body.command-center-page .db-reference-top .meta,
+body.command-center-page .build-guide-sources .meta {display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 0;min-width:0}
+body.command-center-page .db-reference-top .link-btn,
+body.command-center-page .build-guide-sources .link-btn {max-width:100%;min-width:0;min-height:36px;padding:6px 10px;font-size:12px;white-space:normal;overflow-wrap:anywhere}
+body.command-center-page .build-guide-sources {margin:8px 0 12px;padding:8px 10px;border-inline-start:2px solid color-mix(in srgb,var(--folio-accent,#8397b5) 55%,transparent);background:rgba(127,145,180,.05);min-width:0}
+body.command-center-page .build-guide-sources>b {margin:0 0 4px}
+@media(max-width:640px){
+ body.command-center-page .db-reference-top .link-btn,
+ body.command-center-page .build-guide-sources .link-btn {min-height:44px}
+}
+
+/* Atelier 5.1 — Silver Palace: Art Deco case-file, aged silver and brass. */
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:is([data-game-code="白"],[data-game-code="SILVER_PALACE"],[data-game-code="白银之城"],:has(> [data-game-skin="SILVER_PALACE"])){
+  --folio-accent:#d9bb8b;--folio-secondary:#e7d7c1;--folio-mid:#36302e;--folio-deep:#1b1b22;--folio-edge:#8d7660;--folio-radius:4px 18px 4px 18px;--folio-seal:3px;
+  --folio-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20100%22%20width%3D%22200%22%20height%3D%22100%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23c9a97b%22%20stroke-width%3D%221%22%3E%3Cpath%20d%3D%22M52%2092V35L88%208h64l36%2027v57M60%2092V39l31-23h58l31%2023v53M75%2092V47l25-19h40l25%2019v45M52%2092h136M41%2096h158M120%203v14M84%2012L69%205m87%207%2015-7%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%2259%22%20r%3D%2224%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%2259%22%20r%3D%2219%22%20stroke-dasharray%3D%221%204%22%2F%3E%3Cpath%20d%3D%22M120%2035v8m0%2032v8M96%2059h8m32%200h8M102%2041l5%205m26%2026%205%205m0-36-5%205m-26%2026-5%205M120%2059V47m0%2012%2010%205%22%2F%3E%3Cpath%20d%3D%22M15%2079h34M21%2074h28M180%2079h18%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23efdfc3%22%3E%3Cpath%20d%3D%22M120%2054l5%205-5%205-5-5z%22%2F%3E%3Cpath%20d%3D%22M120%2014l3%203-3%203-3-3z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --game-accent:#d9bb8b;--game-accent-2:#c6a6a1;--game-secondary:#e7d7c1;--game-title:#fff0d6;--game-text:#f4eee6;--game-inset:#1b1b22;
+  --atelier-line:rgba(217,187,139,.56);--atelier-line-soft:rgba(217,187,139,.23);--atelier-glow:rgba(217,187,139,.15);--atelier-label:#e7d7c1;
+  --title-ink:#fff0d6;--title-shadow:0 1px 0 #9d79554d;--title-number-radius:2px 8px 2px 8px;--title-number-edge:double;
+}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:is([data-game-code="白"],[data-game-code="SILVER_PALACE"],[data-game-code="白银之城"],:has(> [data-game-skin="SILVER_PALACE"])) .game-card-plate__glyph{width:12px;height:12px;border:0!important;clip-path:polygon(50% 0,90% 20%,90% 80%,50% 100%,10% 80%,10% 20%);background:linear-gradient(135deg,#f0e3c9,#ad8152);box-shadow:none;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:is([data-game-code="白"],[data-game-code="SILVER_PALACE"],[data-game-code="白银之城"],:has(> [data-game-skin="SILVER_PALACE"])) .game-card-plate__glyph::before{inset:2px;border:1px solid #302a29;clip-path:inherit;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:is([data-game-code="白"],[data-game-code="SILVER_PALACE"],[data-game-code="白银之城"],:has(> [data-game-skin="SILVER_PALACE"])) .game-card-plate__glyph::after{inset:4px;background:#302a29;transform:rotate(45deg);}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:is([data-game-code="白"],[data-game-code="SILVER_PALACE"],[data-game-code="白银之城"],:has(> [data-game-skin="SILVER_PALACE"])).is-collapsed::before{opacity:.23!important;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code]:has(> [data-game-skin="NEUTRAL"]){--folio-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22100%22%20viewBox%3D%220%200%20200%20100%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23a9bdd8%22%3E%3Cpath%20d%3D%22M45%2085h140V15H45zM55%2025h120v50H55zM72%2035h60m-60%2010h85m-85%2010h72m-72%2010h40%22%2F%3E%3Ccircle%20cx%3D%22163%22%20cy%3D%2262%22%20r%3D%228%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");--game-inset:#141d2d;--game-accent:#bac7e3;--game-secondary:#d5deef;--game-title:#f7f8fc;}
+/* Stable compact geometry for all games, including a newly registered game.
+   Content can grow for long titles; never truncate them to a fixed height. */
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed{box-sizing:border-box;height:auto!important;max-height:none!important;min-height:74px!important;padding:27px 12px 7px!important;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .item-head{min-height:40px;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .actions .collapse-toggle{min-width:58px!important;min-height:40px!important;white-space:nowrap!important;}
+body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code] .game-card-plate__name{min-width:0;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;}
+@media(max-width:900px){
+ body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed{min-height:80px!important;padding:27px 10px 8px!important;}
+ body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults,#versionResults) > .item[data-card-kind][data-game-code].is-collapsed .actions .collapse-toggle{min-height:44px!important;}
+ /* Keep a single sticky owner: tabs are navigation, filters stay in flow. */
+ body.command-center-page.gucc-enhanced .tab-panel>.toolbar.filter-toolbar{position:relative!important;top:auto!important;z-index:auto!important;}
+ body.command-center-page.gucc-enhanced .tab-panel :is(.filter-grid>input,.filter-grid>select,.filter-grid>button,.game-filter>select,.item[data-card-kind]){scroll-margin-block-start:76px;scroll-margin-block-end:90px;}
+ body.command-center-page.gucc-enhanced .filter-grid .filter-clear{min-height:44px!important;background:transparent!important;box-shadow:none!important;color:var(--command-muted,#b8c4e0)!important;border-color:#8994b840!important;}
+}
+
+/* Status meanings remain visible at normal phone/desktop widths, and the
+   narrowest cards preserve compact glyphs with their existing accessible names. */
+@media(min-width:361px){
+ body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults)>.item[data-card-kind][data-game-code].is-collapsed .meta .badge.status-highlight[data-status-symbol]{
+   width:auto!important;min-width:24px!important;gap:3px!important;padding:0 2px!important;
+ }
+ body.command-center-page.gucc-enhanced :is(#characterResults,#partyResults,#mechanismResults)>.item[data-card-kind][data-game-code].is-collapsed .meta .badge.status-highlight[data-status-symbol] .status-label{
+   display:inline!important;font:500 10px/1 system-ui,sans-serif!important;color:#c0c9d9!important;
+ }
+}
+@media(max-width:900px){
+ /* Expanded filters need the complete screen; do not let fixed tab chrome
+    cover fields while the user is scrolling through the expanded form. */
+ body.command-center-page.gucc-enhanced:has(.tab-panel.active .filter-mobile-toggle[aria-expanded="true"]) .tabs{position:relative!important;top:auto!important;}
+}

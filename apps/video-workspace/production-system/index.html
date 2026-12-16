@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1020">
+<title>GUCC Creator · 四大创作工作区</title>
+<link rel="icon" href="../../../assets/icons/gucc-icon.svg?v=6">
+<script src="../../../assets/access-guard.js?v=15" data-root="../../../" data-guard="true" data-creator-prompts="true"></script>
+<script src="../../../assets/creator-shared-context.js?v=2"></script>
+<link rel="stylesheet" href="./creator-os.css?v=2.1.1">
+<link rel="stylesheet" href="./creator-os-outcomes.css?v=1">
+<link rel="stylesheet" href="./creator-four-workspaces.css?v=4">
+<link rel="stylesheet" href="../../../assets/gucc-premium.css?v=4" data-gucc-premium>
+<link rel="stylesheet" href="../../../assets/gucc-chroma-v1.css?v=1" id="gucc-chroma-final" data-gucc-chroma>
+<link rel="stylesheet" href="./creator-game-hud-v1.css?v=1" data-gucc-creator-game-hud>
+<link rel="stylesheet" href="./creator-product-surface-v2.css?v=4" data-creator-product-ui>
+<script src="../../../assets/creator-project-folders.js?v=2" defer></script>
+</head>
+<body class="creator-os-page">
+<div class="cosmos-grid" aria-hidden="true"></div>
+<header class="os-topbar">
+  <a class="os-wordmark" href="../../../" aria-label="返回 GUCC 首页">
+    <span class="os-monogram">G<span class="monogram-accent">.</span></span>
+    <span class="wordmark-copy"><strong>GAMEUP</strong><small>CREATOR / OS</small></span>
+  </a>
+  <div class="topbar-center"><span class="center-line"></span><span>CREATIVE 工作区</span><span class="center-line"></span></div>
+  <div class="top-actions">
+    <span class="system-label"><span class="alive-dot"></span> CITY SIGNAL <i>/</i> CREATOR TERMINAL</span>
+    <a class="top-link" href="../legacy-prompt-studio-v6.html" target="_blank" rel="noopener">独立打开固定 Studio ↗</a>
+    <a class="top-link" href="../../publishing-console/" target="_blank" rel="noopener">独立打开发行控制台 ↗</a>
+  </div>
+</header>
+
+<div class="os-shell">
+  <aside class="os-nav">
+    <div class="nav-title"><span>工作区</span><small>01 / 04</small></div>
+    <button data-view="outcomes" class="active"><b>01</b><span>项目中枢</span><i>›</i></button>
+    <button data-view="creation"><b>02</b><span>创作工作台</span><i>›</i></button>
+    <button data-view="release"><b>03</b><span>发布与复盘</span><i>›</i></button>
+    <button data-view="knowledge"><b>04</b><span>规则与资料</span><i>›</i></button>
+    <div class="nav-spacer"></div>
+    <div class="nav-note"><strong>AI 提案 · 人类定稿</strong></div>
+  </aside>
+
+  <main class="os-main">
+    <div class="workspace-heading">
+      <div>
+        <p class="eyebrow"><a class="aura-studio-back" data-gucc-context-route href="../../../studio.html">‹ 创作工坊</a> <span class="slash">/</span> AURA STUDIO</p>
+        <h1>创作工作台 <span>STUDIO</span></h1>
+        <p class="workspace-deck">项目与视频</p>
+      </div>
+      <div data-creator-context></div>
+      <div class="heading-status">
+        <span class="status-line">保存状态</span>
+        <strong id="workspaceCloudLabel">本浏览器草稿</strong>
+        <small id="workspaceCloudNote">本浏览器草稿 · 登录后同步</small>
+      </div>
+    </div>
+
+    <p id="localSaveNotice" class="save-error" role="alert" hidden></p>
+
+    <nav id="activeProjectTabs" class="active-project-tabs" aria-label="切换进行中项目" hidden></nav>
+
+    <section id="view-outcomes" class="view active" aria-label="六项成果进度管理">
+      <div class="outcomes-intro">
+        <div><h2>项目与交付</h2></div>
+      </div>
+      <div class="outcomes-toolbar">
+        <div class="outcome-project-picker"><label>当前项目</label><div class="outcome-title-row"><strong id="outcomeProjectName" aria-live="polite">正在读取项目</strong><button type="button" id="outcomeRenameProject" class="text-action" aria-label="修改当前项目标题" title="修改项目标题" disabled>✎</button></div></div>
+        <div class="outcomes-project-meta" id="outcomeProjectMeta" aria-live="polite"></div>
+        <button class="button primary" type="button" id="outcomeNewProject">＋ 新建项目</button>
+        <details class="outcomes-more">
+          <summary aria-label="更多项目操作">更多操作 <span aria-hidden="true">⌄</span></summary>
+          <div class="outcomes-more-menu">
+            <button type="button" class="button secondary" id="boardFixedPrompt">手动选择成果 Prompt ↗</button>
+            <button type="button" class="button ghost" id="boardDynamicPrompt">高级灵活编排 ↗</button>
+            <button class="button secondary" type="button" id="outcomeFoldersBtn" data-open-project-folders disabled>本地项目目录</button>
+            <button class="button ghost" type="button" id="outcomeRefresh">刷新正式成果</button>
+          </div>
+        </details>
+      </div>
+      <div class="outcomes-video-line"><span class="micro">当前视频</span><div class="outcomes-video-tabs" id="outcomeVideoTabs" role="group" aria-label="选择视频"></div>
+        <button class="text-action" type="button" id="outcomeRenameVideo" aria-label="修改当前视频标题" title="修改当前视频标题" disabled>✎ 改名</button><button class="text-action" type="button" id="outcomeVideoStyleBtn" disabled>✦ 剪辑风格</button><button class="text-action" type="button" id="outcomeAddVideo">＋ 登记视频 ↗</button>
+      </div>
+      <section class="creator-next-panel" id="outcomeNextAction" aria-label="下一步建议" aria-live="polite">
+        <div class="creator-next-copy"><span class="micro">NEXT / CURRENT VIDEO</span><h3>正在读取项目状态</h3><p>仅以已经核验的正式成果状态提供下一步操作。</p></div>
+      </section>
+      <section class="outcomes-progress" aria-label="成果完成情况">
+        <div class="outcomes-progress-head"><div><span class="micro">DELIVERY HEALTH</span><strong id="outcomeProgressText">0 / 6 <small>已完成</small></strong></div>
+          <p id="outcomeProgressHint">只有经过真实文件核验并人工确认的正式成果才计为完成。</p></div>
+      <div id="outcomeStatusBreakdown" class="outcomes-status-breakdown" role="status" aria-live="polite"></div>
+        <div class="outcomes-meter" role="progressbar" aria-label="当前视频成果完成率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="outcomeProgressMeter"><span id="outcomeProgressFill"></span></div>
+      </section>
+      <div class="outcome-catalog-heading"><div><span class="micro">DELIVERABLES / 01—06</span><h3>六项成果</h3></div><button type="button" class="outcome-view-filter" id="outcomePendingToggle" aria-pressed="false">只看未完成</button></div>
+      <div class="outcomes-cards" id="outcomeCards"></div>
+      <section class="portfolio-section" aria-label="所有创作项目"><div class="portfolio-heading"><span class="micro">PROJECT PORTFOLIO</span><strong>其他项目</strong><span id="portfolioStatus" class="portfolio-status"></span></div><div id="projectPortfolio" class="portfolio-grid"></div></section>
+      <p class="outcomes-footnote">此处只展示正式成果记录，不把 Prompt 完成当作成果验收；人工确认及文件验证仍采用原有流程。</p>
+      <details id="projectRegistryDetails" class="portfolio-registry">
+        <summary><span>项目档案与高级管理</span><small>搜索、编辑、完成、归档、恢复及历史资料</small></summary>
+    <div id="view-projects" class="project-registry-inner">
+      <a class="top-link" href="./legacy-v1.html">兼容版 Production ↗</a><div class="section-head"><span class="micro">PROJECT REGISTRY</span><h2>项目总览</h2><p>正式项目身份来自 creator_projects，详细制作资料同步到关联表。默认聚焦进行中；已完成、已归档及已弃置项目仅在此管理。</p></div>
+      <div class="project-management-bar">
+        <input id="projectSearch" type="search" placeholder="搜索项目名称、游戏、版本…" aria-label="搜索项目">
+        <select id="projectArchiveFilter" aria-label="项目显示范围"><option value="active">进行中</option><option value="completed">已完成</option><option value="archived">已归档</option><option value="all">全部（不含已弃置）</option><option value="trash">已弃置</option><option value="history">历史项目</option></select>
+        <button id="archiveProjectFoldersBtn" type="button" class="button ghost" data-open-project-folders disabled>▣ 本地目录</button>
+        <button id="editProjectArchiveBtn" type="button" class="button ghost">编辑项目资料</button>
+        <button id="completeCurrentProject" type="button" class="button secondary">标记已完成</button>
+        <button id="archiveCurrentProject" type="button" class="button ghost">归档项目</button>
+        <button id="deleteCurrentProject" type="button" class="button danger">弃置项目</button>
+      </div>
+      <p id="projectCounts" class="project-counts" aria-live="polite"></p>
+      <div id="projectCards" class="project-cards"></div>
+      <section class="panel">
+        <div class="panel-head"><h3>当前项目 Artifact</h3><div class="button-row"><button class="button ghost" data-artifact="brief">PROJECT_BRIEF</button><button class="button ghost" data-artifact="contract">VIDEO_CONTRACT</button><button class="button ghost" data-artifact="workflow">PROJECT_WORKFLOW</button><button class="button ghost" data-artifact="flow">PROJECT_PROMPT_FLOW</button><button class="button ghost" data-artifact="task">CURRENT_TASK</button></div></div>
+        <pre id="artifactPreview" class="artifact-preview"></pre>
+      </section>
+      <section class="panel">
+        <details><summary>成熟 Prompt 方法继承记录（历史参考）</summary><div id="migrationTable"></div></details>
+      </section>
+    </div>
+      </details>
+    </section>
+
+    <section id="view-creation" class="view" aria-label="创作工作台">
+      <div class="studio-mode-header">
+        <div class="section-head creator-unified-head"><h2>制作当前成果</h2></div>
+        <div class="creation-switch" role="group" aria-label="选择创作方式">
+          <button type="button" data-creation-mode="fixed" class="active" aria-pressed="true"><strong>成果制作</strong></button>
+          <button type="button" data-creation-mode="dynamic" aria-pressed="false"><strong>高级编排</strong></button>
+        </div>
+      </div>
+      <details id="creatorLearningReuse" class="panel" style="margin-bottom:12px;min-width:0"></details>
+      <div class="creation-pane active" data-creation-pane="fixed">
+        <div class="frame-heading"><p>选择六项成果并复制 Prompt。实际成果完成后回到项目中枢验收。</p><a data-gucc-context-route href="../legacy-prompt-studio-v6.html" target="_blank" rel="noopener">全屏打开 ↗</a></div>
+        <iframe id="fixedStudioFrame" class="gucc-embed" title="固定成果 Prompt Studio" src="../legacy-prompt-studio-v6.html?embedded=1" loading="lazy"></iframe>
+      </div>
+      <div class="creation-pane" data-creation-pane="dynamic">
+        <div class="frame-heading"><p>保留原动态 Prompt 的完整执行和回退逻辑。状态与文件验收由项目中枢独立管理。</p></div>
+        <div id="view-system" class="creation-internal">
+      <div data-creator-outcomes></div>
+      <div class="hero-grid">
+        <article class="panel current-task-panel">
+          <div class="mission-line"><span class="live-indicator"></span><span>当前制作任务</span><span class="mission-line-right" id="currentTaskId">—</span></div>
+          <div class="task-main">
+            <p class="task-eyebrow">下一步，做这件事</p>
+            <h2 id="currentTaskName">—</h2>
+            <p id="currentTaskReason" class="lead"></p>
+          </div>
+          <div class="task-runtime">
+            <span class="runtime-unit"><span>执行环境</span><strong id="currentExecutor" class="executor-badge">—</strong></span>
+            <span class="runtime-sep"></span>
+            <span class="runtime-unit"><span>质量核验</span><strong id="currentQc">—</strong></span>
+            <span class="runtime-sep"></span>
+            <span class="runtime-unit"><span>审核方式</span><strong id="currentReview">—</strong></span>
+          </div>
+          <p id="currentEvidence" class="evidence-line">回执、文件、质量检查与人工批准分别记录。</p>
+          <div class="prompt-actions">
+            <button class="button primary mission-cta" id="copyCurrentPrompt"><span aria-hidden="true">⌁</span> 复制当前 Prompt <span class="cta-arrow">↗</span></button>
+            <button class="button secondary" id="applyResultBtn">导入 AI 执行结果 <span aria-hidden="true">↗</span></button>
+            <button type="button" class="button ghost rewind-task-btn" id="rewindTaskBtn" title="撤回上一步的已导入结果，重新提交">← 返回上一步</button>
+          </div>
+          <div id="dynamicCoverAssist" class="creator-cover-assist" data-visible="false"><div><strong>需要精细制作封面？</strong><p>默认先用当前 AI Prompt 完成三比例封面。需要手动控制排版、裁切与细节时，再打开高级封面编辑器。</p></div><a href="../../cover-generator/" target="_blank" rel="noopener">高级封面制作 ↗</a></div>
+          <details class="task-details">
+            <summary>查看所需输入、预期产物及完整 Prompt <span aria-hidden="true">⌄</span></summary>
+            <div class="io-grid">
+              <div><span>所需输入</span><div id="currentInputs"></div></div>
+              <div><span>预期产物</span><div id="currentOutputs"></div></div>
+            </div>
+            <pre id="currentPrompt" class="prompt-box"></pre>
+          </details>
+          <details class="task-advanced">
+            <summary>手动状态操作 <span aria-hidden="true">⌄</span></summary>
+            <p>仅在实际完成并核验后确认。锁定类任务仍需真实人工批准。</p>
+            <div class="human-evidence"><label><input id="fileEvidenceCheck" type="checkbox"> 我已打开真实输出文件并确认版本</label><label><input id="qualityEvidenceCheck" type="checkbox"> 我已完成质量检查，结果通过</label><small>仅用于人工核验记录；不会自动扫描文件或建立云端 Lock。</small></div>
+            <div class="manual-controls">
+              <button class="button ghost" id="markDoneBtn">确认完成 / 条件满足</button>
+              <button class="button ghost" id="skipTaskBtn">条件不适用 · 跳过</button>
+            </div>
+          </details>
+          <div class="mission-bottom"><span>GUCC / EXECUTION CONTROL</span><span>INTEGRITY FIRST <span class="mini-star">✦</span></span></div>
+        </article>
+        <aside class="panel project-summary">
+          <div class="summary-top"><span class="micro">项目资料</span><button id="editProjectBtn" type="button" class="dossier-edit" aria-label="编辑当前项目资料" title="修改标题、想法与项目基本信息"><span aria-hidden="true">✎</span> 编辑资料</button></div>
+          <h3 id="projectName">—</h3>
+          <a id="projectResearchReferences" href="../../research-reference/" hidden target="_blank" rel="noopener">关联研究资料 ↗</a>
+          <p class="project-caption">共享研究只做一次。每条视频独立制作、核验与批准。</p>
+          <p id="projectIdeaPreview" class="project-idea-preview" hidden></p>
+          <div id="projectMeta" class="meta-stack"></div>
+          <div class="summary-actions">
+            <button class="text-action" id="copyContractBtn">项目约定 <span aria-hidden="true">↗</span></button>
+            <button class="text-action" id="copyWorkflowBtn">制作路线 <span aria-hidden="true">↗</span></button>
+          </div>
+        </aside>
+      </div>
+
+      <section class="video-workbench" aria-label="视频分支"><div class="branch-title"><strong>本项目视频</strong><button type="button" id="addVideoBtn" class="text-action">＋ 登记视频</button></div><div id="videoBranches" class="branch-list"></div><button class="text-action" id="clearBranchFilter" type="button" hidden>查看全部视频与共享任务</button></section>
+      <details class="atelier-project-tools"><summary>项目设置与备份</summary>    <section class="project-bar">
+      <div class="project-switcher">
+        <span class="micro">当前项目</span>
+        <select id="projectSelect" aria-label="当前项目"></select>
+      </div>
+      <div class="project-actions">
+        <div class="cloud-actions"><span id="cloudSyncStatus" data-state="idle">检查云端连接…</span><button class="button ghost" id="cloudSyncNow" type="button" title="用 Supabase 登录状态检查项目云同步">↻ 云端同步</button><a class="cloud-login" href="../../command-center/" title="在 GUCC 中登录 Supabase 账户">账户 ↗</a></div>
+        <button type="button" class="button ghost edit-project-top" id="editProjectTopBtn">✎ 编辑项目</button>
+        <button class="button primary" id="newProjectBtn"><span aria-hidden="true">＋</span> 新建项目</button>
+        <div class="project-file-actions">
+
+          <button class="button ghost" id="importBtn">导入</button>
+          <button class="button ghost" id="exportBtn">备份</button>
+        </div>
+        <input id="importFile" type="file" accept=".json,application/json" hidden>
+      </div>
+    </section>
+
+</details>
+      <details class="support-workbench"><summary>项目编排与辅助工具 <small>修改路线 · 本地素材 · 封面与发布</small></summary>
+      <section class="launch-dock">
+        <div class="dock-heading"><span class="micro">QUICK 工作区</span><h2>从想法到执行</h2></div>
+        <div class="dock-grid">
+          <article class="dock-item">
+            <div class="dock-number">A</div>
+            <div><h3>提出新选题</h3><p>从自然语言开始。受众、研究、制作路线交给 AI。</p></div>
+            <button class="dock-button" id="newProjectShortcut" aria-label="新建项目">↗</button>
+          </article>
+          <article class="dock-item">
+            <div class="dock-number">B</div>
+            <div><h3>生成项目执行流</h3><p>让 AI 编排完整执行路线，保留成熟创作规则。</p></div>
+            <div class="dock-item-actions"><button class="dock-button" id="copyBuildFlowPrompt" aria-label="复制 AI 编排 Prompt" title="推荐：让 Chat 或 Work 按项目事实编译">↗</button><button class="text-action" id="buildFlowBtn" title="仅本地生成结构模板，不运行研究">本地结构草案</button></div>
+          </article>
+          <article class="dock-item">
+            <div class="dock-number">C</div>
+            <div><h3>调整制作路线</h3><p>新资料或条件变化，只修改受影响的节点。</p></div>
+            <button class="dock-button" id="copyUpdateFlowPrompt" aria-label="复制更新 Prompt">↗</button>
+          </article>
+        </div>
+        <details class="quick-idea">
+          <summary>快速为一句想法生成 Project Builder Prompt <span aria-hidden="true">⌄</span></summary>
+          <div><textarea id="ideaInput" rows="3" placeholder="用一句话描述你想做的视频……"></textarea><button class="button secondary" id="createPromptBtn">复制立项 Prompt</button></div>
+        </details>
+      </section>
+
+      <section class="production-tools">
+        <div class="dock-heading"><span class="micro">SPECIALIZED TOOLS</span><h2>素材与制作工具</h2></div>
+        <div class="tool-links">
+          <a class="tool-link" href="../../cover-generator/"><span class="tool-code">CG</span><strong>封面编辑器</strong><small>可选独立制图工具 · 不会自动改动项目 Lock</small><span>↗</span></a>
+          <a class="tool-link" href="../../publishing-console/"><span class="tool-code">PUB</span><strong>发布控制台</strong><small>平台字段与发布复盘工具 · 发布仍需要实际确认</small><span>↗</span></a>
+        </div>
+        <p class="tool-warning">策划、研究、文案、制作节点统一在当前 Prompt Flow；封面与投稿两个独立工具按需使用，不会自动执行后续步骤。</p>
+      </section>
+      <section class="panel local-folder-panel">
+        <div class="panel-head">
+          <div><span class="micro">本机素材</span><h2>本地项目工作目录 <span class="local-only-stamp">仅本机</span></h2>
+          <p>按项目选择本机文件夹，读取目录与文件名生成 文件树快照；不打开素材内容，也不上传文件或绝对路径。</p></div>
+          <div class="button-row folder-toolbar"><button type="button" class="button secondary" id="chooseProjectFolder">▣ 选择工作文件夹</button><button type="button" class="button ghost" id="rescanProjectFolder">↻ 更新结构</button></div>
+        </div>
+        <input id="folderInputFallback" type="file" webkitdirectory multiple hidden>
+        <div class="folder-control">
+          <div><span class="micro">目录授权</span><strong id="folderSelectionStatus">尚未选择本地工作目录</strong></div>
+          <label>本机绝对路径（可选，仅保存在此浏览器）<input id="folderRootPath" type="text" autocomplete="off" placeholder="例如 C:\GameUp\绝区零3.3\视频名称"></label>
+        </div>
+        <details class="folder-tree-details"><summary>查看当前文件树 <span>⌄</span></summary><pre id="folderTreePreview" class="folder-tree-preview"></pre></details>
+        <div class="folder-footer"><span>无文件上传 · 文件夹授权只属于当前设备</span><button type="button" class="button primary" id="copyFolderOrganizePrompt">复制本地整理 Prompt ↗</button></div>
+      </section>
+
+      </details>
+      <section class="panel flow-panel">
+        <div class="panel-head">
+          <div><span class="micro">EXECUTION ROUTE</span><h2>制作路线 <span id="flowNodeCount" class="node-count"></span></h2><p>首页只展示近期节点；完整执行流及分支在此展开。</p></div>
+          <div class="flow-head-actions"><span id="flowRevision" class="pill"></span><button class="button ghost" id="toggleFlowBtn" aria-expanded="false">展开全部 <span aria-hidden="true">⌄</span></button></div>
+        </div>
+        <div id="flowList" class="flow-list"></div>
+      </section>
+
+      <details class="panel lifecycle-details">
+        <summary><span><span class="micro">PRODUCTION MAP</span><strong>01～07 制作生命周期</strong></span><span class="lifecycle-hint">查看宏观流程 · 不决定 Prompt 执行顺序 <span aria-hidden="true">⌄</span></span></summary>
+        <div id="productionMap" class="production-map"></div>
+      </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-release" class="view" aria-label="发布与复盘">
+      <div class="section-head"><span class="micro">DISTRIBUTION / ANALYTICS</span><h2>发布与复盘</h2><p>六平台发布单、发布前检查、逐平台执行与数据复盘。原发布控制台的数据和历史全部保留。</p></div>
+      <details id="creatorLearningReview" class="panel" style="margin-bottom:12px;min-width:0"></details>
+      <div class="frame-heading"><a href="../../action-hub/?action=creator.publish" target="_blank" rel="noopener">运营快捷入口 ↗</a><p>直接在这里准备与复盘；需要更大空间时可以全屏打开，编辑数据保持一致。</p><a data-gucc-context-route href="../../publishing-console/" target="_blank" rel="noopener">全屏打开 ↗</a></div>
+      <p id="releaseIdentityGate" class="panel" hidden>请先选择本项目下的具体视频，再编辑对应的发布单。 <button type="button" id="releaseChooseVideo" class="button secondary">选择视频</button></p>
+      <iframe id="publishConsoleFrame" class="gucc-embed" title="GUCC 发布与复盘控制台" src="../../publishing-console/?embedded=1" loading="lazy"></iframe>
+    </section>
+
+    <section id="view-knowledge" class="view" aria-label="规则与资料">
+      <div class="section-head"><span class="micro">REFERENCE / GOVERNANCE</span><h2>规则与资料</h2><p>创作规则、方法库与公共资料统一归档，按照需要切换查看，便于后续维护。</p></div>
+      <div class="reference-switch" role="group" aria-label="规则与资料分类">
+        <button type="button" data-reference="core" class="active" aria-pressed="true">创作规则与防错</button>
+        <button type="button" data-reference="capabilities" aria-pressed="false">能力方法库</button>
+        <button type="button" data-reference="libraries" aria-pressed="false">共享资料与数据</button>
+      </div>
+    <section id="view-core" class="reference-pane active">
+      <article class="panel" id="creatorGovernancePortal">
+        <div class="panel-head"><div><span class="micro">CANONICAL / AI GOVERNANCE</span><h3>统一 AI 创作规范</h3></div><span class="pill">2026-11-10</span></div>
+        <p>长期硬规则、防错、全部能力方法、六成果与固定分步 Prompt 已归入同一规则中心。下面的规则卡片与方法库保留确定性的运行约束；复制规范读取云端原文，复制任务 Prompt 时附加当前正式创作表达偏好。</p>
+        <p><a href="../creator-governance/CREATOR_RULEBOOK.md" target="_blank" rel="noopener">完整核心规范 ↗</a> · <a href="../creator-governance/CAPABILITY_RULES.md" target="_blank" rel="noopener">44 项能力细则 ↗</a> · <a href="../creator-governance/TASK_RULES.md" target="_blank" rel="noopener">任务详细要求 ↗</a> · <a href="../creator-governance/MIGRATION_MANIFEST.md" target="_blank" rel="noopener">无损迁移记录 ↗</a></p>
+        <p><a href="../../content-control/?key=creator.rulebook" target="_blank" rel="noopener">云端创作规范原文及版本 ↗</a> · <a href="../../content-control/?key=creator.expression" target="_blank" rel="noopener">创作表达偏好 ↗</a> · <a href="../../intelligence/?cap=creator.topic" target="_blank" rel="noopener">新版选题研究 ↗</a></p>
+        <div class="panel-actions"><button id="copyCreatorRulebook" type="button" class="button secondary">复制 AI 核心规范</button><button id="copyCreatorFullGovernance" type="button" class="button primary">复制 AI 全部规范（含任务细则）</button></div>
+        <p class="subtitle">复制后可给 ChatGPT、Work 或 Codex 当前任务使用。历史规则冲突已保留，尚未代替你裁决。</p>
+      </article>
+      <details class="governance-detail-drawer">
+        <summary><span class="governance-drawer-icon" aria-hidden="true">▤</span><span><strong>详细准则与防错手册</strong><small>9 组核心规则 · 53 条防错准则 · 自主等级与关键阻断</small></span><span class="governance-drawer-arrow" aria-hidden="true">⌄</span></summary>
+        <div class="governance-detail-body">
+      <div class="section-head"><span class="micro">00</span><h2>Core Rules & Failure Prevention</h2><p>长期规则稳定，Workflow 动态。只有真正会制造虚假产物的缺失才 HARD STOP。</p></div>
+      <div id="autonomyGrid" class="card-grid"></div>
+      <div id="coreRuleGrid" class="rule-grid"></div>
+      <section class="panel"><div class="panel-head"><h3>Hard Stop</h3><span class="danger-pill">ONLY WHEN TRUTH BREAKS</span></div><div id="hardStopList"></div></section>
+      <section class="panel"><div class="panel-head"><h3>Failure Prevention Library</h3><span class="pill">从旧 Prompt 踩坑迁移</span></div><div id="failureList" class="failure-list"></div></section>
+        </div>
+      </details>
+    </section>
+
+    <section id="view-capabilities" class="reference-pane">
+      <div class="section-head"><span class="micro">02</span><h2>Capability Library</h2><p>能力没有固定顺序。每个模块保留成熟 Prompt DNA、Guardrail、Quality Gate、Executor 与 Chat Fallback。</p></div>
+      <div class="filters"><input id="capSearch" type="search" placeholder="搜索 Capability / 旧 Prompt 编号…"><select id="capDomain"></select></div>
+      <div id="capabilityGrid" class="capability-grid"></div>
+    </section>
+
+    <section id="view-libraries" class="reference-pane">
+      <div class="section-head"><span class="micro">03</span><h2>Global Libraries</h2><p>复用现有 Creator 数据层，不新建重复数据库。</p></div>
+      <div class="library-grid">
+        <article class="panel"><h3>Research Source Library</h3><p>复用 <code>creator_research_sources</code>：官方来源、版本语境、检查时间与事实快照。</p></article>
+        <article class="panel"><h3>Asset Library</h3><p>复用 <code>creator_assets</code> + <code>creator_project_files</code>：ASSET_ID、路径、权限、scope 与文件状态。</p></article>
+        <article class="panel"><h3>Project / Locks</h3><p>复用 <code>creator_projects</code>、Language Track / Visual Master / Variant 与现有 Human Lock。</p></article>
+        <article class="panel"><h3>Platform Rules</h3><p>复用 Publishing Console；发布时仍需实时核验平台字段、版权与 AI 披露。</p><a href="../../publishing-console/">打开投稿控制台 →</a></article>
+        <article class="panel"><h3>Analytics / Learning</h3><p>复用 publication / metric snapshot / performance report / learning proposal 结构。</p></article>
+        <article class="panel"><h3>云端项目身份</h3><p>Creator Project 以 <code>creator_projects</code> 作为正式身份；详细制作中枢状态使用关联的 Creator OS 快照表。素材本体保存在本地。</p></article>
+      </div>
+    </section>
+    </section>
+
+
+  </main>
+</div>
+
+
+<dialog id="videoStyleDialog" aria-label="本视频视觉与剪辑风格">
+  <form id="videoStyleForm" class="dialog-card">
+    <div class="panel-head"><div><span class="micro">VIDEO DIRECTION</span><h2>本视频的剪辑风格</h2></div><button type="button" data-close-video-style class="icon-button" aria-label="关闭">×</button></div>
+    <p id="videoStyleContext">仅对当前选中视频生效。会传入后续 Creator OS 视频相关 Prompt；不会修改已锁稿、已有画面或声音。</p>
+    <label>视觉与镜头语言<textarea name="visualStyle" rows="5" maxlength="800" placeholder="例如：好莱坞人物悬疑预告片 × 高级剧情纪录片；克制的电影转场、压迫感到释然，保留角色真实性，不随机拼PV。"></textarea></label>
+    <p class="subtitle">可留空恢复默认。风格描述是可调整制作偏好，不影响六项成果的正式完成状态。</p>
+    <footer><button type="button" data-close-video-style class="button ghost">取消</button><button type="submit" class="button primary">保存此视频风格</button></footer>
+  </form>
+</dialog>
+<dialog id="addVideoDialog" aria-label="登记正式视频身份"><form id="addVideoForm" class="dialog-card"><div class="panel-head"><h2>登记本项目的视频</h2><button type="button" data-close-video class="icon-button">×</button></div><p>只有在本项目确实需要一条独立视频时才登记。旧项目可使用现有任务分支 ID；已完成的任务、脚本与 Lock 不会被重置。</p><label>视频名称<input name="videoName" required maxlength="100" placeholder="例：菲欧妮机制解析"></label><label>视频标识（选填）<input name="videoId" pattern="[A-Za-z][A-Za-z0-9_-]{0,30}" maxlength="31" placeholder="例：FIONI；留空自动生成"></label><footer><button type="button" data-close-video class="button ghost">取消</button><button type="submit" class="button primary">登记并保留原进度</button></footer></form></dialog>
+<dialog id="nodeDialog">
+  <div class="dialog-card">
+    <div class="panel-head"><div><span class="micro">PROMPT FLOW / NODE P审核方式</span><h2 id="nodePreviewTitle">节点详情</h2></div><button type="button" id="closeNodeDialog" class="icon-button" aria-label="关闭">×</button></div>
+    <p id="nodePreviewMeta"></p>
+    <pre id="nodePreview" class="artifact-preview"></pre>
+    <footer><button type="button" class="button primary" id="copyNodePrompt">复制此节点 Prompt ↗</button></footer>
+  </div>
+</dialog>
+
+<dialog id="resultDialog">
+  <form method="dialog" class="dialog-card">
+    <div class="panel-head"><div><span class="micro">APPLY NODE RESULT</span><h2>导入当前任务回执</h2></div><button value="cancel" class="icon-button">×</button></div>
+    <p>立项时可直接粘贴 VIDEO_CONTRACT JSON；编排后粘贴 GUCC_FLOW_RESULT；正常任务导入当前任务回执。回执登记执行结果；它不能证明真实文件存在或质量通过。先在本浏览器保存，云同步成功后另有状态提示。</p>
+    <textarea id="resultInput" rows="16" placeholder="粘贴 AI 返回的完整 JSON 或带 JSON 代码块的回执"></textarea>
+    <footer><button value="cancel" class="button ghost">取消</button><button id="applyResultConfirm" value="default" class="button primary">核对并导入</button></footer>
+  </form>
+</dialog>
+
+<dialog id="createDialog">
+  <form id="createProjectForm" class="dialog-card">
+    <div class="panel-head"><div><span class="micro">CREATE PROJECT</span><h2>建立项目草案</h2></div><button type="button" data-close-create class="icon-button" aria-label="关闭">×</button></div>
+    <p>写一句视频想法即可。推荐「六项核心成果」，研究、审核与设计由 AI 在成果任务内部完成。原有详细编排仍可选择。</p>
+    <label>项目名称（选填；留空自动生成）<input name="name" maxlength="160" placeholder="输入你希望显示的项目标题"></label><label for="projectIdea">视频想法（必填，仅作为创作输入）<textarea id="projectIdea" name="idea" rows="6" required placeholder="比如：想做一期绝区零新角色的抽取决策，但不想做重复的常规攻略；希望找到玩家最关心的争议点……"></textarea></label>
+    <div class="form-grid"><label>游戏（可选）<input name="game"></label><label>区服（可选）<input name="server"></label><label>版本（可选）<input name="version"></label><label>类型（可选）<select name="productType"><option value="" selected>交给 AI 判断</option><option value="preview">前瞻解析</option><option value="guide">正式攻略</option><option value="rerun">复刻重评</option><option value="mechanism">机制专题</option><option value="decision">抽卡/决策</option><option value="rotation">实战/排轴</option><option value="story">人物/剧情</option><option value="creative">创意内容</option></select></label></div>
+    <label>制作路线 <select name="workflowMode"><option value="six" selected>六项核心成果（推荐）</option><option value="legacy">详细编排（旧版高级模式）</option></select></label>
+    <footer><button type="button" data-close-create class="button ghost">取消</button><button type="submit" id="saveDraftProject" class="button primary">创建项目并复制首项 Prompt</button></footer>
+  </form>
+</dialog>
+
+<dialog id="renameVideoDialog" aria-label="修改视频标题"><form id="renameVideoForm" class="dialog-card"><div class="panel-head"><h2>修改视频标题</h2><button type="button" data-close-rename-video class="icon-button" aria-label="关闭">×</button></div><p>仅修改显示名称，视频 ID、成果、制作记录、文件路径和锁定状态保持原样。</p><label>视频标题<input id="renameVideoName" name="name" maxlength="240" required></label><footer><button type="button" data-close-rename-video class="button ghost">取消</button><button type="submit" class="button primary">保存修改</button></footer></form></dialog>
+<dialog id="editProjectDialog" aria-label="编辑项目资料">
+  <form id="editProjectForm" class="dialog-card">
+    <div class="panel-head">
+      <div><span class="micro">PROJECT / EDIT</span><h2>编辑项目资料</h2></div>
+      <button type="button" data-close-edit class="icon-button" aria-label="关闭编辑窗口">×</button>
+    </div>
+    <p>直接修改已保存的资料，点击保存后同步到当前项目。不会更换项目 ID、清空制作进度或自动重写已确认的研究与 Prompt。</p>
+    <label for="editProjectName">项目名称 <input id="editProjectName" name="name" required maxlength="160" placeholder="例如：绝区零3.3 菲欧妮与赛维里安前瞻解析"></label>
+    <label for="editProjectIdea">视频想法 / 原始需求 <textarea id="editProjectIdea" name="idea" rows="6" placeholder="随时补充创作目标、视频切入点和限制条件……"></textarea></label>
+    <div class="form-grid">
+      <label>游戏 <input id="editProjectGame" name="game" maxlength="150"></label>
+      <label>区服 <input id="editProjectServer" name="server"></label>
+      <label>版本 <input id="editProjectVersion" name="version"></label>
+      <label>内容类型
+        <select id="editProjectType" name="productType">
+          <option value="UNKNOWN">交给 AI 判断 / 未定</option>
+          <option value="preview">前瞻解析</option><option value="guide">正式攻略</option>
+          <option value="rerun">复刻重评</option><option value="mechanism">机制专题</option>
+          <option value="decision">抽卡/决策</option><option value="rotation">实战/排轴</option>
+          <option value="story">人物/剧情</option><option value="creative">创意内容</option>
+        </select>
+      </label>
+    </div>
+    <p id="editProjectNotice" class="edit-project-notice" role="status"></p>
+    <footer>
+      <button type="button" data-close-edit class="button ghost">取消</button>
+      <button type="submit" id="editProjectSaveBtn" class="button primary">保存修改</button>
+    </footer>
+  </form>
+</dialog>
+
+<dialog id="rewindDialog" aria-label="确认返回上一步">
+  <div class="dialog-card">
+    <div class="panel-head">
+      <div><span class="micro">WORKFLOW / REWIND</span><h2>返回上一步</h2></div>
+      <button type="button" data-close-rewind class="icon-button" aria-label="关闭返回操作">×</button>
+    </div>
+    <h3 id="rewindTarget" class="rewind-target"></h3>
+    <p id="rewindDescription" class="rewind-description"></p>
+    <p class="rewind-caution">返回后可以重新复制对应 Prompt、重新导入 AI 结果。项目身份、原始想法与本地素材不会被删除。已撤回回执保留在项目修订记录中，不再作为有效结果。云端同步使用版本号避免静默覆盖。</p>
+    <footer>
+      <button type="button" data-close-rewind class="button ghost">取消</button>
+      <button type="button" id="confirmRewindBtn" class="button secondary">确认返回并重新提交</button>
+    </footer>
+  </div>
+</dialog>
+
+<dialog id="cloudConflictDialog" aria-label="云端同步冲突">
+  <div class="dialog-card">
+    <div class="panel-head"><div><span class="micro">REVISION / CONFLICT</span><h2>项目版本冲突</h2></div></div>
+    <p><strong id="cloudConflictProject"></strong></p><p id="cloudConflictInfo"></p>
+    <p>请选择保留本机或云端项目快照。选择会更新整个项目的 Prompt Flow 和进度；另一端版本会同时保存在可导出的冲突历史中；素材本体不会被改动。</p>
+    <footer><button class="button ghost" type="button" data-cloud-choice="later">稍后处理</button><button class="button secondary" type="button" data-cloud-choice="remote">保留云端</button><button class="button primary" type="button" data-cloud-choice="local">保留本机并上传</button></footer>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="../creator-governance/creator-governance-runtime.js?v=20261110"></script>
+<script src="./core-rules.js?v=2.2.1"></script>
+<script src="./failure-prevention.js?v=2.0.1"></script>
+<script src="./capability-library.js?v=2.2.2"></script>
+<script src="../creator-six-deliverables.js?v=1.0.3"></script>
+<script src="./orchestrator.js?v=2.3.1"></script>
+<script src="./creator-os-handoff.js?v=1"></script>
+<script src="./creator-os-storage.js?v=1"></script>
+<script src="./creator-os-validation.js?v=1"></script>
+<script src="./creator-os-step-history.js?v=2"></script>
+<script src="./creator-os-outcomes.js?v=3"></script>
+<script src="./creator-os-app.js?v=4.0.8"></script>
+<script type="module" src="./creator-os-cloud.mjs?v=4"></script>
+<script type="module" src="./creator-os-local-folder.mjs?v=1"></script>
+<script type="module" src="../../../assets/creator-shared-context-ui.mjs?v=7"></script>
+<script type="module" src="./creator-learning-loop.mjs?v=1"></script>
+</body>
+</html>

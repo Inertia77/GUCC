@@ -1,0 +1,4 @@
+export const uuid=v=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
+export const entityType=v=>['character','party','mechanism','version','discovery'].includes(v);
+export function payload(entity,project,resource,type='character'){if(!entityType(type)||!uuid(entity)||!project?.id||!Number.isSafeInteger(project.revision)||project.revision<1||!uuid(resource?.id))throw Error('研究对象、项目版本或资料身份无效');return {entity_type:type,entity_id:entity,project_id:project.id,expected_revision:project.revision,resource_id:resource.id};}
+export function confirmed(rows,result,p){return Array.isArray(rows)&&result?.project_id===p.project_id&&rows.some(r=>r.id===result.id&&r.key==='nexus:'+(p.entity_type||'character')+':'+(p.entity_id||p.character_id)+':'+p.resource_id&&r.revalidation_required===true);}

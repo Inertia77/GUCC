@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0e1020">
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GUCC" />
+  <meta http-equiv="Cache-Control" content="no-store" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>GUCC AURA · 首页</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/gucc-icon.svg?v=6" />
+  <link rel="apple-touch-icon" href="./assets/icons/gucc-icon-192.png?v=3" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./assets/pwa-install.css?v=1" />
+  <link rel="stylesheet" href="./assets/creator-portal-dashboard.css?v=3" />
+  <link rel="stylesheet" href="./assets/gucc-shell-nav-v2.css?v=6" data-gucc-shell-nav-v2 />
+  <script src="./assets/access-guard.js?v=15" data-root="./"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070a10;
+      --panel: rgba(13, 18, 30, .88);
+      --panel2: rgba(18, 25, 39, .92);
+      --line: rgba(255, 255, 255, .115);
+      --text: #f3f7ff;
+      --muted: #9eaabd;
+      --dim: #6f8095;
+      --mint: #78ffba;
+      --cyan: #74f3ff;
+      --violet: #9da9ff;
+      --pink: #ff5da8;
+      --amber: #ffd166;
+      --radius: 22px;
+      --shadow: 0 18px 56px rgba(0, 0, 0, .32);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { min-height: 100%; background: var(--bg); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at 12% 4%, rgba(116, 243, 255, .16), transparent 35vw),
+        radial-gradient(circle at 92% 16%, rgba(255, 93, 168, .12), transparent 34vw),
+        radial-gradient(circle at 60% 100%, rgba(120, 255, 186, .10), transparent 42vw),
+        linear-gradient(155deg, #060912 0%, #0a0e18 56%, #071113 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .18;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 56px 56px;
+    }
+
+    a, button, input { font: inherit; }
+    a, button { -webkit-tap-highlight-color: transparent; }
+    button { cursor: pointer; }
+
+    .gate {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .gate-card {
+      width: min(440px, 100%);
+      padding: 24px;
+      border: 1px solid rgba(116,243,255,.28);
+      border-radius: 28px;
+      background: rgba(8, 13, 23, .92);
+      box-shadow: 0 28px 90px rgba(0,0,0,.48);
+      backdrop-filter: blur(22px);
+    }
+
+    .gate-brand, .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .gate-brand img { width: 48px; height: 48px; }
+    .gate-brand strong { display: block; font-size: 18px; }
+    .gate-brand span { display: block; margin-top: 3px; color: var(--dim); font-size: 11px; }
+    .gate-card > p { margin: 20px 0 0; color: var(--muted); line-height: 1.7; font-size: 13px; }
+    .gate-form { display: grid; gap: 10px; margin-top: 18px; }
+    .gate-form input {
+      width: 100%; min-height: 48px; padding: 0 14px;
+      border: 1px solid var(--line); border-radius: 14px;
+      outline: none; background: rgba(2,6,12,.75); color: var(--text);
+    }
+    .gate-form input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(116,243,255,.10); }
+    .primary-btn, .lock-btn, .install-btn {
+      min-height: 46px; padding: 0 15px; border-radius: 13px; font-weight: 900;
+    }
+    .primary-btn { border: 0; color: #06110f; background: linear-gradient(135deg, var(--mint), var(--cyan)); }
+    .lock-btn, .install-btn { border: 1px solid var(--line); color: var(--text); background: rgba(255,255,255,.055); }
+    .gate-error { min-height: 18px; margin: 0 !important; color: #ffb8d3 !important; font-size: 12px !important; }
+
+    .is-locked .portal { display: none; }
+
+    .portal {
+      width: min(1120px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: max(12px, env(safe-area-inset-top)) 0 calc(104px + env(safe-area-inset-bottom));
+      position: relative;
+      z-index: 1;
+    }
+
+    .topbar {
+      position: sticky;
+      top: max(7px, env(safe-area-inset-top));
+      z-index: 20;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 9px 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(7, 10, 16, .82);
+      box-shadow: 0 12px 36px rgba(0,0,0,.26);
+      backdrop-filter: blur(22px);
+    }
+
+    .brand { min-width: 0; color: inherit; text-decoration: none; }
+    .brand img { width: 39px; height: 39px; flex: 0 0 auto; }
+    .brand strong { display: block; font-size: 15px; line-height: 1; }
+    .brand small { display: block; margin-top: 4px; color: var(--dim); font-size: 10px; }
+    .top-actions { display: flex; gap: 7px; }
+    .top-actions button { min-height: 40px; padding-inline: 12px; font-size: 12px; }
+
+    .intro {
+      margin-top: 12px;
+      padding: 18px 18px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        radial-gradient(circle at 100% 0%, rgba(116,243,255,.09), transparent 40%),
+        linear-gradient(145deg, rgba(255,255,255,.07), rgba(8,13,23,.82));
+      box-shadow: var(--shadow);
+    }
+
+    .eyebrow {
+      margin: 0;
+      color: var(--cyan);
+      font-size: 10px;
+      font-weight: 950;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+
+    .intro h1 {
+      margin: 7px 0 0;
+      font-size: clamp(34px, 8vw, 58px);
+      line-height: .95;
+      letter-spacing: -.05em;
+    }
+
+    .intro h1 span { color: var(--mint); }
+    .intro p:last-child { margin: 10px 0 0; max-width: 760px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 15px 2px 9px;
+    }
+    .section-head h2 { margin: 0; font-size: 15px; letter-spacing: -.02em; }
+    .section-head span { color: var(--dim); font-size: 10px; }
+
+    .launch-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .launch-card {
+      min-width: 0;
+      min-height: 108px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      color: inherit;
+      text-decoration: none;
+      background:
+        radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 52%),
+        rgba(14, 19, 30, .82);
+      box-shadow: 0 10px 28px rgba(0,0,0,.20);
+      transition: transform .14s ease, border-color .14s ease, background .14s ease;
+    }
+
+    .launch-card:hover, .launch-card:focus-visible {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--accent) 48%, white 6%);
+      background: rgba(20, 27, 41, .94);
+    }
+
+    .launch-code {
+      width: max-content;
+      min-width: 34px;
+      min-height: 29px;
+      padding: 0 8px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 9px;
+      color: #06110f;
+      background: var(--accent);
+      font-size: 11px;
+      font-weight: 950;
+      letter-spacing: -.02em;
+    }
+
+    .launch-card strong { display: block; font-size: 15px; line-height: 1.12; }
+    .launch-card small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; line-height: 1.35; }
+    .launch-arrow { align-self: flex-end; color: var(--accent); font-size: 20px; line-height: .8; }
+
+    .system-panel {
+      margin-top: 13px;
+      border: 1px solid rgba(255,255,255,.075);
+      border-radius: 17px;
+      background: rgba(7,11,18,.58);
+      overflow: hidden;
+    }
+    .system-panel summary {
+      min-height: 48px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      list-style: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 850;
+    }
+    .system-panel summary::-webkit-details-marker { display: none; }
+    .system-panel summary span:last-child { color: var(--dim); font-size: 10px; }
+    .system-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      padding: 0 9px 9px;
+    }
+    .system-link {
+      min-height: 58px;
+      padding: 10px;
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 12px;
+      color: var(--muted);
+      text-decoration: none;
+      background: rgba(255,255,255,.025);
+      font-size: 10px;
+      line-height: 1.35;
+    }
+    .system-link strong { display: block; margin-bottom: 3px; color: var(--text); font-size: 11px; }
+
+    footer { margin-top: 13px; text-align: center; color: var(--dim); font-size: 9px; }
+
+    @supports not (color: color-mix(in srgb, red 50%, transparent)) {
+      .launch-card { background: rgba(14, 19, 30, .88); }
+    }
+
+    @media (max-width: 700px) {
+      .portal { width: min(100% - 18px, 1120px); padding-top: 7px; }
+      .topbar { top: 6px; min-height: 55px; border-radius: 17px; }
+      .brand small { display: none; }
+      .intro { margin-top: 9px; padding: 14px 14px 13px; border-radius: 18px; }
+      .intro h1 { font-size: 36px; }
+      .intro p:last-child { margin-top: 7px; font-size: 11px; line-height: 1.45; }
+      .section-head { margin-top: 12px; margin-bottom: 7px; }
+      .launch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+      .launch-card { min-height: 79px; padding: 10px 11px; border-radius: 14px; gap: 6px; }
+      .launch-code { min-height: 24px; min-width: 29px; padding: 0 6px; border-radius: 7px; font-size: 9px; }
+      .launch-card strong { font-size: 13px; }
+      .launch-card small { margin-top: 2px; font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .launch-arrow { display: none; }
+      .system-panel { margin-top: 9px; border-radius: 14px; }
+      .system-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      footer { display: none; }
+    }
+
+    @media (max-height: 760px) and (max-width: 700px) {
+      .intro p:last-child { display: none; }
+      .intro { padding-block: 12px; }
+      .launch-card { min-height: 72px; }
+      .section-head { margin-top: 9px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+<link rel="stylesheet" href="./assets/gucc-premium.css?v=4" data-gucc-premium>
+<link rel="stylesheet" href="assets/gucc-chroma-v1.css?v=1" id="gucc-chroma-final" data-gucc-chroma>
+<link rel="stylesheet" href="./assets/gucc-game-entry-v1.css?v=1" data-gucc-game-entry>
+<link rel="stylesheet" href="./assets/creator-portal-orbit.css?v=3" data-portal-orbit>
+<link rel="stylesheet" href="./assets/gucc-aura.css?v=5" data-gucc-aura>
+<link rel="stylesheet" href="./assets/aura-discoveries.css?v=2">
+</head>
+<body class="gucc-enhanced portal-page aura-home is-locked">
+  <section class="gate" id="accessGate" aria-label="访问门禁">
+    <div class="gate-card">
+      <div class="gate-brand">
+        <img src="./assets/icons/gucc-icon.svg?v=6" alt="" />
+        <div><strong>GUCC Portal</strong><span>PERSONAL CREATOR SYSTEM</span></div>
+      </div>
+      <p>输入访问口令。验证通过后本机继续记住，不需要每次重输。</p>
+      <form class="gate-form" id="gateForm">
+        <input id="gatePass" type="password" autocomplete="current-password" placeholder="Access Key" aria-label="Access Key" />
+        <button class="primary-btn" type="submit">进入 GUCC</button>
+        <p class="gate-error" id="gateError" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <main class="portal" id="portalContent" aria-hidden="true">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="GUCC Portal 首页">
+        <img src="./assets/icons/gucc-icon.svg?v=6" alt="" />
+        <span><strong>GUCC AURA</strong><small>PERSONAL GAME &amp; CREATOR ATELIER</small></span>
+      </a>
+      <div class="top-actions">
+        <button class="install-btn" id="installAppBtn" type="button" hidden>安装</button>
+        <button class="lock-btn" id="lockBtn" type="button">锁定</button>
+      </div>
+    </header>
+
+    <section class="intro aura-hero" aria-labelledby="portalTitle">
+      <div class="hero-scene aura-prism-scene" aria-hidden="true"></div>
+      <div class="intro-content aura-hero-copy">
+        <p class="eyebrow">AURA / PERSONAL GAME ATELIER</p>
+        <h1 id="portalTitle">观察 · 理解 · 创造</h1>
+        <p class="aura-hero-description">在游戏中发现，在研究中理解，在创作中表达。</p>
+        <div class="hero-actions" aria-label="主要行动">
+          <button class="hero-enter" type="button" data-gucc-command>搜索与快捷操作 <span aria-hidden="true">⌕</span></button>
+          <a class="hero-enter" href="./apps/action-hub/">行动中枢 <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+    <section class="aura-core-grid" aria-label="两大核心空间">
+      <a class="aura-core aura-atlas" href="./apps/command-center/">
+        <span class="aura-code">01 / ATLAS</span>
+        <svg aria-hidden="true" viewBox="0 0 80 80" fill="none"><circle cx="40" cy="40" r="29" stroke="currentColor" opacity=".32"/><circle cx="40" cy="40" r="20" stroke="currentColor" stroke-dasharray="2 5"/><path d="M40 9 68 25 68 55 40 71 12 55 12 25ZM12 25 40 41 68 25M40 41V71M40 9V41" stroke="currentColor" stroke-width=".9"/><circle cx="40" cy="41" r="3" fill="currentColor"/></svg>
+        <strong>游戏档案</strong><span>角色 · 阵容 · 机制 · 版本</span><small>查询与研究、养成记录 <b aria-hidden="true">↗</b></small>
+      </a>
+      <a class="aura-core aura-studio" href="./studio.html">
+        <span class="aura-code">02 / STUDIO</span>
+        <svg aria-hidden="true" viewBox="0 0 80 80" fill="none"><circle cx="40" cy="40" r="28" stroke="currentColor" opacity=".3"/><ellipse cx="40" cy="40" rx="35" ry="13" transform="rotate(-35 40 40)" stroke="currentColor" opacity=".65"/><path d="m40 10 18 30-18 30-18-30ZM22 40h36M40 10v60" stroke="currentColor" stroke-width=".9"/><circle cx="40" cy="40" r="3" fill="currentColor"/></svg>
+        <strong>创作工坊</strong><span>项目 · 制作 · 发布与复盘</span><small>从想法到作品 <b aria-hidden="true">↗</b></small>
+      </a>
+    </section>
+    <a class="aura-archive-entry" href="./reference/aura-archive.html"><span class="aura-code">03 / ARCHIVE</span><strong>知识与资料中心</strong><span>剧情 · 研究资源 · AI 助手 · 创作知识</span><b aria-hidden="true">↗</b></a>
+
+    <div class="aura-activity-grid" aria-label="当前活动">
+      <div class="aura-resume-stack">
+    <div class="portal-continue"><span>当前工作区</span><div data-creator-context></div></div>
+    <section class="creator-dashboard" id="creatorDashboard" data-dashboard-mode="resume" aria-live="polite">
+      <div class="creator-loading">正在读取我的创作…</div>
+    </section>
+      </div>
+    <section class="aura-discovery" id="auraDiscovery" aria-label="灵感台">
+      <div class="aura-discovery-head"><div><p class="aura-code">DISCOVERY / INSPIRATION</p><h2>随手记录发现</h2></div><span class="aura-discovery-local" id="auraDiscoveryCloudLabel">连接云端…</span></div>
+      <p class="aura-discovery-intro">一句话就够。不必立项，不必安排截止日期。</p>
+      <form id="auraDiscoveryForm"><label class="aura-discovery-label" for="auraDiscoveryText">你的发现</label><textarea id="auraDiscoveryText" maxlength="2000" required rows="2" placeholder="今天在游戏中发现了……"></textarea><button type="submit">保存灵感</button></form>
+      <div class="aura-discovery-sync"><p role="status" id="auraDiscoveryStatus"></p><button type="button" id="auraDiscoverySync">同步 / 重试</button></div>
+      <details id="auraDiscoveryShelf"><summary>我的灵感 <span id="auraDiscoveryCount"></span></summary><div id="auraDiscoveryList"></div></details>
+    </section>
+    </div>
+
+    <details class="aura-quick-links">
+      <summary>全部功能快捷入口 <span>08 · MODULES</span></summary>
+
+    <section class="launch-grid" aria-label="GUCC 常用入口">
+      <a class="launch-card" data-hud-slot="01" href="./apps/command-center/" style="--accent: var(--mint)">
+        <span class="launch-code" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 4 14 4 14 0V5M5 12c0 4 14 4 14 0"/></svg></span>
+        <span><strong>游戏数据库</strong><small>角色 · 阵容 · 机制 · 版本</small></span>
+        <span class="launch-arrow">›</span>
+      </a>
+
+      <a class="launch-card" data-hud-slot="02" href="./apps/video-workspace/production-system/?view=outcomes" style="--accent: var(--violet)">
+        <span class="launch-code" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="6" transform="rotate(-35 12 12)"/><path d="M20 3h1M4 20H3"/></svg></span>
+        <span><strong>项目中枢</strong><small>多项目进度 · 六项成果验收 · 档案管理</small></span>
+        <span class="launch-arrow">›</span>
+      </a>
+
+      <a class="launch-card" data-hud-slot="03" href="./apps/video-workspace/production-system/?view=creation" style="--accent: var(--cyan)">
+        <span class="launch-code" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="m3 8 16-5 2 4M9 6l3 3M15 4l3 3M10 12l5 3-5 3z"/></svg></span>
+        <span><strong>创作工作台</strong><small>固定六项 Prompt / 灵活编排</small></span>
+        <span class="launch-arrow">›</span>
+      </a>
+
+      <a class="launch-card" data-hud-slot="04" href="./reference/ai-prompts.html" style="--accent: var(--violet)">
+        <span class="launch-code" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2zM19 2v4M17 4h4"/></svg></span>
+        <span><strong>AI Prompt</strong><small>常用 Prompt 直接复制</small></span>
+        <span class="launch-arrow">›</span>
+      </a>
+
+      <a class="launch-card" data-hud-slot="05" href="./reference/story-library.html" style="--accent: var(--amber)">
+        <span class="launch-code" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-3-3-7-3-10-2v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-7-1-10 2zm0 0v15"/></svg></span>
+        <span><strong>剧情档案</strong><small>剧情 · 世界观</small></span>
+        <span class="launch-arrow">›</span>
+      </a>
+
+      <a class="launch-card" data-hud-slot="06" href="./apps/video-workspace/production-system/?view=knowledge" style="--accent: var(--pink)">
+        <span class="launch-code" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h8M8 17h5M3 6h3M3 11h3M3 16h3"/></svg></span>
+        <span><strong>规则与资料</strong><small>规则 · 能力方法 · 公共资料</small></span>
+        <span class="launch-arrow">›</span>
+      </a>
+
+      <a class="launch-card" data-hud-slot="07" href="./apps/video-workspace/production-system/?view=release" style="--accent: var(--mint)">
+        <span class="launch-code" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 9 15M22 2l-7 20-6-7-7-6 20-7z"/></svg></span>
+        <span><strong>发布与复盘</strong><small>发布单 · 预检 · 投稿 · 表现回顾</small></span>
+        <span class="launch-arrow">›</span>
+      </a>
+
+      <a class="launch-card" data-hud-slot="08" href="./reference/resource-library.html" style="--accent: var(--cyan)">
+        <span class="launch-code" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg></span>
+        <span><strong>资料库</strong><small>Wiki · 官方资料 · 研究入口</small></span>
+        <span class="launch-arrow">›</span>
+      </a>
+    </section>
+    </details>
+
+    <details class="system-panel">
+      <summary><span>系统与维护</span><span>低频内容 · 点开再看</span></summary>
+      <div class="system-grid">
+        <a class="system-link" href="./docs/maintenance/query-manual.html"><strong>SQL · 查询手册</strong>生产核验 · 安全维护</a>
+        <a class="system-link" href="./docs/maintenance/db-structure.html"><strong>DB · 数据结构</strong>46 表 · 4 视图 · 可展开</a>
+        <a class="system-link" href="./docs/supabase-setup.html"><strong>SYS · 系统指南</strong>运行 · 部署 · 排障</a>
+        <a class="system-link" href="./apps/video-workspace/legacy-prompt-studio-v6.html"><strong>固定 Studio 兼容入口</strong>保留历史草稿与旧链接</a>
+      </div>
+    </details>
+
+    <footer>GUCC AURA · OBSERVE / UNDERSTAND / CREATE</footer>
+  </main>
+
+  <script>
+    (() => {
+      const gate = document.querySelector('#accessGate');
+      const portal = document.querySelector('#portalContent');
+      const form = document.querySelector('#gateForm');
+      const input = document.querySelector('#gatePass');
+      const error = document.querySelector('#gateError');
+      const lockButton = document.querySelector('#lockBtn');
+
+      const unlock = () => {
+        document.body.classList.remove('is-locked');
+        gate.hidden = true;
+        portal.setAttribute('aria-hidden', 'false');
+      };
+
+      const finishUnlock = () => {
+        unlock();
+        const target = window.GuccAccess.redirectTarget();
+        if (target) window.location.replace(target);
+      };
+
+      if (window.GuccAccess.hasAccess()) {
+        finishUnlock();
+      } else {
+        requestAnimationFrame(() => input.focus());
+      }
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        error.textContent = '';
+        const passcode = input.value.trim();
+        if (!passcode) {
+          error.textContent = '请输入访问口令。';
+          return;
+        }
+        try {
+          const ok = await window.GuccAccess.verifyAndStore(passcode);
+          if (!ok) {
+            input.value = '';
+            error.textContent = '口令不正确。';
+            input.focus();
+            return;
+          }
+          finishUnlock();
+        } catch {
+          error.textContent = '当前浏览器无法完成口令校验，请使用 HTTPS 或 localhost。';
+        }
+      });
+
+      lockButton.addEventListener('click', () => {
+        window.GuccAccess.clearAccess();
+        window.location.reload();
+      });
+    })();
+  </script>
+  <script src="./assets/gucc-shell.js?v=20261211.1" data-root="./" defer></script>
+  <script src="./assets/pwa-install.js?v=2" data-root="./"></script>
+  <script type="module" src="./assets/creator-portal-dashboard.mjs?v=4"></script>
+<script src="./assets/creator-shared-context.js?v=2"></script>
+<script type="module" src="./assets/creator-shared-context-ui.mjs?v=7"></script>
+<script type="module" src="./assets/aura-discoveries.mjs?v=3"></script>
+</body>
+</html>

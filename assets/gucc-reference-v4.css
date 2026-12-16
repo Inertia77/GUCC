@@ -1,0 +1,516 @@
+/* Reference surfaces v4: reading-first hierarchy and responsive navigation. */
+body.gucc-reference {
+  --reference-width: 1280px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body.gucc-reference.prompt-page {
+  --reference-width: 1180px;
+}
+
+body.gucc-reference .wrap {
+  width: min(var(--reference-width), calc(100% - 40px));
+  padding-top: 20px;
+}
+
+body.gucc-reference .topline {
+  min-height: 48px;
+  margin-top: 0;
+  margin-bottom: 18px;
+}
+
+body.gucc-reference .brand {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+body.gucc-reference .brand img {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+}
+
+body.gucc-reference .back {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  min-height: 44px;
+  border-radius: var(--g-radius);
+}
+
+body.gucc-reference .hero {
+  align-items: center;
+  gap: 24px;
+  margin-top: 0;
+  margin-bottom: 16px;
+  padding: 12px 0 16px;
+  border: 0;
+  border-bottom: 1px solid var(--g-line);
+  background: transparent;
+  border-radius: 0;
+}
+
+body.gucc-reference .hero h1 {
+  font-size: clamp(27px, 3vw, 40px);
+  line-height: 1.2;
+  letter-spacing: -.045em;
+}
+
+body.gucc-reference .hero .subtitle {
+  max-width: 720px;
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.72;
+}
+
+body.gucc-reference .hero :where(.panel, .signal) {
+  padding: 14px;
+  border-radius: var(--g-radius);
+  box-shadow: none;
+}
+
+body.gucc-reference :where(.panel-row, .signal-row) {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body.gucc-reference :where(.panel-row, .signal-row):first-child {
+  padding-top: 0;
+}
+
+body.gucc-reference :where(.panel-row, .signal-row):last-child {
+  padding-bottom: 0;
+}
+
+body.gucc-reference :where(.value, .signal-value) {
+  overflow-wrap: anywhere;
+}
+
+body.gucc-reference .content {
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 16px;
+}
+
+body.gucc-reference .toc {
+  gap: 4px;
+  padding: 8px;
+  border-radius: var(--g-radius);
+  box-shadow: none;
+}
+
+body.gucc-reference .toc a {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: var(--g-radius);
+}
+
+body.gucc-reference .toc a:hover,
+body.gucc-reference .toc a:focus-visible {
+  color: var(--g-text);
+  background: rgba(116, 243, 255, .08);
+}
+
+body.gucc-reference section.prompt-section {
+  padding: 20px;
+  border-left-width: 1px;
+  border-radius: var(--g-radius);
+  box-shadow: none;
+}
+
+body.gucc-reference section.prompt-section h2 {
+  font-size: clamp(21px, 2vw, 27px);
+}
+
+body.gucc-reference.prompt-page .doc > blockquote {
+  margin: 0;
+  padding: 12px 16px;
+  border-left: 3px solid var(--g-mint);
+  border-radius: 0 14px 14px 0;
+  background: rgba(116, 243, 255, .07);
+  color: var(--g-muted);
+  line-height: 1.65;
+}
+
+body.gucc-reference .layout {
+  grid-template-columns: minmax(240px, 27%) minmax(0, 1fr);
+  gap: 20px;
+}
+
+body.gucc-reference .sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(116, 243, 255, .35) transparent;
+  border-radius: var(--g-radius);
+  box-shadow: none;
+}
+
+body.gucc-reference .sidebar::-webkit-scrollbar {
+  width: 8px;
+}
+
+body.gucc-reference .sidebar::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: var(--g-radius);
+  background: rgba(116, 243, 255, .32);
+  background-clip: padding-box;
+}
+
+body.gucc-reference .doc-link {
+  min-height: 42px;
+  border: 1px solid transparent;
+  border-radius: var(--g-radius);
+  background: transparent;
+  color: var(--g-muted);
+  box-shadow: none;
+  font-weight: 700;
+}
+
+body.gucc-reference .doc-link:hover {
+  border-color: rgba(116, 243, 255, .16);
+  background: rgba(116, 243, 255, .055);
+  color: var(--g-text);
+  transform: none;
+}
+
+body.gucc-reference .doc-link.active {
+  border-color: rgba(116, 243, 255, .36);
+  background: rgba(116, 243, 255, .12);
+  color: var(--g-text);
+  box-shadow: inset 3px 0 0 var(--g-mint);
+}
+
+body.gucc-reference .doc-link .doc-code {
+  color: var(--g-muted);
+}
+
+body.gucc-reference .doc-link.active .doc-code {
+  color: var(--g-mint);
+}
+
+body.gucc-reference .reader {
+  border-radius: var(--g-radius);
+}
+
+body.gucc-reference .reader-actions a,
+body.gucc-reference .reader-actions button {
+  min-height: 42px;
+  border-radius: var(--g-radius);
+}
+
+body.gucc-reference #copyPath {
+  border-color: transparent;
+  background: var(--g-mint);
+  color: #06110f;
+}
+
+body.gucc-reference.resource-page .filters {
+  margin: 16px 0;
+}
+
+body.gucc-reference.resource-page .filter-btn {
+  min-height: 42px;
+  border: 1px solid var(--g-line);
+  border-radius: var(--g-radius);
+  background: rgba(255, 255, 255, .045);
+  color: var(--g-muted);
+  box-shadow: none;
+}
+
+body.gucc-reference.resource-page .filter-btn:hover {
+  border-color: rgba(116, 243, 255, .32);
+  color: var(--g-text);
+  transform: none;
+}
+
+body.gucc-reference.resource-page .filter-btn.active {
+  border-color: transparent;
+  background: var(--g-mint);
+  color: #06110f;
+}
+
+body.gucc-reference.resource-page .game-card {
+  border-radius: var(--g-radius);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, .2);
+}
+
+.library-nav-toggle {
+  display: none;
+}
+
+@media (max-width: 980px) {
+  body.gucc-reference :is(.hero, .content) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body.gucc-reference .topline > a:first-child {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  body.gucc-reference .wrap {
+    width: min(calc(100% - 32px), var(--reference-width));
+    padding-top: 10px;
+  }
+
+  body.gucc-reference .topline {
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  body.gucc-reference .brand {
+    gap: 9px;
+    flex: 1 1 0;
+  }
+
+  body.gucc-reference .brand img {
+    width: 32px;
+    height: 32px;
+  }
+
+  body.gucc-reference .brand span span {
+    display: none;
+  }
+
+  body.gucc-reference .back {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  flex: 0 0 auto;
+  white-space: nowrap;
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+
+  body.gucc-reference .hero {
+    gap: 12px;
+    margin-bottom: 12px;
+    padding: 8px 0 12px;
+  }
+
+  body.gucc-reference .hero h1 {
+    font-size: clamp(24px, 6vw, 32px);
+    line-height: 1.02;
+  }
+
+  body.gucc-reference .hero .eyebrow {
+    margin-bottom: 7px;
+    font-size: 10px;
+  }
+
+  body.gucc-reference .hero .subtitle {
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  body.gucc-reference .hero :where(.panel, .signal) {
+    display: none;
+  }
+
+  body.gucc-reference.prompt-page .content {
+    gap: 10px;
+  }
+
+  body.gucc-reference.prompt-page .toc {
+    position: sticky;
+    top: max(6px, env(safe-area-inset-top));
+    z-index: 30;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 6px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  body.gucc-reference.prompt-page .toc::-webkit-scrollbar {
+    display: none;
+  }
+
+  body.gucc-reference.prompt-page .toc a {
+    flex: 0 0 auto;
+    min-height: 42px;
+    white-space: nowrap;
+    scroll-snap-align: start;
+  }
+
+  body.gucc-reference section.prompt-section {
+    padding: 16px;
+  }
+
+  body.gucc-reference.story-page .layout {
+    display: block;
+    gap: 10px;
+  }
+
+  body.gucc-reference.story-page .sidebar {
+    position: static;
+    max-height: min(58vh, 480px);
+    padding: 8px;
+    overflow: auto;
+    margin-bottom: 10px;
+  }
+
+  body.gucc-reference.story-page .sidebar.is-collapsed {
+    max-height: none;
+    overflow: visible;
+  }
+
+  body.gucc-reference.story-page .sidebar.is-collapsed :where(.search, #nav) {
+    display: none;
+  }
+
+  .library-nav-toggle {
+    width: 100%;
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid rgba(116, 243, 255, .22);
+    border-radius: var(--g-radius);
+    background: rgba(116, 243, 255, .08);
+    color: var(--g-text);
+    box-shadow: none;
+  }
+
+  body.gucc-reference.story-page .search {
+    margin-top: 8px;
+  }
+
+  body.gucc-reference.story-page .reader-head {
+    align-items: flex-start;
+  }
+
+  body.gucc-reference.story-page .reader-title strong,
+  body.gucc-reference.story-page .reader-title span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  body.gucc-reference.story-page .doc {
+    padding: 16px;
+  }
+
+  body.gucc-reference.story-page .doc h1 {
+    font-size: clamp(26px, 8vw, 34px);
+  }
+
+  body.gucc-reference.resource-page .topline {
+    flex-direction: row;
+  }
+
+  body.gucc-reference.resource-page .filters {
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow-x: auto;
+    margin: 12px 0;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  body.gucc-reference.resource-page .filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  body.gucc-reference.resource-page .filter-btn {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 560px) {
+  body.gucc-reference .wrap {
+    width: min(100% - 16px, var(--reference-width));
+  }
+
+  body.gucc-reference .brand strong {
+    max-width: 165px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  body.gucc-reference .reader-head {
+    flex-direction: column;
+  }
+
+  body.gucc-reference .reader-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body.gucc-reference .reader-actions :where(a, button) {
+    justify-content: center;
+    text-align: center;
+  }
+
+  body.gucc-reference.resource-page .game-head {
+    flex-direction: row;
+  }
+}
+
+body.gucc-reference .brand > span { min-width: 0; }
+body.gucc-reference .brand strong { font-size: 16px; line-height: 1.45; font-weight: 500; overflow-wrap: anywhere; }
+body.gucc-reference :is(.hero, .layout, .content, .reader, .sidebar) { min-width: 0; }
+body.gucc-reference :is(.reader, section.prompt-section) { background: var(--g-surface); border-color: var(--g-line); }
+body.gucc-reference :is(.search, .doc pre) { background: var(--g-field); }
+body.gucc-reference .doc { font-size: 15px; line-height: 1.85; overflow-wrap: anywhere; }
+body.gucc-reference :is(pre, code) { font-family: var(--g-mono); }
+body.gucc-reference .doc table { display: block; overflow-x: auto; }
+body.gucc-reference .reader-actions :is(a, button) { min-height: 44px; font-size: 13px; font-weight: 500; }
+body.gucc-reference .library-nav-toggle { font-weight: 500; font-size: 14px; }
+body.gucc-reference .library-nav-toggle span { min-width: 0; }
+@media (max-width: 620px) {
+  body.gucc-reference .brand span span { display: none; }
+  body.gucc-reference .brand strong { font-size: 14px; }
+  body.gucc-reference .back { font-size: 12px; padding-inline: 8px; }
+  body.gucc-reference .reader-head { flex-direction: column; gap: 12px; }
+  body.gucc-reference .reader-actions { width: 100%; }
+  body.gucc-reference .reader-actions > * { flex: 1; text-align: center; }
+  body.gucc-reference .library-nav-toggle { gap: 12px; }
+  body.gucc-reference .library-nav-toggle span:last-child { text-align: right; font-size: 12px; }
+}
+
+/* Reading workspace: source metadata remains accessible, not a second masthead. */
+body.gucc-reference:is(.story-page,.prompt-page) .hero>.reference-source-info{align-self:start;display:block;min-width:0;padding:0 12px;border:1px solid var(--g-line);border-radius:8px;background:transparent}
+body.gucc-reference .reference-source-info>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--g-muted);font-size:13px;list-style:none}
+body.gucc-reference .reference-source-info>summary::after{content:"+";margin-left:auto;font-size:17px}
+body.gucc-reference .reference-source-info[open]>summary::after{content:"−"}
+body.gucc-reference .reference-source-info[open]>.panel-row{padding:10px 0;min-width:0}
+body.gucc-reference.story-page #storyFreshness{font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+body.gucc-reference.story-page #nav>details>summary{font-size:13px;min-height:44px;font-weight:650;line-height:1.4}
+body.gucc-reference.story-page .doc-link{grid-template-columns:minmax(0,1fr);gap:3px;padding:8px 10px;min-height:44px;text-align:left}
+body.gucc-reference.story-page .doc-link .doc-code{font-size:10px;letter-spacing:.05em}
+body.gucc-reference.story-page .doc-link .doc-name{white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.55;font-weight:500;font-size:13px}
+body.gucc-reference.story-page .doc-link[aria-current=page]{background:#29344b;color:#f0eefc;border-color:#8792b3;box-shadow:inset 3px 0 #b8a9ec}
+body.gucc-reference.story-page .reader-head{align-items:flex-start;gap:12px;padding:16px 20px}
+body.gucc-reference.story-page .reader-title{flex:1 1 auto;min-width:0}
+body.gucc-reference.story-page .reader-title :is(strong,span){white-space:normal;overflow-wrap:anywhere;line-height:1.6}
+body.gucc-reference.story-page .reader-title span{font-size:11px}
+body.gucc-reference.story-page .reader-actions{flex:0 0 auto}
+body.gucc-reference.story-page .reader .doc{max-width:90ch;margin-inline:auto;padding:24px clamp(16px,3vw,36px) 42px;line-height:1.9;font-size:15px}
+body.gucc-reference.story-page .reader .doc h1{font-size:clamp(24px,3vw,34px);line-height:1.35;letter-spacing:-.02em}
+body.gucc-reference.story-page .reader .doc h2{font-size:23px;line-height:1.45;margin:30px 0 12px;padding-top:12px;border-top:1px solid var(--g-line)}
+body.gucc-reference.story-page .reader .doc h3{font-size:18px;line-height:1.5}
+body.gucc-reference.story-page .reader .doc :is(p,li){line-height:1.85}
+body.gucc-reference.story-page .reader .doc a{overflow-wrap:anywhere;text-underline-offset:3px}
+body.gucc-reference.prompt-page .doc{gap:0}
+body.gucc-reference.prompt-page .doc>section.prompt-section{padding:20px 0 24px;border:0;border-top:1px solid var(--g-line);background:transparent;box-shadow:none}
+body.gucc-reference.prompt-page .doc pre{max-width:100%;line-height:1.75;padding:54px 14px 16px}
+body.gucc-reference.prompt-page .doc pre .copy{min-height:44px;min-width:60px}
+body.gucc-reference :is(.doc-link,.toc a,.reference-source-info>summary,.reader-actions button,.doc .copy):focus-visible{outline:2px solid #cabdff;outline-offset:2px}
+@media(max-width:980px){
+ body.gucc-reference:is(.story-page,.prompt-page) .hero>.reference-source-info{display:block;width:100%}
+ body.gucc-reference.story-page .reader .doc{padding:18px 16px 28px}
+ body.gucc-reference.story-page .reader-head{padding:12px 14px}
+ body.gucc-reference.story-page .reader-title strong{font-size:17px}
+ body.gucc-reference.story-page .reader-actions{flex:1 1 auto}
+ body.gucc-reference.prompt-page .doc>section.prompt-section{padding:16px 0 20px}
+}

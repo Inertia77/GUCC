@@ -1,0 +1,5 @@
+import assert from 'node:assert/strict';import {ROOT,validateCatalog,catalogEntry,validateBody,recordedCoverage} from '../reference/story-cloud-model.mjs';
+const d={path:ROOT+'games/zzz/versions/1.0-test.md',sha:'a'.repeat(40),title:'Test',bytes:3,imported:true,game_key:'zzz',kind:'version',version_hint:'1.0'};
+const c={documents:[d],games:[{game_key:'zzz',name:'Test',recorded_versions:[{version:'2.0',start_date:'2027-01-01'},{version:'1.0',start_date:'2026-01-01'}]}]};
+assert.equal(validateCatalog(c),c);assert.throws(()=>validateCatalog({...c,documents:[d,d]}));assert.throws(()=>catalogEntry(c,'../x'));assert.equal(catalogEntry(c,'games/zzz/versions/1.0-test.md'),d);assert.equal(validateBody({path:d.path,sha:d.sha,body:'abc'},d),'abc');assert.throws(()=>validateBody({path:d.path,sha:d.sha,body:'a'},d));assert.deepEqual(recordedCoverage(c,'2026-12-14'),[{name:'Test',version:'1.0',candidates:1}]);assert.throws(()=>catalogEntry({...c,documents:[{...d,imported:false}]},'games/zzz/versions/1.0-test.md'));
+console.log('NEXUS cloud lore identity and coverage semantics PASS');

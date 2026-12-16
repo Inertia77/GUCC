@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {composePrompt,validateContext,entityCapabilities} from '../apps/intelligence/compose.mjs';
+const doc=(key,kind='rule',domain='global')=>({key,kind,domain,title:key,body:'body '+key,version:1,state:'active'});
+const docs=[doc('global.evidence'),doc('integration.taskring'),doc('game.scope'),doc('game.research_quality'),doc('game.archive'),...Object.values(entityCapabilities).flat().map(k=>doc(k,'capability','game')),doc('system.sql','capability','system')];
+const game={code:'绝',title:'绝区零',tier:1,kind:'live_service'},id='11111111-1111-1111-1111-111111111111',entity={id,type:'character',name:'测试角色'},ctx={game,entity,resources:[{title:'旧资料'}],extra:'专项要求'};
+const s=composePrompt(docs,'game.character',{...ctx,archiveMode:'formal'});assert.match(s,/普通 ChatGPT/);assert.match(s,/game.archive/);assert.match(s,/game.build/);assert.match(s,/game.party/);assert.match(s,/测试角色/);assert.match(s,/旧资料/);assert.match(s,/专项要求/);
+assert(!composePrompt(docs,'game.build',ctx).includes('body game.archive'));assert.match(composePrompt(docs,'game.build',ctx),/不创建或修改/);
+assert.throws(()=>composePrompt(docs,'game.party',ctx),/不匹配/);assert.throws(()=>composePrompt(docs,'game.build'),/请选择/);assert.throws(()=>composePrompt(docs,'game.build',{game}),/请输入/);assert.throws(()=>composePrompt(docs.filter(d=>d.key!=='game.archive'),'game.build',{...ctx,archiveMode:'formal'}),/必要规范/);assert.throws(()=>composePrompt([...docs,docs[0]],'system.sql'),/目录无效/);assert(!composePrompt(docs,'system.sql').includes('body game.scope'));assert.throws(()=>composePrompt(docs,'game.version',{game,subject:'版本',archiveMode:'formal'}),/没有正式归档契约/);
+const draft=docs.map(d=>({...d,state:'draft'}));assert.match(composePrompt(draft,'game.build',ctx,'draft_preview'),/草案预览/);assert.throws(()=>composePrompt(draft,'game.build',ctx),/目录无效/);
+assert.equal(validateContext({mode:'research_context',entity,game,resources:[]},'character',id).entity.name,'测试角色');assert.throws(()=>validateContext({mode:'research_context',entity,game:{...game,tier:5},resources:[]},'character',id));
+console.log('NEXUS II standalone prompt completeness, context, authorization and draft isolation PASS');

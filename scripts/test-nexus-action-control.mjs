@@ -1,0 +1,4 @@
+import assert from 'node:assert/strict';import {canEdit,canDefault,filterCandidates,makePayload,matchesSaved} from '../apps/content-control/actions-model.mjs';
+const c={id:'1',kind:'web',family:'game.video',account_kind:'official_main',revision:1,label:'A',url:'https://example.com/',resource_id:null,default_candidate:true};
+const f={label:'A',url:'https://example.com/new',note:'',enabled:true};
+assert(canEdit(c));assert(canDefault(c));assert.equal(makePayload(c,f).pending_url,f.url);assert.throws(()=>makePayload(c,{...f,url:'https://example.com/?token=x'}),/HTTPS/);assert.throws(()=>makePayload({...c,kind:'blocked'},f));assert.throws(()=>makePayload({...c,account_kind:'fan_content'},f));assert.equal(makePayload({...c,resource_id:'x'},f).pending_url,null);assert.equal(filterCandidates([c],'pending','A').length,1);assert(matchesSaved({...c,revision:2,url:f.url},makePayload(c,f),{revision:2}));console.log('NEXUS action configuration scope and URL guard PASS');

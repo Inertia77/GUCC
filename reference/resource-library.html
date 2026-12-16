@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e1020">
+  <meta name="description" content="GUCC 游戏正式资料、Leak 情报与 ChatGPT AI 分析辅助入口。">
+  <meta http-equiv="Cache-Control" content="no-store">
+  <title>GUCC 资料库 · Research Atlas</title>
+  <link rel="icon" href="../assets/icons/gucc-icon.svg?v=6" type="image/svg+xml">
+  <script src="../assets/access-guard.js?v=15" data-guard="true" data-root="../"></script>
+  <link rel="stylesheet" href="../assets/resource-library-v5.css?v=3">
+  <link rel="stylesheet" href="../assets/resource-library-compact-v1.css?v=5">
+  <script src="../assets/gucc-shell.js?v=16" data-root="../" defer></script>
+  <script src="./resource-library.js?v=4" defer></script>
+<link rel="stylesheet" href="../assets/gucc-premium.css?v=4" data-gucc-premium>
+<link rel="stylesheet" href="../assets/gucc-chroma-v1.css?v=1" id="gucc-chroma-final" data-gucc-chroma>
+<link rel="stylesheet" href="../assets/gucc-game-chrome-v1.css?v=1" data-gucc-game-chrome>
+</head>
+<body class="gucc-enhanced gucc-reference resource-page">
+  <main class="library-shell">
+    <header class="library-topbar">
+      <a class="library-brand" href="../" aria-label="返回 GUCC Portal">
+        <img src="../assets/icons/gucc-icon.svg?v=6" alt="">
+        <span><strong>GUCC 资料库</strong><small>RESEARCH ATLAS · 2026.08</small></span>
+      </a>
+      <a class="portal-button" href="./aura-archive.html"><span aria-hidden="true">←</span> 返回资料</a><a class="portal-button" href="../apps/action-hub/?action=learn.basic">学习参考 ↗</a>
+    </header>
+
+    <section class="atlas-hero" aria-labelledby="pageTitle">
+      <div class="hero-copy">
+        <p class="overline"><span class="live-dot"></span> GUCC RESOURCE LIBRARY</p>
+        <h1 id="pageTitle">游戏资料导航</h1>
+        <p class="hero-lede">正式资料、历史独立观察源与统一 AI 研究入口分层整理。AI 研究从 GUCC 生成完整现行指令，在普通 ChatGPT 会话执行；旧 Project 仅作为历史研究入口。</p>
+        <div class="hero-actions" aria-label="资料类型">
+          <button class="view-switch" type="button" data-view="official" aria-pressed="false">
+            <span>正式资料</span><strong>27</strong>
+          </button>
+          <button class="view-switch" type="button" data-view="intel" aria-pressed="false">
+            <span>Leak 资料</span><strong id="intelCount">28</strong>
+          </button>
+          <button class="view-switch is-active" type="button" data-view="projects" aria-pressed="true">
+            <span>AI 研究</span><strong>1</strong>
+          </button>
+        </div>
+      </div>
+      <aside class="hero-console" aria-label="资料库状态">
+        <div class="console-head"><span>资料概览</span><span class="console-status">更新于 08/27</span></div>
+        <div class="console-grid">
+          <div><strong id="activeCount">24</strong><span>活跃来源</span></div>
+          <div><strong>27</strong><span>正式入口</span></div>
+          <div><strong>6</strong><span>覆盖游戏</span></div>
+        </div>
+        <p><span><b>A</b> 结构化数据库</span><span><b>B</b> 交叉参考</span><span><b>C</b> 仅作线索</span></p>
+      </aside>
+    </section>
+
+    <section class="research-note" aria-label="使用提醒" hidden>
+      <span class="note-icon" aria-hidden="true">i</span>
+      <div><strong>Leak 内容不等于上线内容</strong><p>页面可能包含未公开内容与剧透。不要登录陌生站点或下载程序；转述时请同时标注来源、版本和可信度。</p></div>
+      <button type="button" class="method-button" id="methodButton" aria-expanded="false" aria-controls="methodPanel">查看核验方法</button>
+    </section>
+
+    <section class="method-panel" id="methodPanel" hidden>
+      <div class="method-intro"><p class="section-kicker">EVIDENCE LADDER</p><h2>五步核验，不把传闻写成事实。</h2></div>
+      <ol class="method-steps">
+        <li><b>T</b><span><strong>测试服数据库</strong>先记录版本与 Revision</span></li>
+        <li><b>D</b><span><strong>数据挖掘</strong>寻找可复现的结构化数据</span></li>
+        <li><b>C</b><span><strong>社区多源</strong>核对实机与改动上下文</span></li>
+        <li><b>R</b><span><strong>单一传闻</strong>只保留为待验证线索</span></li>
+        <li><b>O</b><span><strong>官方公开</strong>上线后覆盖旧结论</span></li>
+      </ol>
+    </section>
+
+    <div class="atlas-toolbar is-projects-view" aria-label="资料筛选">
+      <div class="game-filters" id="gameFilters" hidden>
+        <button type="button" class="game-filter is-active" data-game="all"><span>ALL</span> 全部</button>
+        <button type="button" class="game-filter" data-game="崩"><i>崩</i> 星穹铁道</button>
+        <button type="button" class="game-filter" data-game="鸣"><i>鸣</i> 鸣潮</button>
+        <button type="button" class="game-filter" data-game="绝"><i>绝</i> 绝区零</button>
+        <button type="button" class="game-filter" data-game="终"><i>终</i> 终末地</button>
+        <button type="button" class="game-filter" data-game="异"><i>异</i> 异环</button>
+        <button type="button" class="game-filter" data-game="阴"><i>阴</i> 阴阳师</button>
+      </div>
+      <label class="search-box">
+        <span aria-hidden="true">⌕</span>
+        <span class="sr-only">搜索资料来源</span>
+        <input id="sourceSearch" type="search" placeholder="搜索 AI 分析助手…" aria-label="搜索 AI 分析助手" autocomplete="off">
+        <kbd>/</kbd>
+      </label>
+    </div>
+
+    <section class="view-panel" id="officialPanel" data-panel="official" aria-labelledby="officialHeading" hidden>
+      <div class="section-heading">
+        <div><p class="section-kicker">CANONICAL REFERENCES</p><h2 id="officialHeading">正式资料入口</h2><p>读取当前游戏策略与既有资料关联；来源分类沿用数据库，不代表已重新核验。</p></div>
+        <span class="official-stamp" id="officialLiveCount">LIVE SOURCES</span>
+      </div>
+      <div class="official-routes"><p id="liveSourceStatus" role="status"></p><label id="liveSourceFilterLabel" hidden>当前研究游戏 <select id="liveSourceFilter" aria-label="当前研究游戏"></select></label><button id="liveSourceRefresh" type="button">刷新云端目录</button> · <a id="legacySourceMode" href="?view=official&amp;source=legacy">历史静态目录 ↗</a> · <a href="../apps/action-hub/?action=game.wiki">行动中枢 ↗</a></div>
+      <div class="official-grid" id="officialGrid"></div>
+      <div class="empty-state" id="officialEmpty" hidden><strong>没有匹配的入口</strong><span>换一个游戏，或清除搜索关键词。</span></div>
+    </section>
+
+    <section class="view-panel" id="intelPanel" data-panel="intel" aria-labelledby="intelHeading" hidden>
+      <div class="section-heading">
+        <div><p class="section-kicker">LEAK INTELLIGENCE</p><h2 id="intelHeading">历史独立观察源</h2><p>历史测试服、数据挖掘、计算站与社区入口；不作为正式研究证据，不代表实时可用。</p></div>
+        <div class="trust-legend" aria-label="可信度图例"><span><b class="grade grade-a">A</b> 数据库</span><span><b class="grade grade-b">B</b> 交叉参考</span><span><b class="grade grade-c">C</b> 仅作线索</span></div>
+      </div>
+      <div class="source-summary" id="sourceSummary" aria-live="polite"></div>
+      <div class="intel-grid" id="intelGrid" aria-live="polite"></div>
+      <details class="archive-block" id="archiveBlock">
+        <summary><span><b>WATCH / ARCHIVE</b> 观察中、已停更、不可用或受限来源</span><strong id="archiveVisibleCount">4</strong></summary>
+        <div class="archive-grid" id="archiveGrid"></div>
+      </details>
+      <div class="empty-state" id="intelEmpty" hidden><strong>没有匹配的来源</strong><span>换一个游戏，或清除搜索关键词。</span></div>
+    </section>
+
+    <section class="view-panel" id="projectsPanel" data-panel="projects" aria-labelledby="projectsHeading">
+      <div class="section-heading">
+        <div><p class="section-kicker">UNIFIED RESEARCH INTELLIGENCE</p><h2 id="projectsHeading">统一 AI 研究</h2><p>当前研究规范、实体上下文与归档流程由 GUCC 统一组装；在普通 ChatGPT 执行，无需维护专项 Project 指令。</p></div>
+        <span class="official-stamp"><b>1</b> RESEARCH HUB</span>
+      </div>
+
+      <div class="official-grid ai-project-grid" id="projectsGrid" aria-live="polite" aria-label="AI 分析辅助入口"></div>
+      <div class="empty-state" id="projectsEmpty" hidden><strong>没有匹配的研究入口</strong><span>清除搜索关键词后再试。</span></div><details class="official-group" id="legacyResearchProjects"><summary>历史 ChatGPT Projects · 保留已有研究聊天</summary><p>仅用于继续旧会话，不再作为新研究的规范权威。</p><div id="legacyProjectsGrid" class="official-routes"></div></details>
+    </section>
+
+    <footer class="library-footer">
+      <span>GUCC / GAMEUP CONTENT COMMAND CENTER</span>
+      <p>资料用于研究与交叉核验。请遵守各站点条款，不传播账号、隐私或非法获取的内容。</p>
+      <a href="#pageTitle">回到顶部 ↑</a>
+    </footer>
+  </main>
+</body>
+</html>

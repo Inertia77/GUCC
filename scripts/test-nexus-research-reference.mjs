@@ -1,0 +1,4 @@
+import assert from 'node:assert/strict';import {payload,confirmed,entityType} from '../apps/research-reference/model.mjs';
+const c='11111111-1111-1111-1111-111111111111',r='22222222-2222-2222-2222-222222222222';
+for(const type of ['character','party','mechanism','version','discovery']){const p=payload(c,{id:'P',revision:2},{id:r},type);assert.equal(p.expected_revision,2);assert.equal(p.entity_type,type);assert.equal(p.entity_id,c);const ref={id:'R',key:'nexus:'+type+':'+c+':'+r,revalidation_required:true};assert(confirmed([ref],{id:'R',project_id:'P'},p));assert(!confirmed([{...ref,revalidation_required:false}],{id:'R',project_id:'P'},p));assert(!confirmed([ref],{id:'R',project_id:'WRONG'},p));}
+assert(!entityType('platform'));assert.throws(()=>payload(c,{id:'P',revision:0},{id:r}));assert.throws(()=>payload(c,{id:'P',revision:1},{id:r},'platform'));console.log('NEXUS four entity reference identity and receipt PASS');

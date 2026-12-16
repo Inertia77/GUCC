@@ -1,0 +1,136 @@
+name: Import filtered GUCC engineering core
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-filtered-core.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: gucc-core-import
+  cancel-in-progress: false
+jobs:
+  import-core:
+    if: github.repository == 'Inertia77/GUCC-next'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Copy filtered blobs, never source commits
+        env:
+          SOURCE_SHA: eb9ff89c1dec7cee5c24bd365f58f2c54166350b
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GIT_TERMINAL_PROMPT=0
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          git init -q "$tmp/source"
+          git -C "$tmp/source" fetch -q --depth=1 --no-tags https://github.com/Inertia77/GUCC.git "$SOURCE_SHA"
+          test "$(git -C "$tmp/source" rev-parse FETCH_HEAD)" = "$SOURCE_SHA"
+          export AUDIT_REPO="$tmp/source"
+          python3 - <<'PY'
+          import os, subprocess, re, sys, json, collections, base64
+          source=os.environ['AUDIT_REPO']
+          def git(*args, input=None, root=None):
+              cmd=['git']+(['-C',root] if root else [])+list(args)
+              return subprocess.check_output(cmd,input=input)
+          staging={
+              b'.github/workflows/snapshot-preflight.yml',
+              b'.github/workflows/data-separation-review.yml',
+              b'.github/workflows/import-filtered-core.yml',
+          }
+          existing=set(git('ls-files','-z').split(b'\0'))-{b''}
+          if existing != staging:
+              sys.exit('Unexpected target tree. Refusing to overwrite.')
+          rows=[]
+          for entry in git('ls-tree','-r','-z','FETCH_HEAD',root=source).split(b'\0'):
+              if not entry: continue
+              meta,name=entry.split(b'\t',1)
+              mode,kind,oid=meta.split(b' ')
+              path=name.decode('utf-8')
+              if kind!=b'blob' or mode not in (b'100644',b'100755') or any(p in ('','.','..') or p.lower()=='.git' for p in path.split('/')) or '\\' in path:
+                  sys.exit('Unsupported source entry.')
+              data=git('cat-file','blob',oid.decode(),root=source)
+              rows.append((path,name,mode,oid,data))
+          if len(rows)!=806: sys.exit('Unexpected source inventory.')
+          # Private resource identifiers may also occur without their full URL.
+          identity=set()
+          byname={p:d for p,n,m,o,d in rows}
+          for p in (
+              'assets/creator-pipeline-core.mjs',
+              'apps/video-workspace/legacy-prompt-studio-v6.html',
+              'supabase/sql/03-register-owner.sql',
+              'reference/legacy/party-analysis-project-prompt-notion-archive.md',
+              'supabase/migrations/20261214054500_nexus_research_bridge.sql',
+          ):
+              d=byname[p]
+              for pat in (
+                  rb'(?i)(?:collection://|app\.notion\.com/p/|notion\.so/)([a-f0-9-]{32,36})',
+                  rb'drive\.google\.com/(?:drive/(?:u/\d+/)?folders/|file/d/)([A-Za-z0-9_-]{16,})',
+                  rb'(?i)\b([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})\b',
+              ):
+                  identity.update(re.findall(pat,d))
+          rules=[
+              rb'(?i)(?:gh[pousr]_[A-Za-z0-9]{25,}|github_pat_[A-Za-z0-9_]{30,}|sb_secret_[A-Za-z0-9_-]{15,}|sk-(?:proj-)?[A-Za-z0-9_-]{24,}|(?:AKIA|ASIA)[A-Z0-9]{16}|-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----|xox[baprs]-[A-Za-z0-9-]{15,})',
+              rb'(?i)(?:collection://[0-9a-f-]{36}|https?://(?:app\.notion\.com/p/|(?:www\.)?notion\.so/|drive\.google\.com/(?:file/d/|drive/(?:u/\d+/)?folders/)|docs\.google\.com/(?:document|spreadsheets|presentation)/|chatgpt\.com/(?:c|share)/)[^\s"\'<>]+)',
+              rb'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}',
+              rb'(?i)(?:[A-Z]:[\\/](?:Users|Documents|Desktop|Videos)[\\/]|/Users/|/home/)[^\s"\'<>]+',
+              rb'(?i)\b(?:DRIVE_ROOT|ACCESS_HASH|ACCESS_KEY|accessGuard|register_app_owner)\b',
+          ]
+          root_allow={'index.html','studio.html','offline.html','sw.js','manifest.webmanifest','.nojekyll','package.json','package-lock.json','.gitignore','LICENSE'}
+          extensions=('.js','.mjs','.cjs','.ts','.tsx','.html','.css','.svg','.bat','.ps1')
+          denied=re.compile(r'(^|/)(archive|legacy|fixtures|imports|exports|backups|private-data|personal-data|creative|story-library)(/|$)',re.I)
+          counts=collections.Counter()
+          expected={}
+          held=[]
+          for path,name,mode,oid,data in rows:
+              reason=None
+              if not (path in root_allow or (path.startswith(('apps/','assets/','scripts/','automation/','reference/')) and path.lower().endswith(extensions))):
+                  reason='outside first core scope'
+              elif denied.search(path):
+                  reason='deferred data or asset cohort'
+              elif b'\0' in data or data.startswith(b'version https://git-lfs.github.com/spec/v1'):
+                  reason='binary or LFS'
+              elif any(x.lower() in data.lower() for x in identity):
+                  reason='known identity'
+              elif any(re.search(pat,data) for pat in rules):
+                  reason='pattern review'
+              else:
+                  for token in re.findall(rb'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+',data):
+                      try:
+                          value=token.split(b'.')[1]
+                          payload=json.loads(base64.urlsafe_b64decode(value+b'='*(-len(value)%4)))
+                          if isinstance(payload,dict) and payload.get('role')=='service_role':
+                              reason='privileged JWT'
+                      except Exception: pass
+              if reason:
+                  counts[reason]+=1
+                  held.append(path)
+                  continue
+              new_oid=git('hash-object','-w','--stdin',input=data).strip()
+              if new_oid!=oid: sys.exit('Blob integrity mismatch.')
+              expected[name]=(mode,oid)
+          if not expected or len(expected)+len(held)!=806 or set(expected)&staging:
+              sys.exit('Inventory reconciliation failed.')
+          index_data=b''.join(mode+b' '+oid+b'\t'+name+b'\0' for name,(mode,oid) in expected.items())
+          git('update-index','-z','--index-info',input=index_data)
+          actual={}
+          for row in git('ls-files','--stage','-z').split(b'\0'):
+              if not row: continue
+              meta,name=row.split(b'\t',1)
+              mode,oid,stage=meta.split(b' ')
+              if stage!=b'0': sys.exit('Unexpected index stage.')
+              actual[name]=(mode,oid)
+          if set(actual)!=set(expected)|staging or any(actual[k]!=v for k,v in expected.items()):
+              sys.exit('Index reconciliation failed.')
+          print('Source files:',len(rows))
+          print('Verified filtered core files:',len(expected))
+          print('Held for further review:',len(held))
+          print('Hold reasons:',json.dumps(dict(counts),sort_keys=True))
+          print('Partial engineering snapshot only: no deployment, no production SQL, no old commits.')
+          PY
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' -c core.hooksPath=/dev/null commit -q -m "migration: import filtered engineering core; defer data and identity-bearing files"
+          git push --quiet origin HEAD:main

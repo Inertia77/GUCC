@@ -3,7 +3,6 @@ on:
   push:
     branches: [main]
     paths: ['.github/workflows/data-separation-review.yml']
-    paths: ['.github/workflows/snapshot-preflight.yml']
   workflow_dispatch:
 permissions:
   contents: read

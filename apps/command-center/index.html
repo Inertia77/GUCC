@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e1020">
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta http-equiv="Cache-Control" content="no-store" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>GameUp Command Center</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/icons/gucc-icon.svg?v=6" />
+  <link rel="apple-touch-icon" href="../../assets/icons/gucc-icon-192.png?v=3" />
+  <link rel="manifest" href="../../manifest.webmanifest" />
+  <script src="../../assets/access-guard.js?v=15" data-root="../../" data-guard="true"></script>
+  <link rel="stylesheet" href="styles/app.css" />
+  <link rel="stylesheet" href="styles/interactions.css" />
+  <link rel="stylesheet" href="styles/navigation.css" />
+  <link rel="stylesheet" href="styles/content.css?v=2" />
+  <link rel="stylesheet" href="styles/search-filters.css?v=3" />
+  <link rel="stylesheet" href="styles/editor-drawer.css" />
+  <link rel="stylesheet" href="styles/mobile-layout.css?v=4" id="gucc-mobile-layout-final" />
+  <link rel="stylesheet" href="styles/expanded-details.css?v=2" />
+  <link rel="stylesheet" href="styles/interaction-contrast.css" />
+  <link rel="stylesheet" href="styles/character-status-wizard.css?v=2" />
+  <script src="../../assets/gucc-shell.js?v=20261211.1" data-root="../../" defer></script>
+<link rel="stylesheet" href="../../assets/gucc-premium.css?v=4" data-gucc-premium>
+<link rel="stylesheet" href="../../assets/gucc-chroma-v1.css?v=1" id="gucc-chroma-final" data-gucc-chroma>
+<link rel="stylesheet" href="../../assets/gucc-game-chrome-v1.css?v=1" id="gucc-game-chrome-final" data-gucc-game-chrome>
+<link rel="stylesheet" href="styles/game-card-atelier.css?v=11" id="gucc-game-card-atelier-final">
+</head>
+<body class="gucc-enhanced command-center-page">
+  <button id="drawerBackdrop" class="editor-backdrop hidden" type="button" aria-label="关闭编辑面板"></button>
+  <div id="app">
+    <header class="topbar">
+      <div>
+        <h1>GameUp Command Center</h1>
+        <p class="subtitle">游戏资料、角色与版本，在同一处保持清晰。</p>
+        <a class="back-link" href="../../">← 返回 GUCC Portal</a>
+      </div>
+      <div class="auth-panel" id="authPanel">
+        <span id="sessionStatus" class="badge muted">未登录</span>
+        <button id="logoutBtn" type="button" class="ghost hidden">退出</button>
+      </div>
+    </header>
+
+    <main>
+      <form id="loginView" class="card login-card">
+        <h2>登录</h2>
+        <p class="hint">使用你的 GUCC 账户登录，读取和管理云端游戏资料。</p>
+        <p id="configWarning" class="notice error hidden" role="alert"></p>
+        <label>邮箱
+          <input id="emailInput" type="email" placeholder="name@example.invalid" autocomplete="email" />
+        </label>
+        <label>密码
+          <input id="passwordInput" type="password" placeholder="Supabase Auth password" autocomplete="current-password" />
+        </label>
+        <div class="button-row">
+          <button id="loginBtn" type="submit">登录</button>
+
+        </div>
+        <pre id="loginLog" class="log" aria-live="polite"></pre>
+      </form>
+
+      <section id="mainView" class="hidden">
+        <details class="db-research-overview card compact" id="dbResearchOverview">
+          <summary><span><strong>游戏研究总览</strong><small>α 核心 · β 伴随 · γ 自由 / 全量真实统计</small></span><span aria-hidden="true">↗</span></summary>
+          <div class="db-overview-toolbar"><label>研究对象 <select id="dbOverviewGame" aria-label="研究总览游戏"><option value="">全部游戏</option></select></label><button type="button" id="dbOverviewRefresh" class="secondary">刷新统计</button></div>
+          <p class="hint"><a id="dbActionLink" href="../action-hub/?action=game.wiki" target="_blank" rel="noopener">官方图鉴与信息源 ↗</a> · <a id="dbAiLink" href="../intelligence/" target="_blank" rel="noopener">AI 协作 ↗</a></p>
+          <div id="dbOverviewContent" aria-live="polite">展开后读取数据库。</div>
+        </details>
+        <nav class="tabs" aria-label="主要功能" role="tablist">
+          <button id="tab-characters" type="button" data-tab="characters" class="active" role="tab" aria-controls="characters" aria-selected="true">角色</button>
+          <button id="tab-parties" type="button" data-tab="parties" role="tab" aria-controls="parties" aria-selected="false">阵容</button>
+          <button id="tab-versions" type="button" data-tab="versions" role="tab" aria-controls="versions" aria-selected="false">版本</button>
+          <button id="tab-more" type="button" data-tab="more" class="tab-more" role="tab" aria-controls="more" aria-selected="false">更多</button>
+        </nav>
+
+        <section id="characters" class="tab-panel active" role="tabpanel" aria-labelledby="tab-characters">
+          <div class="toolbar card compact filter-toolbar">
+            <div class="filter-grid" aria-label="角色搜索条件">
+              <input id="charKeyword" class="filter-keyword" aria-label="角色关键字" placeholder="关键字：角色名 / 游戏 / 状态" />
+              <div class="game-filter" data-game-filter>
+                <select id="charGame" aria-label="角色游戏">
+                  <option value="">全部游戏</option>
+                  <option value="绝">绝 · 绝区零</option>
+                  <option value="异">异 · 异环</option>
+                  <option value="鸣">鸣 · 鸣潮</option>
+                  <option value="崩">崩 · 崩坏：星穹铁道</option>
+                  <option value="阴">阴 · 阴阳师</option>
+                  <option value="终">终 · 明日方舟：终末地</option>
+                </select>
+                <input id="charGameCustom" aria-label="自定义游戏关键字" placeholder="输入游戏名称 / 代码" hidden disabled />
+              </div>
+              <select id="charResearchStatus" class="filter-select" aria-label="研究状态" data-fixed-field="characterResearchStatus" data-empty-label="全部研究状态"></select>
+              <select id="charBuildStatus" class="filter-select" aria-label="养成状态" data-fixed-field="characterBuildStatus" data-empty-label="全部养成状态"></select>
+              <button id="searchCharBtn" type="button">搜索角色</button>
+              <button id="clearCharFilters" type="button" class="secondary filter-clear">清空筛选</button>
+              <button id="newCharBtn" type="button" class="secondary">新增角色</button>
+              <details class="status-convention-note filter-guidance aura-status-rules" aria-label="角色研究与养成状态记录规则"><summary>状态记录规则 <span aria-hidden="true">＋</span></summary><p>研究与养成分别选择「◯ 完成 / △ 进行中 / ✕ 未开始 / 対象外」。旧记录显示「待核实」；校准选择仅存于浏览器，全部完成后导出给助手统一写入数据库。</p></details>
+              <div id="characterResultControls" class="result-view-controls" hidden>
+                <span>结果视图</span>
+                <div class="result-view-buttons" aria-label="角色结果显示方式">
+                  <button type="button" class="secondary" data-card-action="collapse">全部收起</button>
+                  <button type="button" class="secondary" data-card-action="expand">全部展开</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="characterResults" class="list"><div class="card state" role="status">正在加载角色资料…</div></div>
+          <div id="characterEditor" class="card editor hidden"></div>
+        </section>
+
+        <section id="parties" class="tab-panel" role="tabpanel" aria-labelledby="tab-parties">
+          <div class="toolbar card compact filter-toolbar">
+            <div class="filter-grid" aria-label="阵容搜索条件">
+              <input id="partyKeyword" class="filter-keyword" aria-label="阵容关键字" placeholder="关键字：描述 / 成员 / 类型 / 状态" />
+              <div class="game-filter" data-game-filter>
+                <select id="partyGame" aria-label="阵容游戏">
+                  <option value="">全部游戏</option>
+                  <option value="绝">绝 · 绝区零</option>
+                  <option value="异">异 · 异环</option>
+                  <option value="鸣">鸣 · 鸣潮</option>
+                  <option value="崩">崩 · 崩坏：星穹铁道</option>
+                  <option value="阴">阴 · 阴阳师</option>
+                  <option value="终">终 · 明日方舟：终末地</option>
+                </select>
+                <input id="partyGameCustom" aria-label="自定义游戏关键字" placeholder="输入游戏名称 / 代码" hidden disabled />
+              </div>
+              <select id="partyStatus" class="filter-select" aria-label="阵容研究状态" data-fixed-field="partyStatus" data-empty-label="全部研究状态"></select>
+              <button id="searchPartyBtn" type="button">搜索阵容</button>
+              <button id="clearPartyFilters" type="button" class="secondary filter-clear">清空筛选</button>
+              <button id="newPartyBtn" type="button" class="secondary">新增阵容</button>
+              <details class="status-convention-note filter-guidance aura-status-rules" aria-label="阵容研究状态记录规则"><summary>状态记录规则 <span aria-hidden="true">＋</span></summary><p>阵容研究状态仅使用「◯ 已完成 / △ 进行中 / ✕ 未开始」，不提供「対象外」选项；所有阵容正常显示，不根据成员的角色状态过滤，也不判断持有状态。</p></details>
+              <div id="partyResultControls" class="result-view-controls" hidden>
+                <span>结果视图</span>
+                <div class="result-view-buttons" aria-label="阵容结果显示方式">
+                  <button type="button" class="secondary" data-card-action="collapse">全部收起</button>
+                  <button type="button" class="secondary" data-card-action="expand">全部展开</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="partyResults" class="list"></div>
+          <div id="partyEditor" class="card editor hidden"></div>
+        </section>
+
+        <section id="versions" class="tab-panel" role="tabpanel" aria-labelledby="tab-versions">
+          <div class="toolbar card compact filter-toolbar">
+            <div class="filter-grid filter-grid-simple" aria-label="版本搜索条件">
+              <input id="versionKeyword" class="filter-keyword" aria-label="版本关键字" placeholder="关键字：版本 / 卡池角色" />
+              <div class="game-filter" data-game-filter>
+                <select id="versionGame" aria-label="版本游戏">
+                  <option value="">全部游戏</option>
+                  <option value="绝">绝 · 绝区零</option>
+                  <option value="异">异 · 异环</option>
+                  <option value="鸣">鸣 · 鸣潮</option>
+                  <option value="崩">崩 · 崩坏：星穹铁道</option>
+                  <option value="阴">阴 · 阴阳师</option>
+                  <option value="终">终 · 明日方舟：终末地</option>
+                </select>
+                <input id="versionGameCustom" aria-label="自定义游戏关键字" placeholder="输入游戏名称 / 代码" hidden disabled />
+              </div>
+              <button id="searchVersionBtn" type="button">搜索版本</button>
+              <button id="clearVersionFilters" type="button" class="secondary filter-clear">清空筛选</button>
+              <button id="newVersionBtn" type="button" class="secondary">新增版本</button>
+              <div id="versionResultControls" class="result-view-controls" hidden>
+                <span>结果视图</span>
+                <div class="result-view-buttons" aria-label="版本结果显示方式">
+                  <button type="button" class="secondary" data-card-action="collapse">全部收起</button>
+                  <button type="button" class="secondary" data-card-action="expand">全部展开</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="versionResults" class="list"></div>
+          <div id="versionEditor" class="card editor hidden"></div>
+        </section>
+
+        <section id="more" class="tab-panel more-panel" role="tabpanel" aria-labelledby="tab-more">
+          <div class="more-intro">
+            <div>
+              <p class="kicker">SECONDARY TOOLS</p>
+              <h2>辅助与维护</h2>
+            </div>
+            <p>低频查询、系统状态与配置测试统一收纳在这里，不影响角色、阵容和版本的日常操作。</p>
+          </div>
+
+          <div class="auxiliary-stack">
+            <details class="auxiliary-card">
+              <summary>
+                <span><strong>角色状态校准</strong><small>低频全量复查 · 本地草稿</small></span>
+                <span class="auxiliary-chevron" aria-hidden="true">⌄</span>
+              </summary>
+              <div class="auxiliary-content">
+                <p class="hint">逐个复查角色的研究与养成状态。选择仅保存在当前浏览器；全部完成后导出 JSON，再统一更新数据库。</p>
+                <button id="startCharacterStatusWizard" type="button" class="secondary status-wizard-start">全量状态校准（草稿）</button>
+              </div>
+            </details>
+
+            <details class="auxiliary-card">
+              <summary>
+                <span><strong>资源链接</strong><small>搜索资料标题、URL 与备注</small></span>
+                <span class="auxiliary-chevron" aria-hidden="true">⌄</span>
+              </summary>
+              <div class="auxiliary-content">
+                <div class="toolbar card compact">
+                  <input id="resourceKeyword" placeholder="搜索链接标题 / URL / 备注" />
+                  <button id="searchResourceBtn" type="button">搜索资源</button>
+                </div>
+                <div id="resourceResults" class="list"></div>
+              </div>
+            </details>
+
+            <details class="auxiliary-card">
+              <summary>
+                <span><strong>系统状态</strong><small>连接检查与维护操作说明</small></span>
+                <span class="auxiliary-chevron" aria-hidden="true">⌄</span>
+              </summary>
+              <div class="auxiliary-content grid2">
+                <div class="card">
+                  <h2>连接状态</h2>
+                  <button id="pingBtn" type="button">测试后端连接</button>
+                  <pre id="pingResult" class="log" aria-live="polite"></pre>
+                </div>
+                <div class="card">
+                  <h2>维护顺序</h2>
+                  <ol class="steps">
+                    <li>确认当前账号已登录</li>
+                    <li>检查后端连接状态</li>
+                    <li>再进行角色、阵容或版本的数据维护</li>
+                  </ol>
+                </div>
+              </div>
+            </details>
+
+            <details class="auxiliary-card">
+              <summary>
+                <span><strong>加载性能诊断</strong><small>本机实时耗时 · 不上传记录</small></span>
+                <span class="auxiliary-chevron" aria-hidden="true">⌄</span>
+              </summary>
+              <div class="auxiliary-content">
+                <p class="hint">记录本次页面内的首次页签加载与查询接口耗时（毫秒），最多 30 条。包含网络等待，不代表精确像素绘制时间；刷新或退出后清除。</p>
+                <pre id="dbTimingResult" class="log" aria-live="polite"></pre>
+                <button id="clearDbTimingBtn" type="button" class="secondary">清除本机记录</button>
+              </div>
+            </details>
+            <details class="auxiliary-card">
+              <summary>
+                <span><strong>配置与测试</strong><small>部署配置和烟雾测试，仅维护时使用</small></span>
+                <span class="auxiliary-chevron" aria-hidden="true">⌄</span>
+              </summary>
+              <div class="auxiliary-content">
+                <div class="card">
+                  <h2>当前配置</h2>
+                  <pre id="configView" class="log"></pre>
+                  <button id="runSmokeTestBtn" type="button">运行烟雾测试</button>
+                  <pre id="smokeResult" class="log" aria-live="polite"></pre>
+                </div>
+              </div>
+            </details>
+          </div>
+        </section>
+        <div id="characterStatusWizard" class="card editor status-wizard hidden" role="dialog" aria-modal="true" aria-labelledby="wizardTitle"></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="src/main.js?v=16"></script>
+  <script src="../../assets/pwa-install.js?v=2" data-root="../../"></script>
+</body>
+</html>

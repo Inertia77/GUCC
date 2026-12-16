@@ -1,0 +1,93 @@
+name: GUCC data separation and dependency review
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/data-separation-review.yml']
+    paths: ['.github/workflows/snapshot-preflight.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Inspect fixed public source revision without executing it
+        env:
+          SOURCE_SHA: eb9ff89c1dec7cee5c24bd365f58f2c54166350b
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GIT_TERMINAL_PROMPT=0
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          git init -q "$tmp/source"
+          git -C "$tmp/source" fetch -q --depth=1 --no-tags https://github.com/Inertia77/GUCC.git "$SOURCE_SHA"
+          test "$(git -C "$tmp/source" rev-parse FETCH_HEAD)" = "$SOURCE_SHA"
+          export AUDIT_REPO="$tmp/source"
+          python3 - <<'PY'
+          import os, subprocess, re, json, base64, collections, hashlib
+          root=os.environ['AUDIT_REPO']
+          def git(*args):
+              return subprocess.check_output(['git','-C',root,*args])
+          raw=git('ls-tree','-r','-z','FETCH_HEAD')
+          files={}
+          for item in raw.split(b'\0'):
+              if not item: continue
+              meta,name=item.split(b'\t',1)
+              mode,kind,oid=meta.decode('ascii').split(' ')
+              if kind!='blob': raise SystemExit('Unexpected source entry')
+              files[name.decode('utf-8')]=git('cat-file','blob',oid)
+          if len(files)!=806: raise SystemExit('Unexpected source count')
+          import collections
+          cohorts=collections.defaultdict(list)
+          checks={
+            'private-storage-identifiers': rb'(?i)(?:collection://[0-9a-f-]{36}|https?://(?:app\.notion\.com/p/|(?:www\.)?notion\.so/|drive\.google\.com/(?:file/d/|drive/(?:u/\d+/)?folders/)|docs\.google\.com/(?:document|spreadsheets|presentation)/|chatgpt\.com/c/)[^\s"\'<>]+)',
+            'owner-registration': rb'(?i)\bregister_app_owner\s*\(',
+            'data-write-sql': rb'(?i)\b(?:insert\s+into|update\s+(?:(?:public|gucc_private|gucc_backup)\.)?\w+\s+set|delete\s+from|copy\s+\w+)\b',
+            'hardcoded-drive-root': rb'(?i)\bDRIVE_ROOT\b',
+            'client-access-gate': rb'(?i)\b(?:ACCESS_HASH|ACCESS_KEY|accessGuard)\b',
+            'possible-local-user-path': rb'(?i)(?:[A-Z]:[\\/](?:Users|Documents|Desktop|Videos)[\\/]|/Users/|/home/)[^\s"\'<>]+',
+          }
+          textfiles={p:d for p,d in files.items() if b'\0' not in d}
+          protected={}
+          for p,d in files.items():
+              if p.startswith('archive/'):
+                  protected[p]='historical archive'
+              elif p.startswith('data/imports/') and p!='data/imports/gacha-leak-sources-2026-08-07.json':
+                  protected[p]='import data'
+              elif p.startswith('apps/video-workspace/production-system/fixtures/'):
+                  protected[p]='real-project fixture'
+              elif p.startswith('reference/legacy/'):
+                  protected[p]='legacy references'
+              elif p.startswith('supabase/migrations/') or p.startswith('supabase/rollback/') or p.startswith('supabase/sql/'):
+                  protected[p]='SQL history review'
+              elif p.startswith('assets/creative/') and b'\0' in d:
+                  protected[p]='creative asset review'
+              for name,pattern in checks.items():
+                  if b'\0' in d: continue
+                  if name=='data-write-sql' and not p.endswith('.sql'): continue
+                  if re.search(pattern,d): cohorts[name].append(p)
+          # Never copy production identity values to logs or artifacts. Record only counts
+          # and stable path digests. Locate runtime/CI references before moving a file.
+          refs=collections.Counter()
+          bycategory=collections.Counter(protected.values())
+          for p,category in protected.items():
+              base=p.rsplit('/',1)[-1]
+              if len(base)<9: continue
+              full=p.encode()
+              short=base.encode()
+              for other,blob in textfiles.items():
+                  if other==p or other.startswith('archive/'): continue
+                  if full in blob or short in blob:
+                      scope='runtime' if other.startswith(('apps/','assets/','reference/')) else 'test-or-tool' if other.startswith(('scripts/','.github/')) else 'documentation-or-sql'
+                      refs[category+' | '+scope]+=1
+          for name,paths in sorted(cohorts.items()):
+              print('REVIEW',name,'count',len(paths))
+              for p in sorted(paths):
+                  print('FILE',hashlib.sha256(p.encode()).hexdigest()[:16],name)
+          print('QUARANTINE_COHORTS',json.dumps(dict(bycategory),sort_keys=True))
+          print('REFERENCE_COUNTS',json.dumps(dict(refs),sort_keys=True))
+          print('SQL history must remain byte-identical in private archive; a public baseline requires separate validation.')
+          print('No production SQL executed, no application blobs committed.')
+          PY

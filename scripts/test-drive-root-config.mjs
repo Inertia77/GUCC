@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import { normalizeDriveRoot, getDriveRoot, configureDriveRoot, DRIVE_ROOT_STORAGE_KEY } from "../assets/creator-pipeline-core.mjs";
+const state=new Map();
+Object.defineProperty(globalThis,"localStorage",{configurable:true,value:{getItem:k=>state.get(k),setItem:(k,v)=>state.set(k,v)}});
+assert.equal(getDriveRoot().id,"");
+const id="synthetic-folder-123";
+assert.equal(normalizeDriveRoot(id).id,id);
+assert.equal(normalizeDriveRoot("https://drive.google.com/drive/u/0/folders/"+id+"?usp=sharing").id,id);
+assert.throws(()=>normalizeDriveRoot("https://example.invalid/drive/folders/"+id));
+assert.throws(()=>normalizeDriveRoot("https://drive.google.com@evil.invalid/drive/folders/"+id));
+assert.throws(()=>normalizeDriveRoot("root"));
+assert.equal(configureDriveRoot(id).id,id);
+assert.equal(state.get(DRIVE_ROOT_STORAGE_KEY),id);
+assert.equal(getDriveRoot().id,id);
+console.log("Drive local configuration: default, validation, persistence OK");

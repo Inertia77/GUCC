@@ -1,0 +1,81 @@
+name: Clean snapshot preflight (read only)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/snapshot-preflight.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Inspect fixed public source revision without executing it
+        env:
+          SOURCE_SHA: eb9ff89c1dec7cee5c24bd365f58f2c54166350b
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GIT_TERMINAL_PROMPT=0
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          git init -q "$tmp/source"
+          git -C "$tmp/source" fetch -q --depth=1 --no-tags https://github.com/Inertia77/GUCC.git "$SOURCE_SHA"
+          test "$(git -C "$tmp/source" rev-parse FETCH_HEAD)" = "$SOURCE_SHA"
+          export AUDIT_REPO="$tmp/source"
+          python3 - <<'PY'
+          import os, subprocess, re, json, base64, collections, hashlib
+          root=os.environ['AUDIT_REPO']
+          def git(*args):
+              return subprocess.check_output(['git','-C',root,*args])
+          raw=git('ls-tree','-r','-z','FETCH_HEAD')
+          rules={
+              'credential': rb'(?:gh[pousr]_[A-Za-z0-9]{25,}|github_pat_[A-Za-z0-9_]{30,}|sb_secret_[A-Za-z0-9_-]{15,}|sk-(?:proj-)?[A-Za-z0-9_-]{24,}|(?:AKIA|ASIA)[A-Z0-9]{16}|-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----|xox[baprs]-[A-Za-z0-9-]{15,})',
+              'private-resource-url': rb'https?://(?:docs\.google\.com/(?:document|spreadsheets|presentation|forms)/|drive\.google\.com/(?:file/d/|drive/(?:u/\d+/)?folders/)|(?:www\.)?notion\.so/|app\.notion\.com/p/|chatgpt\.com/(?:c|share)/)[^\s"\'<>]+',
+              'email-address-review': rb'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}',
+          }
+          risk_path=re.compile(r'(?:^|/)(?:private-data|personal-data|production-exports|database-backups|local-backups)(?:/|$)|\.(?:pem|key|p12|pfx|sqlite3?|db|dump|log)$|(?:^|/)(?:credentials\.json|service-account[^/]*\.json)$',re.I)
+          counts=collections.Counter()
+          hits=collections.Counter()
+          for idx,entry in enumerate(raw.split(b'\0')):
+              if not entry: continue
+              meta,name=entry.split(b'\t',1)
+              mode,kind,oid=meta.decode('ascii').split(' ')
+              path=name.decode('utf-8','surrogateescape')
+              counts['entries']+=1
+              flags=[]
+              if kind!='blob' or mode not in ('100644','100755'):
+                  flags.append('non-regular-git-entry')
+              if risk_path.search(path): flags.append('restricted-path')
+              if re.search(r'(^|/)(archive|imports|exports|fixtures|backups)(/|$)',path,re.I): flags.append('historical-or-fixture-review')
+              if path.lower().endswith(('.csv','.tsv','.xlsx','.psd','.zip','.7z','.pdf')): flags.append('data-or-media-review')
+              if kind=='blob':
+                  data=git('cat-file','blob',oid)
+                  counts['bytes']+=len(data)
+                  if data.startswith(b'version https://git-lfs.github.com/spec/v1'):
+                      flags.append('lfs-pointer')
+                  if b'\0' in data:
+                      counts['binary']+=1
+                      flags.append('binary-review')
+                  else:
+                      counts['text']+=1
+                      for label,pattern in rules.items():
+                          if re.search(pattern,data,re.I): flags.append(label)
+                      for token in re.findall(rb'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+',data):
+                          try:
+                              value=token.split(b'.')[1]
+                              payload=json.loads(base64.urlsafe_b64decode(value+b'='*(-len(value)%4)))
+                              if payload.get('role')=='service_role': flags.append('privileged-jwt')
+                          except Exception: pass
+                      if re.search(rb'git\s+worktree\s+add.*[0-9a-f]{40}',data): flags.append('old-history-dependency')
+                      if re.search(rb'(?i)(?:[A-Z]:[\\/](?:Users|Documents|Desktop|Videos)[\\/]|/Users/|/home/)[^\s"\'<>]+',data): flags.append('local-path-review')
+                      if path.split('/')[-1].startswith('.env'): flags.append('environment-review')
+              if flags:
+                  for flag in set(flags): hits[flag]+=1
+                  # Do not log source paths, data, or matched values. Only stable path hash and flags.
+                  print('review',hashlib.sha256(name).hexdigest()[:16],','.join(sorted(set(flags))))
+          print('Inventory:',json.dumps(dict(counts),sort_keys=True))
+          print('Review counts:',json.dumps(dict(hits),sort_keys=True))
+          print('Read-only audit complete. No source code executed, copied, published or pushed.')
+          PY

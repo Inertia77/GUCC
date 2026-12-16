@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/fontsource/font-files",
+  "revision": "5a72889057f592bb0659629e38337359f94d53b2",
+  "files": [
+    {
+      "path": "fonts/google/zcool-kuaile/files/zcool-kuaile-chinese-simplified-400-normal.woff2",
+      "name": "b-cjk.woff2",
+      "sha": "138d28983318a89fb0dbfd5d8fc7886b2dc93750"
+    },
+    {
+      "path": "fonts/google/zcool-kuaile/files/zcool-kuaile-latin-400-normal.woff2",
+      "name": "b-latin.woff2",
+      "sha": "51a86fd67c12015440ca2383c9cb2e1f151b1f76"
+    },
+    {
+      "path": "fonts/google/zcool-kuaile/LICENSE",
+      "name": "zcool-kuaile-LICENSE.txt",
+      "sha": "f5dc7c6b9037b17ed94d16d34c4ccf7c587d5d37"
+    }
+  ]
+}

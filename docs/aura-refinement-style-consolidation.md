@@ -1,0 +1,3 @@
+# AURA Refinement VI / Spatial stylesheet consolidation
+
+Fold the final optical-edition overrides into the existing spatial-finish rules in gucc-aura.css instead of accumulating another overlay. Keep the two distinct prism assets, game/creative identity colors, keyboard focus and existing layout contracts. Correct desktop discovery notebook's forced fill-height so empty space does not stretch to the adjacent stack, and retain mobile title tracking. Version cache references. This is a bounded cleanup of the AURA layer, not a claim that all historical cross-site styles have been fully rewritten. Existing multi-viewport Atelier acceptance remains mandatory. No database changes.

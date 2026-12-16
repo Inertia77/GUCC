@@ -1,0 +1,3 @@
+# AURA Refinement III / Studio
+
+Replace the bulky masthead treatment with a lightweight context line, remove duplicated explanatory copy, reduce nav ornament, and replace the two large creation mode cards with a single-row segmented workbench switch. Preserve four workspace routes, active project quick tabs, shared project/video selector and canonical outcome editor, formal six-outcome progress, embedded frame viewport/height sync, learning controls and project history. No project or video data changes. Browser acceptance checks the two mode controls at 360/390/430/1440px, visible shared context and no horizontal overflow. Combined CI required after earlier Atlas changes; real signed-in screenshot review remains outstanding.

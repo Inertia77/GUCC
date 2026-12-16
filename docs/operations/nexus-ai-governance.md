@@ -1,0 +1,3 @@
+# NEXUS N07 AI governance checkpoint
+
+Production migration 20261213155950: 28 records, 12 drafts, no changed versions, owner inventory 28. RPC access denied anon/authenticated; service-only; Edge overwrites owner identity with authenticated user and checks owner role. Transaction test rolled back new draft version, stale revision rejection, owner rejection and archive integrity. Existing active Creator runtime stays unchanged. Creator Research Sources exists with project+owner+source_key uniqueness and project owner FK; 0 rows. Evidence lock, actual project identity and source provenance must be checked before enabling any link writes. Do not create fictitious creator data. Content control first module is AI only; source/action and knowledge editors remain outstanding.

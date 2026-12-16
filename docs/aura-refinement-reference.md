@@ -1,0 +1,3 @@
+# AURA Refinement V / Archive reading
+
+Story and Prompt readers use smaller headings, collapsible source metadata that remains available on phones, direct return to Archive, clearer selected document state, fewer expanded unrelated catalog groups, wrapping index titles, editorial reading width and larger copy targets. All Markdown content, links, manifest and evidence rules remain unchanged. Resource route descriptions have readable sizes, source-note clamp removed. Archive directory search now matches group descriptions and displays an empty state. Existing mobile reference browser suite covers source disclosure and selected document. Asset cache versions updated. Actual authenticated production visual review remains outstanding.

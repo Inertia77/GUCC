@@ -1,0 +1,3 @@
+# AURA Discovery capture and cloud sync
+
+Production migration 20261210094235 adds a private owner-scoped table with no direct anon/authenticated table grants, RLS enabled, an authenticated public invoker wrapper and private membership-checked implementation. No project records are created by capture. Local drafts are kept until the cloud list confirms the same immutable ID, text and timestamp. Existing pre-cloud drafts are imported by explicit Sync or a new save; deletion leaves an ID-only tombstone to prevent old devices from resurrecting the note. Network/readback failures are reported rather than falsely marked synced. This release keeps the existing create-project prefill, no automatic project creation. Actual logged-in multi-device acceptance remains required.

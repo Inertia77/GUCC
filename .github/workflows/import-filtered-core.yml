@@ -5,13 +5,14 @@ on:
     paths: ['.github/workflows/import-filtered-core.yml']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: gucc-core-import
   cancel-in-progress: false
 jobs:
   import-core:
-    if: github.repository == 'Inertia77/GUCC-next'
+    # The one-time import has finished. Preserve the recipe with no write permission.
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:

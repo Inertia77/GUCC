@@ -17,6 +17,10 @@ permissions:
 
 jobs:
   test:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [creator, interface, database]
     runs-on: ubuntu-latest
     # Full browser regression includes system dependency installation; slow apt mirrors
     # must not consume the entire deployment gate budget.
@@ -47,6 +51,7 @@ jobs:
           node scripts/test-drive-root-config.mjs
           node scripts/test-source-boundaries.cjs
       - name: Run tests
+        if: matrix.suite == 'creator'
         run: npm test
 
       - name: Install isolated Chromium
@@ -55,86 +60,86 @@ jobs:
         run: node node_modules/playwright-core/cli.js install --with-deps --only-shell chromium
 
       - name: Run NEXUS AI browser acceptance
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' && matrix.suite == 'creator' }}
         run: node scripts/test-nexus-intelligence-browser.cjs
       - name: Run maintenance documentation browser acceptance
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' && matrix.suite == 'creator' }}
         run: node scripts/test-system-docs-browser.cjs
 
       - name: Run Creator current-task UX regression
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' && matrix.suite == 'creator' }}
         run: node scripts/test-creator-ux-browser.cjs
 
       - name: Run Creator prompt workspace browser regression
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' && matrix.suite == 'creator' }}
         run: node scripts/test-creator-prompt-browser.cjs
 
       - name: Run unified Creator project/video integration regression
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' && matrix.suite == 'creator' }}
         run: node scripts/test-creator-unified-browser.cjs
 
       - name: Run isolated Creator browser regression
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' && matrix.suite == 'creator' }}
         run: node scripts/test-creator-global-browser.cjs
 
       - name: Run premium workspace regression
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' && matrix.suite == 'interface' }}
         run: node scripts/test-gucc-premium-browser.cjs
 
       - name: Run cloud concurrency regression
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' && matrix.suite == 'creator' }}
         run: node scripts/test-gucc-cloud-browser.cjs
 
       - name: Run per-video publish cloud regression
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' && matrix.suite == 'creator' }}
         run: node scripts/test-gucc-publish-cloud-browser.cjs
 
       - name: Run publish asset identity regression
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' && matrix.suite == 'creator' }}
         run: node scripts/test-gucc-publish-assets-browser.cjs
 
       - name: Run Atelier visual and interaction acceptance
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' && matrix.suite == 'interface' }}
         run: node scripts/test-atelier-browser.cjs
 
       - name: Run four Creator workspaces and embedded tools acceptance
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' && matrix.suite == 'interface' }}
         run: node scripts/test-creator-four-workspaces-browser.cjs
 
       - name: Run Atelier mobile navigation and polish acceptance
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' && matrix.suite == 'interface' }}
         run: node scripts/test-atelier-polish-browser.cjs
 
       - name: Run phone database and reference layout regression
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' && matrix.suite == 'database' }}
         run: node scripts/test-mobile-reference-browser.cjs
 
       - name: Run DB editor real Save button and validation regression
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' && matrix.suite == 'database' }}
         run: node scripts/test-db-editor-save-browser.cjs
 
       - name: Run six-game DB Atelier card browser acceptance
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' && matrix.suite == 'database' }}
         run: node scripts/test-game-card-atelier-browser.cjs
 
       - name: Run DB final stylesheet runtime and cache identity regression
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' && matrix.suite == 'database' }}
         run: node scripts/test-db-style-order-browser.cjs
 
       - name: Run GUCC chromatic accessibility and cross-surface browser acceptance
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' && matrix.suite == 'interface' }}
         run: node scripts/test-gucc-chroma-browser.cjs
 
       - name: Run stabilization publication and responsive regression
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' && matrix.suite == 'database' }}
         run: node scripts/test-stabilization-browser.cjs
 
       - name: Run character verification explicit-save regression
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' && matrix.suite == 'database' }}
         run: node scripts/test-character-verification-browser.cjs
 
       - name: Run real Service Worker upgrade and offline regression
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' && matrix.suite == 'database' }}
         run: node scripts/test-stabilization-sw-browser.cjs
 
   windows-launcher:

@@ -24,6 +24,10 @@ for(const rel of tracked){
   if(deny.some(re=>re.test(src)))bad.add(rel);
 }
 if(bad.size)throw Error('Review excluded paths or embedded configuration in: '+[...bad].join(', '));
+for(const recipe of ['import-filtered-core','import-reviewed-resources']){
+  const spec=fs.readFileSync(path.join(root,'.github/workflows',recipe+'.yml'),'utf8');
+  assert(!/contents:\s*write/.test(spec)&&/^    if: false$/m.test(spec),'Migration recipe must remain disabled');
+}
 const workflow=fs.readFileSync(path.join(root,'.github/workflows/ci.yml'),'utf8');
 for(const job of ['pages-source','pages-build','deploy']){
   const block=workflow.split('\n  '+job+':\n')[1]?.split(/\n  [a-z-]+:/)[0];

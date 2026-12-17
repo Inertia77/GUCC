@@ -5,13 +5,14 @@ on:
     paths: ['.github/workflows/import-reviewed-resources.yml']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: gucc-resource-import
   cancel-in-progress: false
 jobs:
   import-resources:
-    if: github.repository == 'Inertia77/GUCC-next'
+    # The one-time import has finished. Preserve the recipe with no write permission.
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:

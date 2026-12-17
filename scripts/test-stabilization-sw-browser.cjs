@@ -88,6 +88,16 @@ const {chromium}=require('playwright-core'),{build,stamp}=require('./build-pages
   await loadStyle(css+shaA);
   assert(count(css+shaA)>oldBefore,'Mismatched SHA must go to network');
   await page.evaluate(async()=>{await fetch('/assets/creator-portal-core.mjs?release='+ 'b'.repeat(40));});
+  // Existing browser with obsolete lock keys must enter both portals after worker activation.
+  await page.evaluate(()=>{localStorage.setItem('gucc_local_lock_verifier_v1','obsolete');sessionStorage.setItem('gucc_local_unlock_v1','obsolete');});
+  for(const entry of ['/','/studio.html']){
+    await page.goto(origin+entry,{waitUntil:'domcontentloaded'});
+    assert.equal(await page.locator('#portalContent').isVisible(),true);
+    assert.equal(await page.locator('#accessGate, #gatePass, #lockBtn').count(),0);
+    assert.equal(await page.evaluate(()=>localStorage.getItem('gucc_local_lock_verifier_v1')),null);
+    assert.equal(await page.evaluate(()=>sessionStorage.getItem('gucc_local_unlock_v1')),null);
+  }
+  await page.goto(origin+'/offline.html');
   await context.setOffline(true);await page.reload();assert(await page.title());assert.equal(await page.evaluate(()=>localStorage.getItem('gucc_creator_os_v2')),'draft-preserve');
   const offlineManifest=await page.evaluate(async()=>await (await fetch('/manifest.webmanifest')).json());
   assert.equal(offlineManifest.description,newManifest.description,'Manifest remains readable offline');

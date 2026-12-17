@@ -6,7 +6,7 @@ body.gucc-enhanced {
 }
 
 /* Hidden is a behavior contract; guard it against host display rules. */
-body.gucc-enhanced .gucc-shell-dock[hidden], body:has(dialog[open]) .gucc-shell-dock, .gucc-shell-menu[hidden], .gucc-enhanced.editor-open .gucc-shell-dock, .gucc-enhanced.editor-open .gucc-shell-menu, .is-locked .gucc-shell-dock, .gucc-mobile-picker[hidden] {
+body.gucc-enhanced .gucc-shell-dock[hidden], body:has(dialog[open]) .gucc-shell-dock, .gucc-shell-menu[hidden], .gucc-enhanced.editor-open .gucc-shell-dock, .gucc-enhanced.editor-open .gucc-shell-menu, .gucc-mobile-picker[hidden] {
   display: none !important;
 }
 

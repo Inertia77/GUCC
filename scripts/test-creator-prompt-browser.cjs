@@ -8,8 +8,6 @@ async function main(){
  const output=path.join(repo,'tmp/creator-prompt-browser');await fs.mkdir(output,{recursive:true});
  const context=await browser.newContext({serviceWorkers:'block'}),errors=[],external=[];
  await context.route('**/*',async route=>{const u=new URL(route.request().url());if(u.origin!==origin){external.push(u.origin);return route.abort();}const font=process.env.GUCC_TEST_FONT_DIR&&u.pathname.startsWith('/__test-font__/');const base=font?path.resolve(process.env.GUCC_TEST_FONT_DIR):repo;const relative=font?u.pathname.slice('/__test-font__/'.length):'.'+decodeURIComponent(u.pathname);const target=path.resolve(base,relative,u.pathname.endsWith('/')?'index.html':'');if(!target.startsWith(base+path.sep))return route.abort();try{const body=await fs.readFile(target);const ext=path.extname(target);return route.fulfill({body,contentType:({'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.html':'text/html','.svg':'image/svg+xml','.json':'application/json','.png':'image/png','.woff2':'font/woff2'})[ext]||'text/plain'});}catch{return route.fulfill({status:404,body:'missing fixture'});}});
- const localLockFixture={salt:'a'.repeat(32),digest:'b'.repeat(64)};
- await context.addInitScript(record=>{localStorage.setItem('gucc_local_lock_verifier_v1',JSON.stringify(record));sessionStorage.setItem('gucc_local_unlock_v1',record.salt);},localLockFixture);
  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
  try{
   await page.setViewportSize({width:1440,height:1000});await page.goto(origin+'/apps/video-workspace/legacy-prompt-studio-v6.html');await page.waitForSelector('#promptText');await page.waitForTimeout(600);

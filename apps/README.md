@@ -19,7 +19,7 @@ http://localhost:8000/apps/<app-name>/
 
 ## 门禁
 
-主要 HTML 应用都加载 `../../assets/access-guard.js`。直接打开 app URL 时，如果当前浏览器还没通过 Portal Access Key，会先跳回 Portal，输入后再返回目标页面。
+主要 HTML 应用加载页面初始化脚本，可直接打开 app URL；私人数据仍须正式账号授权。
 
 ## 注意
 

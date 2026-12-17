@@ -129,14 +129,14 @@ body.gucc-enhanced .primary-btn:hover {
   transform: none !important;
 }
 
-body.gucc-enhanced :where(button.secondary, button.ghost, .back, .back-link, .portal-link, .portal-button, .link-btn, .lock-btn, .install-btn) {
+body.gucc-enhanced :where(button.secondary, button.ghost, .back, .back-link, .portal-link, .portal-button, .link-btn, .install-btn) {
   border-color: var(--zzz-line) !important;
   color: var(--zzz-text) !important;
   background: var(--zzz-surface-2) !important;
   box-shadow: none !important;
 }
 
-body.gucc-enhanced :where(button.secondary, button.ghost, .back, .back-link, .portal-link, .portal-button, .link-btn, .lock-btn, .install-btn):hover {
+body.gucc-enhanced :where(button.secondary, button.ghost, .back, .back-link, .portal-link, .portal-button, .link-btn, .install-btn):hover {
   border-color: var(--zzz-line-strong) !important;
   color: var(--zzz-text) !important;
   background: #1d2025 !important;

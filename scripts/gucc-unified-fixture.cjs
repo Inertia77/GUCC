@@ -78,15 +78,12 @@ function fixture() {
   const reviewReadDelay={ms:0};
   const reviewPublication={project_id:"A",video_id:"FIONI",publication_id:"fixture-publication",status:"PUBLISHED",metadata:{platformKey:"bilibili"},post_id:"fixture-post",created_at:"2026-12-01T00:00:00Z",manual_review_snapshots:[]};
   async function install(context) {
-    const lock = {salt:'a'.repeat(32), digest:'b'.repeat(64)};
-    await context.addInitScript((h) => {
-      localStorage.setItem("gucc_local_lock_verifier_v1", JSON.stringify(h));
-      sessionStorage.setItem("gucc_local_unlock_v1", h.salt);
+    await context.addInitScript(() => {
       localStorage.setItem(
         "gameup_session_v5",
         JSON.stringify({ access_token: "fixture", user: { id: "owner" } }),
       );
-    }, lock);
+    });
     const handleRoute = async (route) => {
       const u = new URL(route.request().url()),
         method = route.request().method(),

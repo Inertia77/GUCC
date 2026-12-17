@@ -21,7 +21,7 @@ const paths={portal:'/',studio:'/apps/video-workspace/legacy-prompt-studio-v6.ht
    }
    if(u.origin!=='https://gucc.test')return route.abort();
    const js=body=>route.fulfill({contentType:'text/javascript',body});
-   if(u.pathname==='/assets/access-guard.js')return js(`window.GuccAccess={hasLocalLock:()=>true,hasAccess:()=>true,redirectTarget:()=>'',clearAccess:()=>{}};const s=document.createElement('script');s.src='/assets/gucc-shell.js';s.dataset.root='/';document.head.append(s);`);
+   if(u.pathname==='/assets/access-guard.js')return js(`const s=document.createElement('script');s.src='/assets/gucc-shell.js';s.dataset.root='/';document.head.append(s);`);
    if(u.pathname==='/apps/command-center/src/config.js')return js(`export const CONFIG={SUPABASE_URL:'https://fixture.test',SUPABASE_ANON_KEY:'isolated',EDGE_FUNCTION_NAME:'gameup-api'};`);
    if(u.pathname==='/apps/command-center/src/auth.js')return js(`export const getSession=()=>null;export const getAccessToken=async()=>'';export const restoreSession=async()=>null;export const clearSession=()=>{};export const isLoggedIn=()=>false;export const signIn=async()=>null;export const signOut=()=>{};export const signUp=()=>{throw Error('Disabled')};`);
    if(u.pathname==='/__test-font.woff2')return route.fulfill({body:await fs.readFile(path.join(__dirname,'../assets/fonts/noto-sc/noto-sans-sc-chinese-simplified-400-normal.woff2')),contentType:'font/woff2'});

@@ -51,7 +51,7 @@ assert.match(creatorOsHtml, /orchestrator\.js\?v=/);
 assert.match(creatorOsHtml, /creator-os-app\.js\?v=/);
 assert.match(creatorOsCss, /@media\(max-width:760px\)/, 'Creator OS must keep a responsive phone layout.');
 assert.match(creatorOsCss, /\.current-task-panel/, 'Creator OS must expose Current Task as a first-class surface.');
-assert.match(productionHtml, /data-root="\.\.\/\.\.\/\.\.\/" data-guard="true"/, 'Production must resolve the GUCC root explicitly.');
+assert.match(productionHtml, /data-root="\.\.\/\.\.\/\.\.\/"/, 'Production must resolve the GUCC root explicitly.');
 assert.match(productionHtml, /rel="icon"[^>]+\.\.\/\.\.\/\.\.\/assets\/icons\/gucc-icon\.svg/, 'Production must declare the shared GUCC favicon instead of requesting a missing root favicon.ico.');
 assert.match(productionHtml, /class="gucc-enhanced production-system-page"/, 'Production must identify itself for responsive shell rules.');
 assert.match(productionHtml, /creator-ux-simplification-v1\.mjs\?v=1/, 'Production must load the Creator UX simplification layer.');
@@ -103,8 +103,8 @@ assert.match(serviceWorker, /creator-ai-task-ui\.mjs\?v=1/, 'Creator AI Task UI 
 assert.match(serviceWorker, /creator-governance\/CREATOR_RULEBOOK\.md/, 'Canonical Creator Rulebook must be available to the AI Task prompt builder offline.');
 assert.match(serviceWorker, /creator-ux-simplification-v1-closeout\.mjs\?v=1/, 'Creator UX closeout refinements must remain available in the offline app shell.');
 console.log('UIUX contract checks passed.');
-// The guard bootstraps the shell before deferred page scripts; its cache key must advance with this release.
+// The page bootstrap loads the shell before deferred page scripts; its cache key must advance with this release.
 for (const file of ["index.html", "apps/command-center/index.html", "reference/story-library.html", "reference/ai-prompts.html", "reference/resource-library.html", "apps/cover-generator/index.html", "apps/publishing-console/index.html", "apps/video-workspace/index.html", "apps/video-workspace/production-system/index.html", "apps/video-workspace/legacy-prompt-studio-v6.html"]) {
-  assert.match(read(file), /access-guard\.js\?v=15/, `${file} must bypass a cached pre-repair shell bootstrap`);
+  assert.match(read(file), /access-guard\.js\?v=16/, `${file} must bypass a cached pre-repair shell bootstrap`);
 }
-assert.match(read("sw.js"), /assets\/access-guard\.js\?v=15/);
+assert.match(read("sw.js"), /assets\/access-guard\.js\?v=16/);

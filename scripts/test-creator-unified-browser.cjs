@@ -20,8 +20,7 @@ const reqJson=route=>{try{return route.request().postDataJSON()}catch{return nul
 async function main(){
  const browser=await chromium.launch({headless:true,...(process.env.GUCC_TEST_EXECUTABLE?{executablePath:process.env.GUCC_TEST_EXECUTABLE}:{}),args:["--no-sandbox","--disable-dev-shm-usage"]});
  const context=await browser.newContext({serviceWorkers:"block",viewport:{width:390,height:844}});
- const localLockFixture={salt:'a'.repeat(32),digest:'b'.repeat(64)};
- await context.addInitScript(record=>{localStorage.setItem("gucc_local_lock_verifier_v1",JSON.stringify(record));sessionStorage.setItem("gucc_local_unlock_v1",record.salt);localStorage.setItem("gameup_session_v5",JSON.stringify({access_token:"fixture",user:{id:"owner"}}));},localLockFixture);
+ await context.addInitScript(()=>{localStorage.setItem("gameup_session_v5",JSON.stringify({access_token:"fixture",user:{id:"owner"}}));});
  const handleRoute=async route=>{
   const u=new URL(route.request().url()),method=route.request().method(),data=reqJson(route);
   if(u.origin===api){
@@ -198,7 +197,6 @@ async function main(){
   await page.screenshot({path:path.join(root,'tmp/unified-workspace-browser/creator-mobile.png'),fullPage:true});
   const freshContext=await browser.newContext({serviceWorkers:'block',viewport:{width:1280,height:900}});
   await freshContext.route('**/*',handleRoute);
-  await freshContext.addInitScript(record=>{localStorage.setItem('gucc_local_lock_verifier_v1',JSON.stringify(record));sessionStorage.setItem('gucc_local_unlock_v1',record.salt);},localLockFixture);
   const fresh=await freshContext.newPage();fresh.on('pageerror',e=>errors.push('fresh: '+e.message));
   await fresh.goto(origin+'/apps/video-workspace/legacy-prompt-studio-v6.html?project=A&video=SEVERIAN');
   await fresh.locator('.gcc-outcome-trigger').click();

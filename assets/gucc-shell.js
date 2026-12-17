@@ -542,7 +542,7 @@
     }
     let previous=null;
     function open(){
-      if(dialog.open||document.body.classList.contains('is-locked')||document.querySelector('dialog[open]')||document.body.classList.contains('editor-open'))return;
+      if(dialog.open||document.querySelector('dialog[open]')||document.body.classList.contains('editor-open'))return;
       previous=document.activeElement; input.value='';populate();dialog.showModal();input.focus();
     }
     dialog.querySelector('[data-command-close]').addEventListener('click',()=>dialog.close());
@@ -553,7 +553,7 @@
     input.addEventListener('input',populate);
     input.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();results.querySelector('a')?.focus();}else if(e.key==='Enter'){e.preventDefault();results.querySelector('a')?.click();}});
     results.addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();const links=[...results.querySelectorAll('a')],i=links.indexOf(document.activeElement);if(e.key==='ArrowUp'&&i===0)input.focus();else links[(i+(e.key==='ArrowDown'?1:-1)+links.length)%links.length]?.focus();});
-    document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!e.altKey){if(document.body.classList.contains('is-locked'))return;e.preventDefault();if(dialog.open)dialog.close();else open();}});
+    document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!e.altKey){e.preventDefault();if(dialog.open)dialog.close();else open();}});
     document.addEventListener('click',e=>{if(!e.target.closest('[data-gucc-command]'))return;e.preventDefault();open();});
   };
   const enhance = () => {

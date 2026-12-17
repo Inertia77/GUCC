@@ -27,6 +27,7 @@ jobs:
           }
           # Exact reviewed synthetic test blobs only; any edit requires renewed review.
           reviewed_fixture_blobs = ["c3eb353ccee5d6e0754597743b5cbc946b684454"]
+          rules['notion-resource-reference'] = rb'https?://(?:www\\.)?(?:notion\\.so|[A-Za-z0-9-]+\\.notion\\.site)/[^\\s"\\x27<>]*[a-fA-F0-9]{32}(?:[?/#]|$|[\\s"\\x27<>])'
           counts = collections.Counter()
           objects = set(git('rev-list','--objects','--all','--no-object-names').splitlines())
           for oid in objects:
@@ -54,6 +55,6 @@ jobs:
                       pass
           print(json.dumps(dict(counts),sort_keys=True))
           print('Binary files, external references, unreachable objects and Actions artifacts require separate review.')
-          if any(counts[k] for k in ('credential','privileged-jwt','private-resource-reference')):
+          if any(counts[k] for k in ('credential','privileged-jwt','private-resource-reference','notion-resource-reference')):
               raise SystemExit('Potential sensitive content: private review required.')
           PY

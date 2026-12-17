@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090e1b"><title>GUCC 系统运行与维护指南</title><link rel="icon" href="../assets/icons/gucc-icon.svg?v=6"><script src="../assets/access-guard.js?v=15" data-root="../" data-guard="true"></script><link rel="stylesheet" href="../assets/gucc-system-docs-v1.css?v=1"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090e1b"><title>GUCC 系统运行与维护指南</title><link rel="icon" href="../assets/icons/gucc-icon.svg?v=6"><script src="../assets/access-guard.js?v=16" data-root="../"></script><link rel="stylesheet" href="../assets/gucc-system-docs-v1.css?v=1"></head>
 <body><header class="doc-header"><a href="../" class="brand">GUCC / SYSTEM</a><nav><a href="./maintenance/query-manual.html">SQL 手册</a><a href="./maintenance/db-structure.html">数据结构</a><a href="./supabase-setup.html" aria-current="page">系统指南</a></nav></header>
 <main class="doc-wrap">
 <section class="doc-hero"><div class="doc-eyebrow">OPERATIONS / 2026.11</div><h1>系统运行与维护指南</h1><p>以当前 GUCC Creator OS v4、生产 Supabase 和 GitHub Actions 工作流为准 · 2026-12-14 JST</p></section>
@@ -57,7 +57,7 @@ python -m http.server 8000</code></pre>
 <li>前端只允许发布项目 URL 和公开的 anon/publishable key；<strong>service-role、JWT secret 和数据库密码不得写入前端、GitHub 或文档。</strong></li>
 <li><code>gameup-api</code> 负责鉴权、<code>app_users</code> 活跃用户校验与已批准的 <code>app_*</code> RPC 映射；<code>creator-project-api</code> 承担 Creator 项目、文件位置、成果、渠道和发布类请求。</li>
 <li>Schema / RPC 变更应进入 <code>supabase/migrations/</code>，必要时同时升级 Edge Function 和前端契约。不要直接复制过去的 <code>02-install-command-center.sql</code>、权限修复或去重脚本到已经运行的生产库。</li>
-<li>网页 Access Key 只提供静态站点的日常入口门禁，<strong>不等于数据库授权</strong>；真正的业务边界依赖 Supabase Auth、活跃白名单、后端验证和数据库权限。</li>
+<li>静态界面可直接访问；真正的业务边界依赖 Supabase Auth、活跃白名单、后端验证和数据库权限。</li>
 <li>不应为了排错给 <code>anon</code>、<code>authenticated</code> 开放全表 CRUD，不应将 <code>service_role</code> 配置在浏览器。</li>
 </ul>
 <h2 id="trouble">07 / 快速排障</h2>

@@ -1,9 +1,3 @@
-# Browser convenience lock, not authorization
+# 界面访问说明
 
-GUCC is a static application. Anyone can fetch its public HTML and JavaScript. The previous shared embedded password verifier is not carried into the new repository.
-
-The portal lets each browser set a local convenience passcode. A salted PBKDF2 verifier is stored locally and an unlock marker is stored in sessionStorage. Reloading in the same browser session keeps the UI open; closing the session requires unlocking again. This does not protect static content, localStorage, or a compromised browser, and is not encryption. Clearing browser site storage removes the convenience lock and may remove other local app data; do not clear all storage just to reset it.
-
-Private data remains subject to Supabase Auth, RLS, and server-side checks; the existing production login code is unchanged. No production authorization or database change is performed by this migration.
-
-The old embedded verifier is intentionally not reused. First use of the migrated portal requires a new local passcode; do not reuse account passwords.
+本机界面口令已移除。静态页面直接打开；私人数据仍由 Supabase Auth、Edge Functions 和数据库 RLS 授权。旧版本的本机锁存储键会自动清理，不影响正式账号会话和创作草稿。

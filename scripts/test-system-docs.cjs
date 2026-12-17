@@ -26,7 +26,7 @@ assert(!portal.includes('href="./data/schema.md"'));
 for (const [name, html] of [["SQL",sqlHtml],["DB",dbHtml],["System",setup]]) {
   assert(html.startsWith("<!doctype html>"), name+" must be stand-alone HTML");
   assert(html.includes("gucc-system-docs-v1.css?v=1"), name+" missing shared stylesheet");
-  assert(html.includes("access-guard.js?v=15"), name+" missing access gate");
+  assert(html.includes("access-guard.js?v=16"), name+" missing page bootstrap");
   assert(html.includes("2026-12-14"), name+" missing reviewed date");
   assert(!html.includes("GameUp Command Center v5.1 部署指南"), name+" retained obsolete title");
 }

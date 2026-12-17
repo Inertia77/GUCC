@@ -12,7 +12,7 @@
 http://localhost:8000/apps/cover-generator/
 ```
 
-页面使用 [本机界面锁](../../docs/local-convenience-lock.md)。静态站点可公开访问，个人素材保存在仓库之外。
+页面可直接打开。静态站点可公开访问，个人素材保存在仓库之外。
 
 ## 使用自己的素材
 

@@ -1,5 +1,5 @@
-const STATIC_CACHE = "gucc-static-v105";
-const RUNTIME_CACHE = "gucc-runtime-v96";
+const STATIC_CACHE = "gucc-static-v106";
+const RUNTIME_CACHE = "gucc-runtime-v97";
 const RUNTIME_LIMIT = 180;
 let runtimeWrite = Promise.resolve();
 
@@ -49,7 +49,7 @@ const APP_SHELL = [
   "./assets/aura-prism.svg",
   "./assets/aura-prism-compact.svg",
   "./reference/aura-archive.html",
-  "./assets/access-guard.js?v=15",
+  "./assets/access-guard.js?v=16",
   "./assets/gucc-premium.css?v=4",
   "./assets/gucc-chroma-v1.css?v=1",
   "./assets/gucc-game-entry-v1.css?v=1",

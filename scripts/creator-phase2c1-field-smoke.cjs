@@ -22,7 +22,6 @@ const FIXTURE_MARKER = "GUCC_PHASE2C1_DISCOVERY_FIXTURE_ONLY\n";
 const REPO_ROOT = path.resolve(__dirname, "..");
 const PUBLISHER_URL = "http://127.0.0.1:17877";
 const STATIC_URL = "http://127.0.0.1:8000";
-const localLockFixture = {salt:'a'.repeat(32), digest:'b'.repeat(64)};
 
 async function exists(target) {
   try { await fsp.access(target); return true; } catch { return false; }
@@ -216,7 +215,7 @@ function logNavigation(label, status, snapshot) {
 }
 
 function logAccess(snapshot) {
-  console.log(`browserAccess=hash:${snapshot.accessHashPresent ? "present" : "missing"},GuccAccess:${snapshot.guccAccessPresent ? "present" : "missing"},hasAccess:${snapshot.accessPassed === true ? "true" : snapshot.accessPassed === false ? "false" : "unavailable"},redirected:${Boolean(snapshot.redirected)}`);
+  console.log("browserAccess=directEntry:"+(!snapshot.localGatePresent && snapshot.bootstrapPresent && !snapshot.redirected));
 }
 
 function logPublishDom(snapshot) {
@@ -245,17 +244,14 @@ async function runBrowserSmoke(project, localProject) {
     launched = await launchInstalledBrowser();
     const stores = browserStores(project);
     context = await launched.browser.newContext();
-    await context.addInitScript(({ lock, production, publish }) => {
+    await context.addInitScript(({ production, publish }) => {
       try {
-        localStorage.setItem("gucc_local_lock_verifier_v1", JSON.stringify(lock));
-        sessionStorage.setItem("gucc_local_unlock_v1", lock.salt);
         if (!localStorage.getItem("gucc_ai_video_production_v1")) localStorage.setItem("gucc_ai_video_production_v1", JSON.stringify(production));
         if (!localStorage.getItem("gucc_publish_console_v1")) localStorage.setItem("gucc_publish_console_v1", JSON.stringify(publish));
       } catch {}
-    }, { lock: localLockFixture, production: stores.production, publish: stores.publish });
+    }, { production: stores.production, publish: stores.publish });
     page = await context.newPage();
     diagnostics = BrowserField.attachPageDiagnostics(page, {
-      accessKey: "gucc_local_lock_verifier_v1",
       staticUrl: STATIC_URL,
       publisherHealthUrl: `${PUBLISHER_URL}/api/health`,
     });
@@ -301,9 +297,8 @@ async function runBrowserSmoke(project, localProject) {
     await BrowserField.runStage("publish-access", async () => {
       publishSnapshot = await diagnostics.snapshot(publishUrl);
       assert.equal(publishSnapshot.redirected, false, `Publish Console redirected unexpectedly to ${publishSnapshot.currentUrl}`);
-      assert.equal(publishSnapshot.accessHashPresent, true, "gucc_local_lock_verifier_v1 must exist before Publish Console guard runs");
-      assert.equal(publishSnapshot.guccAccessPresent, true, "window.GuccAccess must exist on Publish Console");
-      assert.equal(publishSnapshot.accessPassed, true, "GuccAccess.hasAccess() must pass on field smoke");
+      assert.equal(publishSnapshot.localGatePresent, false, "Publish Console must not show a local lock");
+      assert.equal(publishSnapshot.bootstrapPresent, true, "Publish Console must load page bootstrap");
       assert.equal(publishSnapshot.title, "GUCC Publish Console", "Field smoke must remain on the real Publish Console document");
       logAccess(publishSnapshot);
     }, diagnostics, publishUrl);

@@ -39,9 +39,9 @@ http://localhost:8000/
 https://inertia77.github.io/GUCC/
 ```
 
-## 本机界面锁
+## 访问与安全
 
-每个浏览器单独设置解锁口令。详见 [本机界面锁说明](docs/local-convenience-lock.md)。在线数据访问仍由 Supabase Auth、Edge Functions 和数据库策略校验。勿将任何口令或校验值提交到仓库。
+静态页面直接打开，无需额外本机口令。在线数据访问仍由 Supabase Auth、Edge Functions 和数据库策略校验。
 
 ## Portal 入口
 
@@ -70,7 +70,7 @@ GUCC/
 │  ├─ video-workspace/            # 视频项目工作台（含 production-system）
 │  ├─ cover-generator/            # 封面生成器
 │  └─ publishing-console/         # 发布与复盘控制台
-├─ assets/                        # 站点图标、样式、交互和本机锁脚本
+├─ assets/                        # 站点图标、样式、交互和页面初始化脚本
 ├─ automation/                    # 本地辅助批处理和资料工作流
 ├─ data/                          # 数据结构说明和运行时公开目录
 ├─ docs/                          # 部署和操作文档

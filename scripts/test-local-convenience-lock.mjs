@@ -1,23 +1,26 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {webcrypto} from 'node:crypto';
 const script=fs.readFileSync(new URL('../assets/access-guard.js',import.meta.url),'utf8');
-const store=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}};
-const localStorage=store(),sessionStorage=store();
-const location={href:'https://example.invalid/GUCC/',pathname:'/GUCC/',search:'',hash:'',replace:v=>{location.redirect=v}};
-const window={location};
-const document={currentScript:{dataset:{root:'./',guard:'false'}},querySelector:()=>true};
-vm.runInNewContext(script,{window,document,localStorage,sessionStorage,URL,URLSearchParams,TextEncoder,crypto:webcrypto});
-const gate=window.GuccAccess;
-assert.equal(gate.hasLocalLock(),false);assert.equal(gate.hasAccess(),false);
-assert.equal(await gate.verifyAndStore('short'),false);
-assert.equal(await gate.verifyAndStore('synthetic-local-lock'),true);
-assert.equal(gate.hasLocalLock(),true);assert.equal(gate.hasAccess(),true);
-assert.ok(!localStorage.getItem('gucc_local_lock_verifier_v1').includes('synthetic-local-lock'));
-gate.clearAccess();assert.equal(gate.hasAccess(),false);assert.equal(gate.hasLocalLock(),true);
-assert.equal(await gate.verifyAndStore('wrong-synthetic-value'),false);
-assert.equal(await gate.verifyAndStore('synthetic-local-lock'),true);
-gate.clearAccess();assert.equal(gate.guardPage(),false);
-assert.ok(location.redirect.startsWith('https://example.invalid/GUCC/'));
-console.log('Local convenience lock: setup, session, lock, incorrect input, redirect OK');
+const retired=['gucc_local_lock_verifier_v1','gucc_local_unlock_v1','gucc_portal_access_v1','gucc_access_hash_v2'];
+for (const path of ['/', '/apps/video-workspace/production-system/', '/apps/command-center/']) {
+  for (const legacy of [false,true]) {
+    const storage=()=>new Map([['gameup_session_v5','synthetic-auth'],['draft','synthetic-draft'],...(legacy?retired.map(k=>[k,'obsolete']):[])]);
+    const local=storage(), session=storage();
+    const appended=[];
+    const window={location:{href:'https://example.invalid'+path,pathname:path,replace(){throw Error('Unexpected redirect');}},localStorage:{removeItem:k=>local.delete(k)},sessionStorage:{removeItem:k=>session.delete(k)}};
+    const document={currentScript:{dataset:{root:'/'}},querySelector:()=>null,createElement:()=>({dataset:{}}),head:{appendChild:s=>appended.push(s.src)}};
+    vm.runInNewContext(script,{window,document,URL});
+    for(const k of retired){assert.equal(local.has(k),false);assert.equal(session.has(k),false);}
+    assert.equal(local.get('gameup_session_v5'),'synthetic-auth');assert.equal(local.get('draft'),'synthetic-draft');
+    assert.equal(window.GuccAccess,undefined);
+    assert.ok(appended.some(x=>x.includes('gucc-shell.js')));
+    if(path.includes('video-workspace'))assert.ok(appended.some(x=>x.includes('creator-pipeline-bridge.mjs')));
+  }
+}
+for (const file of ['index.html','studio.html']) {
+const html=fs.readFileSync(new URL('../'+file,import.meta.url),'utf8');
+assert.doesNotMatch(html,/accessGate|gatePass|lockBtn|is-locked|aria-hidden="true"[^>]*id="portalContent"/);
+assert.match(html,/<main class="portal" id="portalContent">/);
+}
+console.log('Direct interface entry: fresh and migrated storage, Auth/drafts preserved, shell and creator bootstrap OK');

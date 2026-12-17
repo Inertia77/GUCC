@@ -51,9 +51,8 @@ function healthySnapshot() {
   return {
     title: "AI Video Production System｜GUCC",
     readyState: "complete",
-    accessHashPresent: true,
-    guccAccessPresent: true,
-    accessPassed: true,
+    localGatePresent: false,
+    bootstrapPresent: true,
     assistantSetupCount: 0,
     discoverButtonCount: 0,
     discoverButtonVisible: false,
@@ -69,7 +68,7 @@ function healthySnapshot() {
     "/apps/publishing-console/platform-rules.js": "root.GuccPublishingRules = api;",
     "/apps/publishing-console/app.js": 'const STORAGE_KEY = "gucc_publish_console_v1";',
     "/assets/creator-publish-asset-discovery.js": 'document.querySelector("#discoverProjectAssetsButton");',
-    "/assets/access-guard.js": "window.GuccAccess = { hasAccess };",
+    "/assets/access-guard.js": "function bootstrapGlobalShell() {}",
   };
   const goodFetch = async (url) => {
     const parsed = new URL(url);
@@ -123,7 +122,7 @@ function healthySnapshot() {
       "closed page must be classified as lifecycle failure before access assertions",
     );
     const snapshot = await diagnostics.snapshot("http://127.0.0.1:8000/apps/publishing-console/");
-    assert.equal(snapshot.accessHashPresent, undefined, "closed page must not be misreported as accessHash=false");
+    assert.equal(snapshot.localGatePresent, undefined, "closed page must not be misreported as localGatePresent=false");
     assert.equal(snapshot.lifecycleTerminated, true);
   }
 
@@ -149,9 +148,8 @@ function healthySnapshot() {
     const diagnostics = BrowserField.attachPageDiagnostics(page, { evaluateTimeoutMs: 50 });
     diagnostics.setStage("production-ui");
     const precondition = await diagnostics.assertProductionAccessPrecondition("http://127.0.0.1:8000/apps/video-workspace/production-system/");
-    assert.equal(precondition.accessHashPresent, true, "Production precondition must prove access was seeded before Publish navigation");
-    assert.equal(precondition.guccAccessPresent, true);
-    assert.equal(precondition.accessPassed, true);
+    assert.equal(precondition.localGatePresent, false, "Production must allow direct navigation");
+    assert.equal(precondition.bootstrapPresent, true);
   }
 
   {
@@ -208,13 +206,12 @@ function healthySnapshot() {
   assert.match(helperSource, /page\.on\(["']requestfailed["']/, "requestfailed events must be retained");
   assert.match(helperSource, /page\.on\(["']response["']/, "HTTP response status must be retained");
   assert.match(helperSource, /browserLifecycle=/, "lifecycle events must print in event order with current stage");
-  assert.match(helperSource, /production-access-precondition/, "Publish navigation must verify seeded access on the still-live Production page first");
+  assert.match(helperSource, /production-access-precondition/, "Publish navigation must verify direct entry on the still-live Production page first");
   assert.match(helperSource, /BROWSER_DIAGNOSTIC_TIMEOUT/, "diagnostic evaluate must have a hard fail-fast timeout");
   assert.match(helperSource, /browserHttpError=.*url/i, "HTTP diagnostics must preserve concrete URL evidence");
   for (const field of [
-    "accessHashPresent",
-    "guccAccessPresent",
-    "accessPassed",
+    "localGatePresent",
+    "bootstrapPresent",
     "assistantSetupCount",
     "discoverButtonCount",
     "discoverButtonVisible",
@@ -234,7 +231,7 @@ function healthySnapshot() {
   assert.match(publishHtml, /access-guard\.js/, "real Publish Console must load access-guard.js");
 
   const accessGuard = fs.readFileSync(path.join(__dirname, "..", "assets", "access-guard.js"), "utf8");
-  assert.match(accessGuard, /function guardPage\(\)/, "real Access Guard remains part of the field path");
+  assert.match(accessGuard, /function bootstrapGlobalShell\(\)/, "real page bootstrap remains part of the field path");
   assert.doesNotMatch(accessGuard, /window\.close\s*\(/, "field remediation must not replace the real guard with a close-based shortcut");
 
   console.log("Creator Phase 2C.1 browser lifecycle/readiness tests passed");

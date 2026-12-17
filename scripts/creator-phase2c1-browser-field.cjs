@@ -5,7 +5,7 @@ const CRITICAL_STATIC_RESOURCES = Object.freeze([
   Object.freeze({ key: "platform-rules.js", path: "/apps/publishing-console/platform-rules.js?v=1", marker: "GuccPublishingRules" }),
   Object.freeze({ key: "app.js", path: "/apps/publishing-console/app.js?v=1", marker: "gucc_publish_console_v1" }),
   Object.freeze({ key: "creator-publish-asset-discovery.js", path: "/assets/creator-publish-asset-discovery.js?v=1", marker: "discoverProjectAssetsButton" }),
-  Object.freeze({ key: "access-guard.js", path: "/assets/access-guard.js", marker: "window.GuccAccess" }),
+  Object.freeze({ key: "access-guard.js", path: "/assets/access-guard.js", marker: "bootstrapGlobalShell" }),
 ]);
 
 const BROWSER_RESOURCE_KEYS = Object.freeze([
@@ -216,7 +216,7 @@ function attachPageDiagnostics(page, options = {}) {
       dom = { evaluationError: failure.message, lifecycleTerminated: true };
     } else {
       try {
-        dom = await evaluateWithTimeout(page, ({ accessKey }) => {
+        dom = await evaluateWithTimeout(page, () => {
           const button = document.querySelector("#discoverProjectAssetsButton");
           const visible = (element) => {
             if (!element) return false;
@@ -224,16 +224,11 @@ function attachPageDiagnostics(page, options = {}) {
             const rect = element.getBoundingClientRect();
             return style.display !== "none" && style.visibility !== "hidden" && Number(style.opacity || 1) !== 0 && rect.width > 0 && rect.height > 0;
           };
-          let accessPassed = null;
-          try {
-            accessPassed = typeof window.GuccAccess?.hasAccess === "function" ? Boolean(window.GuccAccess.hasAccess()) : null;
-          } catch { accessPassed = false; }
           return {
             title: document.title || "",
             readyState: document.readyState || "",
-            accessHashPresent: Boolean(localStorage.getItem(accessKey)),
-            guccAccessPresent: Boolean(window.GuccAccess),
-            accessPassed,
+            localGatePresent: Boolean(document.querySelector("#accessGate, #gatePass, #lockBtn")),
+            bootstrapPresent: Boolean(document.querySelector('script[src*="access-guard.js"]')),
             assistantSetupCount: document.querySelectorAll(".assistant-setup").length,
             discoverButtonCount: document.querySelectorAll("#discoverProjectAssetsButton").length,
             discoverButtonVisible: visible(button),
@@ -241,7 +236,7 @@ function attachPageDiagnostics(page, options = {}) {
             localCoverPathCount: document.querySelectorAll("#localCoverPath").length,
             scriptSources: [...document.scripts].map((script) => script.src).filter(Boolean),
           };
-        }, { accessKey: options.accessKey || "gucc_local_lock_verifier_v1" }, options.evaluateTimeoutMs || DEFAULT_EVALUATE_TIMEOUT_MS, `browser snapshot (${lifecycle.currentStage})`);
+        }, undefined, options.evaluateTimeoutMs || DEFAULT_EVALUATE_TIMEOUT_MS, `browser snapshot (${lifecycle.currentStage})`);
       } catch (error) {
         const stateAfter = lifecycleState();
         const lifecycleCode = lifecycleErrorCode(stateAfter, lifecycle.currentStage);
@@ -269,21 +264,12 @@ function attachPageDiagnostics(page, options = {}) {
     setStage("production-access-precondition");
     const snap = await snapshot(targetUrl);
     if (lastSnapshotFailure) {
-      const error = new Error(`${lastSnapshotFailure.code}: could not verify seeded access on Production page: ${lastSnapshotFailure.message}`);
+      const error = new Error(`${lastSnapshotFailure.code}: could not verify direct entry on Production page: ${lastSnapshotFailure.message}`);
       error.code = lastSnapshotFailure.code;
       throw error;
     }
-    if (!snap.accessHashPresent) {
-      const error = new Error("ACCESS_NOT_SEEDED_ON_PRODUCTION: gucc_local_lock_verifier_v1 is absent before Publish navigation");
-      error.code = "ACCESS_NOT_SEEDED_ON_PRODUCTION";
-      throw error;
-    }
-    if (!snap.guccAccessPresent || snap.accessPassed !== true) {
-      const error = new Error(`PRODUCTION_ACCESS_GUARD_NOT_READY: GuccAccess=${Boolean(snap.guccAccessPresent)} hasAccess=${snap.accessPassed}`);
-      error.code = "PRODUCTION_ACCESS_GUARD_NOT_READY";
-      throw error;
-    }
-    console.log(`browserPrecondition=pageAlive:true,browserConnected:true,accessHash:present,GuccAccess:present,hasAccess:true,url=${snap.currentUrl}`);
+    if (snap.localGatePresent || !snap.bootstrapPresent || snap.redirected) throw new Error("PRODUCTION_DIRECT_ENTRY_NOT_READY");
+    console.log("browserPrecondition=pageAlive:true,browserConnected:true,directEntry:true");
     return snap;
   }
 
@@ -335,9 +321,6 @@ function attachPageDiagnostics(page, options = {}) {
     console.error(`browserDiag.redirected=${Boolean(snap.redirected)}`);
     console.error(`browserDiag.title=${snap.title || ""}`);
     console.error(`browserDiag.readyState=${snap.readyState || ""}`);
-    console.error(`browserDiag.accessHashPresent=${snap.accessHashPresent == null ? "unavailable" : Boolean(snap.accessHashPresent)}`);
-    console.error(`browserDiag.GuccAccessPresent=${snap.guccAccessPresent == null ? "unavailable" : Boolean(snap.guccAccessPresent)}`);
-    console.error(`browserDiag.hasAccess=${snap.accessPassed == null ? "unavailable" : Boolean(snap.accessPassed)}`);
     console.error(`browserDiag.assistantSetupCount=${snap.assistantSetupCount == null ? "unavailable" : Number(snap.assistantSetupCount)}`);
     console.error(`browserDiag.discoverButtonCount=${snap.discoverButtonCount == null ? "unavailable" : Number(snap.discoverButtonCount)}`);
     console.error(`browserDiag.discoverButtonVisible=${snap.discoverButtonVisible == null ? "unavailable" : Boolean(snap.discoverButtonVisible)}`);

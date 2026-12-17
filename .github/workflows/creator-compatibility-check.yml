@@ -1,0 +1,49 @@
+name: GUCC creator compatibility staging
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/creator-compatibility-check.yml'
+      - 'apps/video-workspace/**'
+      - 'assets/creator-pipeline-*'
+      - 'scripts/test-creator-pipeline*.cjs'
+      - 'scripts/test-creator-prompt-browser.cjs'
+      - 'scripts/test-creator-unified-browser.cjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node scripts/test-creator-pipeline.cjs
+      - run: node scripts/test-creator-pipeline-sync.cjs
+      - run: node scripts/test-local-convenience-lock.mjs
+      - run: node scripts/test-drive-root-config.mjs
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [prompt, unified]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node scripts/prepare-game-title-fonts.cjs
+      - run: node node_modules/playwright-core/cli.js install --with-deps --only-shell chromium
+      - name: Run isolated prompt workspace regression
+        if: matrix.suite == 'prompt'
+        run: node scripts/test-creator-prompt-browser.cjs
+      - name: Run isolated unified project regression
+        if: matrix.suite == 'unified'
+        run: node scripts/test-creator-unified-browser.cjs

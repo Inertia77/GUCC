@@ -25,6 +25,8 @@ jobs:
               'credential': rb'(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|sb_secret_[A-Za-z0-9_-]{20,}|sk-(?:proj-)?[A-Za-z0-9_-]{32,}|(?:AKIA|ASIA)[A-Z0-9]{16}|-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----|xox[baprs]-[A-Za-z0-9-]{20,})',
               'private-resource-reference': rb'https?://(?:docs\.google\.com/(?:document|spreadsheets|presentation|forms)/d/|drive\.google\.com/(?:file/d/|drive/(?:u/\d+/)?folders/)|chatgpt\.com/c/)[A-Za-z0-9_-]{15,}',
           }
+          # Exact reviewed synthetic test blobs only; any edit requires renewed review.
+          reviewed_fixture_blobs = ["c3eb353ccee5d6e0754597743b5cbc946b684454"]
           counts = collections.Counter()
           objects = set(git('rev-list','--objects','--all','--no-object-names').splitlines())
           for oid in objects:
@@ -37,6 +39,9 @@ jobs:
                   counts['binary-review'] += 1
               for label, pattern in rules.items():
                   if re.search(pattern,data):
+                      if label == 'private-resource-reference' and oid in reviewed_fixture_blobs:
+                          counts['reviewed-synthetic-fixture'] += 1
+                          continue
                       counts[label] += 1
                       print('REVIEW', label, 'blob', oid)
               for token in re.findall(rb'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+',data):

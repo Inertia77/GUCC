@@ -1,0 +1,259 @@
+name: GUCC staging regression
+
+# Keep CI deterministic: ordinary code pushes and pull requests only. Pages deployment_status events must never retrigger the full npm test suite.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - 'fix/**'
+      - 'feature/**'
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    # Full browser regression includes system dependency installation; slow apt mirrors
+    # must not consume the entire deployment gate budget.
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Inventory unused files and verify archived sources
+        run: node scripts/audit-repo-files.cjs --check
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Prepare verified self-hosted game title fonts
+        run: node scripts/prepare-game-title-fonts.cjs
+
+      - name: Verify offline release gates
+        run: |
+          node scripts/test-local-convenience-lock.mjs
+          node scripts/test-drive-root-config.mjs
+          node scripts/test-source-boundaries.cjs
+      - name: Run tests
+        run: npm test
+
+      - name: Install isolated Chromium
+        run: node node_modules/playwright-core/cli.js install --with-deps --only-shell chromium
+
+      - name: Run NEXUS AI browser acceptance
+        run: node scripts/test-nexus-intelligence-browser.cjs
+      - name: Run maintenance documentation browser acceptance
+        run: node scripts/test-system-docs-browser.cjs
+
+      - name: Run Creator current-task UX regression
+        run: node scripts/test-creator-ux-browser.cjs
+
+      - name: Run Creator prompt workspace browser regression
+        run: node scripts/test-creator-prompt-browser.cjs
+
+      - name: Run unified Creator project/video integration regression
+        run: node scripts/test-creator-unified-browser.cjs
+
+      - name: Run isolated Creator browser regression
+        run: node scripts/test-creator-global-browser.cjs
+
+      - name: Run premium workspace regression
+        run: node scripts/test-gucc-premium-browser.cjs
+
+      - name: Run cloud concurrency regression
+        run: node scripts/test-gucc-cloud-browser.cjs
+
+      - name: Run per-video publish cloud regression
+        run: node scripts/test-gucc-publish-cloud-browser.cjs
+
+      - name: Run publish asset identity regression
+        run: node scripts/test-gucc-publish-assets-browser.cjs
+
+      - name: Run Atelier visual and interaction acceptance
+        run: node scripts/test-atelier-browser.cjs
+
+      - name: Run four Creator workspaces and embedded tools acceptance
+        run: node scripts/test-creator-four-workspaces-browser.cjs
+
+      - name: Run Atelier mobile navigation and polish acceptance
+        run: node scripts/test-atelier-polish-browser.cjs
+
+      - name: Run phone database and reference layout regression
+        run: node scripts/test-mobile-reference-browser.cjs
+
+      - name: Run DB editor real Save button and validation regression
+        run: node scripts/test-db-editor-save-browser.cjs
+
+      - name: Run six-game DB Atelier card browser acceptance
+        run: node scripts/test-game-card-atelier-browser.cjs
+
+      - name: Run DB final stylesheet runtime and cache identity regression
+        run: node scripts/test-db-style-order-browser.cjs
+
+      - name: Run GUCC chromatic accessibility and cross-surface browser acceptance
+        run: node scripts/test-gucc-chroma-browser.cjs
+
+      - name: Run stabilization publication and responsive regression
+        run: node scripts/test-stabilization-browser.cjs
+
+      - name: Run character verification explicit-save regression
+        run: node scripts/test-character-verification-browser.cjs
+
+      - name: Run real Service Worker upgrade and offline regression
+        run: node scripts/test-stabilization-sw-browser.cjs
+
+  windows-launcher:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Windows PowerShell NEXUS launcher (no browser launch)
+        shell: powershell
+        run: ./scripts/test-nexus-launcher.ps1
+
+  # All deployment jobs remain disabled until a separate production cutover.
+  pages-source:
+    needs: [test, windows-launcher]
+    if: false && github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/creator-os-stabilization-20261024')
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+    steps:
+      - name: Require workflow-based Pages source
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const repo = context.repo;
+            const current = await github.request('GET /repos/{owner}/{repo}/pages', repo);
+            if (current.data.build_type !== 'workflow') {
+              await github.request('PUT /repos/{owner}/{repo}/pages', {...repo, build_type: 'workflow'});
+            }
+            const verified = await github.request('GET /repos/{owner}/{repo}/pages', repo);
+            if (verified.data.build_type !== 'workflow') throw new Error('Legacy Pages source is still enabled');
+
+  pages-build:
+    needs: [test, pages-source]
+    if: false && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+      actions: read
+    outputs:
+      artifact_name: ${{ steps.identity.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Prepare verified self-hosted game title fonts
+        run: node scripts/prepare-game-title-fonts.cjs
+      - name: Prepare static site with deployment identity
+        run: node scripts/build-pages.cjs _site
+      - name: Set attempt-specific artifact identity
+        id: identity
+        run: echo "name=github-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+          name: ${{ steps.identity.outputs.name }}
+
+  deploy:
+    needs: [test, pages-source, pages-build]
+    if: false && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: gucc-production-pages
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pages: write
+      actions: read
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Reject obsolete main build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api repos/${{ github.repository }}/git/ref/heads/main --jq .object.sha)" = "$GITHUB_SHA"
+      - name: Verify completed build artifact is uniquely visible
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: ${{ needs.pages-build.outputs.artifact_name }}
+        run: |
+          test -n "$ARTIFACT_NAME"
+          for attempt in $(seq 1 18); do
+            count="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$ARTIFACT_NAME" --jq '[.artifacts[] | select(.expired == false)] | length' || true)"
+            if [ "$count" = "1" ]; then
+              echo "Unique completed-build artifact is visible: $ARTIFACT_NAME"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Deployment artifact not uniquely visible: $ARTIFACT_NAME"
+          exit 1
+      - uses: actions/deploy-pages@v4
+        id: deployment
+        with:
+          artifact_name: ${{ needs.pages-build.outputs.artifact_name }}
+      - name: Production smoke and exact deployment identity
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          node --input-type=module -e '
+            const base=process.env.SITE_URL;
+            let verified=false;
+            for(let i=0;i<12;i++){
+              const r=await fetch(new URL("release.json?sha="+process.env.GITHUB_SHA,base),{cache:"no-store"});
+              if(r.ok&&(await r.json()).sha===process.env.GITHUB_SHA){verified=true;break;}
+              await new Promise(resolve=>setTimeout(resolve,5000));
+            }
+            if(!verified)throw Error("Pages deployment identity mismatch");
+            for(const path of ["", "apps/video-workspace/production-system/", "apps/publishing-console/", "apps/command-center/", "apps/action-hub/", "apps/intelligence/", "apps/content-control/", "apps/content-control/actions.html", "apps/research-reference/", "apps/knowledge-archive/", "sw.js"]){
+              const r=await fetch(new URL(path,base),{cache:"no-store"});
+              if(!r.ok)throw Error("Production smoke failed: "+path+" "+r.status);
+            }
+            // Derive font checks from the actual deployed stylesheet, not retired filenames.
+            const cssUrl=new URL("apps/command-center/styles/game-card-atelier.css",base);
+            cssUrl.searchParams.set("sha",process.env.GITHUB_SHA);
+            const cssResponse=await fetch(cssUrl,{cache:"no-store"});
+            if(!cssResponse.ok)throw Error("Production font stylesheet failed: "+cssResponse.status);
+            const css=await cssResponse.text();
+            const families=["GUCC Card Title"];
+            const faces=[...css.matchAll(/@font-face\s*\{[^}]*\}/g)].map(m=>m[0]);
+            const resources=new Set();
+            for(const family of families){
+              const matching=faces.filter(face=>face.includes("font-family:\""+family+"\""));
+              if(!matching.length)throw Error("Missing deployed title family: "+family);
+            }
+            for(const face of faces){
+              for(const match of face.matchAll(/url\("([^"]+\.woff2)"\)/g)){
+                const url=new URL(match[1],cssUrl);
+                if(url.origin!==cssUrl.origin||!url.pathname.startsWith(new URL("assets/fonts/game-titles/",base).pathname))throw Error("Unexpected title font URL: "+url.href);
+                resources.add(url.href);
+              }
+            }
+            if(resources.size!==2)throw Error("Shared title font must have CJK and Latin resources");
+            await Promise.all([...resources].map(async url=>{
+              for(let attempt=0;attempt<4;attempt++){
+                const response=await fetch(url,{cache:"no-store"});
+                if(response.ok){
+                  const bytes=new Uint8Array(await response.arrayBuffer());
+                  if(bytes.length>4&&String.fromCharCode(...bytes.slice(0,4))==="wOF2")return;
+                }
+                if(attempt<3)await new Promise(resolve=>setTimeout(resolve,2000));
+              }
+              throw Error("Production title font missing or invalid: "+url);
+            }));
+            console.log("Verified deployed title families: "+families.length+"; WOFF2 resources: "+resources.size);'

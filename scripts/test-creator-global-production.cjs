@@ -7,7 +7,7 @@ const G = require("../assets/creator-global-production-core.js");
 const Agent = require("./creator-local-agent/core.cjs");
 
 const root = path.join(__dirname, "..");
-const migrations = path.join(root, "supabase", "migrations");
+const migrations = path.join(root, "supabase", "contracts");
 const migrationName = fs.readdirSync(migrations).find((name) => name.endsWith("_creator_global_production_v1.sql"));
 assert.ok(migrationName, "Global Production v1 migration is missing");
 const migration = fs.readFileSync(path.join(migrations, migrationName), "utf8");

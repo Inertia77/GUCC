@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const root = path.join(__dirname, "..");
-const migrationsDir = path.join(root, "supabase", "migrations");
+const migrationsDir = path.join(root, "supabase", "contracts");
 const canonicalMigration = "20260831084516_creator_language_track_scoped_artifacts.sql";
 const migrationPath = path.join(migrationsDir, canonicalMigration);
 const globalMigrationName = fs.readdirSync(migrationsDir).find((name) => name.endsWith("_creator_global_production_v1.sql"));

@@ -1,13 +1,13 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
-const manifest=JSON.parse(fs.readFileSync(path.join(root,'archive/ARCHIVE_MANIFEST.json'),'utf8'));
-assert.equal(manifest.total_files,manifest.items.length);
-assert(manifest.items.length>=20);
-for(const row of manifest.items){
- assert(!fs.existsSync(path.join(root,row.from)),'Archived source must leave active tree: '+row.from);
- assert(fs.existsSync(path.join(root,row.to)),'Archived bytes missing: '+row.to);
+const {retired, archivedFiles}=require('./fixtures/source-inventory.json');
+assert(retired.length>=20 && archivedFiles>=retired.length);
+for(const rel of retired)assert(!fs.existsSync(path.join(root,rel)),'Retired source in active tree: '+rel);
+for(const dir of ['archive','assets/creative','reference/legacy','apps/video-workspace/production-system/fixtures']){
+ assert(!fs.existsSync(path.join(root,dir)),'Private directory in source: '+dir);
 }
+assert.deepEqual(fs.readdirSync(path.join(root,'data/imports')),['gacha-leak-sources-2026-08-07.json']);
 const {build}=require('./build-pages.cjs');
 const out=path.join(root,'tmp','archive-build-smoke');
 fs.rmSync(out,{recursive:true,force:true});
@@ -22,7 +22,7 @@ try{
    'assets/icons/gucc-icon.svg']){
   assert(exists(entry),'Required site resource missing: '+entry);
  }
- for(const entry of ['scripts','automation','archive','data/exports from supabase',
+ for(const entry of ['scripts','automation','archive','assets/creative','reference/legacy','supabase','reference/story-library/story-library/_archive_original_generated','data/exports from supabase',
    'apps/video-workspace/production-system/fixtures']){
   assert(!exists(entry),'Developer/archive-only path leaked into Pages: '+entry);
  }
@@ -36,5 +36,5 @@ try{
    'Local developer tools must remain in repository');
  assert(fs.existsSync(path.join(root,'automation','automation-launcher.bat')),
    'Windows launchers must remain in repository');
- console.log('Repository archive & Pages bundle isolation OK: '+manifest.items.length+' originals preserved; runtime and compatibility routes retained.');
+ console.log('Repository archive & Pages bundle isolation OK: '+retired.length+' retired paths excluded; runtime and compatibility routes retained.');
 }finally{fs.rmSync(out,{recursive:true,force:true})}

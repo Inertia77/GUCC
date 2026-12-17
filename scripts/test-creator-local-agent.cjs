@@ -133,7 +133,7 @@ const Core = require("./creator-local-agent/core.cjs");
   const agentCore = await fsp.readFile(path.join(__dirname, "creator-local-agent", "core.cjs"), "utf8");
   const edgePath = path.join(__dirname, "..", "supabase", "functions", "creator-project-api", "index.ts");
   const edge = fs.existsSync(edgePath) ? await fsp.readFile(edgePath, "utf8") : "";
-  const observationRpcPath = path.join(__dirname, "..", "supabase", "migrations", "20260827110000_creator_local_file_observation_rpc.sql");
+  const observationRpcPath = path.join(__dirname, "..", "supabase", "contracts", "20260827110000_creator_local_file_observation_rpc.sql");
   const observationRpc = fs.existsSync(observationRpcPath) ? await fsp.readFile(observationRpcPath, "utf8") : "";
 
   for (const source of [agentIndex, cloud, agentCore]) assert.doesNotMatch(source, /base64|multipart\/form-data|formData\(|arrayBuffer\(/i);

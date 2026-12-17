@@ -241,7 +241,7 @@ function attachPageDiagnostics(page, options = {}) {
             localCoverPathCount: document.querySelectorAll("#localCoverPath").length,
             scriptSources: [...document.scripts].map((script) => script.src).filter(Boolean),
           };
-        }, { accessKey: options.accessKey || "gucc_access_hash_v2" }, options.evaluateTimeoutMs || DEFAULT_EVALUATE_TIMEOUT_MS, `browser snapshot (${lifecycle.currentStage})`);
+        }, { accessKey: options.accessKey || "gucc_local_lock_verifier_v1" }, options.evaluateTimeoutMs || DEFAULT_EVALUATE_TIMEOUT_MS, `browser snapshot (${lifecycle.currentStage})`);
       } catch (error) {
         const stateAfter = lifecycleState();
         const lifecycleCode = lifecycleErrorCode(stateAfter, lifecycle.currentStage);
@@ -274,7 +274,7 @@ function attachPageDiagnostics(page, options = {}) {
       throw error;
     }
     if (!snap.accessHashPresent) {
-      const error = new Error("ACCESS_NOT_SEEDED_ON_PRODUCTION: gucc_access_hash_v2 is absent before Publish navigation");
+      const error = new Error("ACCESS_NOT_SEEDED_ON_PRODUCTION: gucc_local_lock_verifier_v1 is absent before Publish navigation");
       error.code = "ACCESS_NOT_SEEDED_ON_PRODUCTION";
       throw error;
     }

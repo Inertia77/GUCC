@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090e1b"><title>GUCC 系统运行与维护指南</title><link rel="icon" href="../assets/icons/gucc-icon.svg?v=6"><script src="../assets/access-guard.js?v=15" data-root="../" data-guard="true"></script><link rel="stylesheet" href="../assets/gucc-system-docs-v1.css?v=1"></head>
+<body><header class="doc-header"><a href="../" class="brand">GUCC / SYSTEM</a><nav><a href="./maintenance/query-manual.html">SQL 手册</a><a href="./maintenance/db-structure.html">数据结构</a><a href="./supabase-setup.html" aria-current="page">系统指南</a></nav></header>
+<main class="doc-wrap">
+<section class="doc-hero"><div class="doc-eyebrow">OPERATIONS / 2026.11</div><h1>系统运行与维护指南</h1><p>以当前 GUCC Creator OS v4、生产 Supabase 和 GitHub Actions 工作流为准 · 2026-12-14 JST</p></section>
+<article class="doc-content">
+<blockquote><p><strong>本页取代旧的“Command Center v5.1 首次安装教程”。</strong>现有系统早已上线，正常维护无需重新执行安装 SQL、创建数据库或覆盖权限。当前文档聚焦真实运行路径、部署门禁、常见故障和安全操作。</p></blockquote>
+<h2 id="architecture">01 / 现行系统组成</h2>
+<table><thead><tr><th>组件</th><th>真实用途</th><th>当前入口 / 文件</th></tr></thead><tbody>
+<tr><td>Portal</td><td>游戏化首页、项目任务与全局导航</td><td><code>index.html</code></td></tr>
+<tr><td>Creator OS v4</td><td>项目中枢、创作工作台、发布与复盘、规则与资料</td><td><code>apps/video-workspace/production-system/</code></td></tr>
+<tr><td>GameUp 数据库</td><td>游戏、角色、配队、机制、版本、资料管理</td><td><code>apps/command-center/</code></td></tr>
+<tr><td>独立工具</td><td>固定 Prompt Studio、封面制作、旧发布控制台（兼容）</td><td><code>apps/video-workspace/</code> 等</td></tr>
+<tr><td>Supabase</td><td>Auth、PostgreSQL、Edge Functions、状态与元数据</td><td>项目 <code>&lt;project-ref&gt;</code></td></tr>
+<tr><td>GitHub</td><td>代码、文档、迁移、PR、测试、Pages 正式部署</td><td><a href="https://github.com/Inertia77/GUCC">Inertia77/GUCC</a> · <code>main</code></td></tr>
+<tr><td>本机 / Google Drive</td><td>本机保存大型媒体；Drive 可保存轻量项目归档</td><td>与 Supabase 元数据有明确边界</td></tr>
+</tbody></table>
+<p><strong>GUI 数据读写链路：</strong>Portal / GUCC 页面 → Supabase Auth → 经过鉴权的 Edge Function（<code>gameup-api</code> 或 <code>creator-project-api</code>）→ 数据库。SQL Editor 是特殊的管理通道，不等于日常网页权限。</p>
+<h2 id="work">02 / 现在应该如何使用</h2>
+<ol>
+<li>从 <a href="../">GUCC 首页</a> 进入。日常创作直接选择 <strong>创作中枢</strong>，不要从旧固定 Studio 或早期 Production 页面开始。</li>
+<li>创作中枢有四个正式工作区：<strong>项目中枢</strong>（当前项目与六成果）、<strong>创作工作台</strong>（固定/灵活流程）、<strong>发布与复盘</strong>（发布草稿、人工确认、数据反馈）、<strong>规则与资料</strong>。</li>
+<li>游戏数据用 <a href="../apps/command-center/">数据库界面</a> 维护；普通角色更新不用手工修改 SQL。</li>
+<li>已完成或归档项目在档案与高级管理中查找。进行中的项目才应出现在首页主要操作区。</li>
+<li>视频正式成果可以由你人工确认；不要把 AI 回答、已复制 Prompt 或文件路径当成成果已核验。发布动作必须最终由你确认。</li>
+</ol>
+<p>参见 <a href="./creator-four-workspaces.md">Creator OS v4 四工作区说明</a>。既有七阶段固定 Prompt Studio、独立 Publishing Console 为兼容入口，并不代表主线必须再绕过它们。</p>
+<h2 id="data">03 / 数据现状与维护原则</h2>
+<table><thead><tr><th>概念</th><th>正确来源</th><th>易混淆点</th></tr></thead><tbody>
+<tr><td>游戏关注度</td><td><code>game_status.content_tier</code></td><td>创作级 ≠ 游玩 α 核心</td></tr>
+<tr><td>游玩顺序</td><td><code>game_play_policies.play_tier</code> = 1/2/3/4/5</td><td>剧情重点 <code>story_focus</code> 独立；GUCC DB 仅 αβγ 二游，TaskRing 按本域策略处理适用事项</td></tr>
+<tr><td>角色研究/养成</td><td><code>character_progress</code></td><td>四档 ◯ / △ / ✕ / 対象外</td></tr>
+<tr><td>角色喜好度</td><td><code>character_evaluations.like_level</code></td><td>不在角色进度表</td></tr>
+<tr><td>视频成果</td><td><code>creator_deliverable_records</code></td><td>与项目草稿/本地文件状态分别管理</td></tr>
+<tr><td>正式发布</td><td><code>creator_publications</code> 和人工确认记录</td><td>草稿 ≠ 发布实绩</td></tr>
+</tbody></table>
+<p>当日生产结构已核验为 <strong>47 张 public 基础表、4 个 public 视图</strong>；包含 1 张历史备份表。完整列清单见 <a href="./maintenance/db-structure.html">数据结构说明</a>，现行安全 SQL 例子见 <a href="./maintenance/query-manual.html">查询手册</a>。</p>
+<h2 id="update">04 / 正式代码修改和部署（实际 CI 门禁）</h2>
+<ol>
+<li><strong>先确认：</strong>核对 <code>main</code>、生产结构、页面行为、当前任务；需要更改数据模型时先核对迁移。</li>
+<li><strong>分支与 PR：</strong>在独立分支实施修复，提交可审查的 diff；禁止跳过测试直接以历史安装 SQL 重装生产。</li>
+<li><strong>CI：</strong><code>.github/workflows/ci.yml</code> 使用 Node 22、<code>npm ci</code>、<code>npm test</code> 及真实 Chromium 隔离夹具的桌面/手机回归测试。</li>
+<li><strong>合并：</strong>CI 通过后合并 <code>main</code>。工作流自动构建 Pages 产物，并校验当前 HEAD 一致性。</li>
+<li><strong>部署：</strong>使用 GitHub Actions <strong>workflow-based Pages</strong>，不是旧文档中的“main / root 直接发布”。部署后以 <code>release.json</code> 的 SHA 与线上探针核验。</li>
+<li><strong>生产回读：</strong>确认实际网站、功能入口和主导航；涉及数据库更新时另外做独立只读回读。不要因为 PR merged 就直接宣称业务验收通过。</li>
+</ol>
+<p>正式网址：<a href="https://inertia77.github.io/GUCC/">https://inertia77.github.io/GUCC/</a>。生产源代码版本以 GitHub <code>main</code> 与 Pages <code>release.json</code> 实际值为准。</p>
+<h2 id="local">05 / 本地维护与开发命令</h2>
+<p>在仓库根目录运行（Windows PowerShell）：</p>
+<pre><code>npm ci
+npm test
+python -m http.server 8000</code></pre>
+<p>然后访问 <code>http://localhost:8000/</code>。如需本机 Publishing Assistant，再单独执行 <code>npm run publisher:assistant</code>；本机 Creator Agent 使用 <code>npm run creator:agent</code> 并按对应工具说明传参。</p>
+<p>数据库服务的本地跨域授权需要包含 <code>http://localhost:8000</code>。若使用其他本地域名或端口，先核实两个 Edge Function 的 <code>ALLOWED_ORIGINS</code> 配置，不能假设地址自动被信任。</p>
+<h2 id="supabase">06 / Supabase 变更边界</h2>
+<ul>
+<li>前端只允许发布项目 URL 和公开的 anon/publishable key；<strong>service-role、JWT secret 和数据库密码不得写入前端、GitHub 或文档。</strong></li>
+<li><code>gameup-api</code> 负责鉴权、<code>app_users</code> 活跃用户校验与已批准的 <code>app_*</code> RPC 映射；<code>creator-project-api</code> 承担 Creator 项目、文件位置、成果、渠道和发布类请求。</li>
+<li>Schema / RPC 变更应进入 <code>supabase/migrations/</code>，必要时同时升级 Edge Function 和前端契约。不要直接复制过去的 <code>02-install-command-center.sql</code>、权限修复或去重脚本到已经运行的生产库。</li>
+<li>网页 Access Key 只提供静态站点的日常入口门禁，<strong>不等于数据库授权</strong>；真正的业务边界依赖 Supabase Auth、活跃白名单、后端验证和数据库权限。</li>
+<li>不应为了排错给 <code>anon</code>、<code>authenticated</code> 开放全表 CRUD，不应将 <code>service_role</code> 配置在浏览器。</li>
+</ul>
+<h2 id="trouble">07 / 快速排障</h2>
+<table><thead><tr><th>现象</th><th>先核查</th><th>建议操作</th></tr></thead><tbody>
+<tr><td>刚部署后仍是旧界面</td><td>Pages <code>release.json</code> SHA、Service Worker 缓存</td><td>确认部署成功；刷新页面、更新 PWA，不要盲目改数据库</td></tr>
+<tr><td>页面能开但数据无法查询</td><td>是否登录 Supabase、Auth token、<code>app_users.is_active</code>、Edge Function 响应</td><td>先读日志与报错，不能直接扩权</td></tr>
+<tr><td>本地出现 CORS 错误</td><td>浏览器 Origin 与 Edge Function 的 allowlist</td><td>只补充确需的可信来源，再按正式流程部署后端</td></tr>
+<tr><td>项目数据不同步 / 冲突</td><td>project/video 身份、revision、云端快照和本地草稿</td><td>先保留两侧数据，按 UI 的冲突解决流程恢复，不强制覆盖</td></tr>
+<tr><td>成果看起来已做完但状态未完成</td><td><code>creator_deliverable_records</code> 的人工确认及视频 ID</td><td>核对当前视频，按正式成果状态操作，不绕过门禁</td></tr>
+<tr><td>任务或游戏优先级不一致</td><td>GUCC <code>game_play_policies</code> 与 TaskRing 数据所属项目</td><td>分别核验，勿把 αβγδε 写到 <code>game_status</code></td></tr>
+<tr><td>PR 测试通过但正式站不一致</td><td>main HEAD、Pages deploy job、部署 SHA</td><td>等待部署流程完成后核对线上 SHA；不以 PR 状态替代部署验证</td></tr>
+</tbody></table>
+<h2 id="refs">08 / 维护资料索引</h2>
+<ul>
+<li><a href="./maintenance/query-manual.html">SQL 查询与维护手册（新版）</a>：只读检索、安全定点更新、旧字段与旧枚举纠错。</li>
+<li><a href="./maintenance/db-structure.html">数据库结构说明（新版）</a>：生产 47 张表、4 个视图的可展开字段目录。</li>
+<li><a href="./creator-four-workspaces.md">Creator OS v4 四工作区</a>：主线入口、视频成果、人工确认、归档。</li>
+<li><a href="https://github.com/Inertia77/GUCC/blob/main/.github/workflows/ci.yml">CI / Pages 真实工作流</a>：测试、发布、生产回读。</li>
+<li>生产迁移历史单独保管。回归测试仅使用经筛选的 SQL 样本，不可从测试目录向生产库执行迁移。</li>
+</ul>
+</article><footer class="doc-footer">GUCC / System Operations · 核验于 2026-12-14 · 生产数据未被修改</footer></main></body></html>

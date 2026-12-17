@@ -1,0 +1,177 @@
+# GUCC
+
+> 迁移验证版。此处的自动化仅负责测试和构建检查，正式站点保持原状。
+
+GUCC 是我的 GameUp Creator Command Center：一个放在 GitHub Pages 上的个人游戏内容工作台，包含数据管理、视频项目工作台、封面生成器、资料库、Prompt 库和剧情资料库。
+
+## 当前创作方式
+
+固定 Prompt Studio 与动态 Creator OS 并列保留。固定版的成熟 Prompt 不被动态编排覆盖；两者通过显式导入资料交接。动态项目下的每条视频有独立分支、人工批准记录与发布单，共享研究可复用。
+
+浏览器草稿、云端快照、真实本机素材分别保存。AI 回执不等于文件存在或质量通过。动态版的历史文本做无损去重，不裁剪历史；云冲突保留两端版本。发布仍需真实文件及人工确认。
+
+设计与验证说明：[GUCC Atelier](docs/gucc-atelier.md)。
+
+## 快速启动
+
+本地统一使用 `localhost:8000`。Command Center 的 Supabase CORS 默认允许 `http://localhost:8000`，不要用 `127.0.0.1:8000` 测后端。
+
+```powershell
+# 在仓库根目录执行
+python -m http.server 8000
+```
+
+打开：
+
+```text
+http://localhost:8000/
+```
+
+也可以直接用：
+
+```powershell
+.\scripts\serve-windows.bat
+```
+
+线上入口：
+
+```text
+https://inertia77.github.io/GUCC/
+```
+
+## 本机界面锁
+
+每个浏览器单独设置解锁口令。详见 [本机界面锁说明](docs/local-convenience-lock.md)。在线数据访问仍由 Supabase Auth、Edge Functions 和数据库策略校验。勿将任何口令或校验值提交到仓库。
+
+## Portal 入口
+
+| 页面 | 路径 | 用途 |
+|---|---|---|
+| GameUp Command Center | `apps/command-center/` | 查询和维护角色、配队、版本、资源链接 |
+| 创作模式入口 | `apps/video-workspace/` | 固定与动态流程并列选择 |
+| 固定 Prompt Studio | `apps/video-workspace/legacy-prompt-studio-v6.html` | 成熟七阶段 Prompt、输入草稿、复制与资料导入 |
+| 动态 Creator OS | `apps/video-workspace/production-system/` | AI 自适应路线、项目及视频分支、回退、云端快照 |
+| 兼容版 Production | `apps/video-workspace/production-system/legacy-v1.html` | 原有 Audio-Locked 状态机与本机助手兼容入口 |
+| Cover Generator | `apps/cover-generator/` | 多比例视频封面生成 |
+| Publish Console | `apps/publishing-console/` | 分平台发布单、预检、执行记录与数据复盘 |
+| AI Prompt Library | `reference/ai-prompts.html` | 公告整理、兑换码、前瞻、SQL、剧情资料维护 Prompt |
+| Story Library | `reference/story-library.html` | 网页阅读剧情资料库 Markdown |
+| Resource Library | `reference/resource-library.html` | 游戏 Wiki、官方资料、攻略参考入口 |
+| System Operations Guide | `docs/supabase-setup.html` | 当前生产架构、CI/Pages 部署与故障排查 |
+| SQL Maintenance | `docs/maintenance/query-manual.html` | 已核验生产 SQL 巡检与定点维护 |
+| Database Schema | `docs/maintenance/db-structure.html` | 47 张表、4 个视图的展开式字段索引 |
+
+## 项目结构
+
+```text
+GUCC/
+├─ apps/                         # 可直接打开的应用
+│  ├─ command-center/             # Supabase 数据管理前端
+│  ├─ video-workspace/            # 视频项目工作台（含 production-system）
+│  ├─ cover-generator/            # 封面生成器
+│  └─ publishing-console/         # 发布与复盘控制台
+├─ assets/                        # 站点图标、样式、交互和本机锁脚本
+├─ automation/                    # 本地辅助批处理和资料工作流
+├─ data/                          # 数据结构说明和运行时公开目录
+├─ docs/                          # 部署和操作文档
+├─ reference/                     # Prompt、资料库、剧情库、查询手册
+├─ scripts/                       # 本地启动、项目检查、Edge Function 测试
+├─ supabase/                      # Supabase SQL 和 Edge Function
+└─ index.html                     # GUCC Portal
+```
+
+## Command Center
+
+Command Center 的数据路径：
+
+```text
+GitHub Pages / local static page
+  -> Supabase Auth
+  -> Supabase Edge Function: gameup-api
+  -> PostgreSQL JSONB RPC
+```
+
+前端公开配置只放：
+
+```text
+SUPABASE_URL
+SUPABASE_ANON_KEY
+EDGE_FUNCTION_NAME
+```
+
+不要把 `service_role`、数据库密码、JWT secret 放进仓库。部署细节见 [docs/supabase-setup.html](docs/supabase-setup.html)。
+
+## Creator Identity 与存储边界
+
+Creator Project 的正式语义是 **Content Project Root**，不是“一条 Project 永远只对应一个视频文件”。当前 `VIDEO_V1` 只是 Legacy/default final master artifact；未来同一个 Content Project Root 可以产生多个 Distribution Variant，再通过不同 Channel 形成多个 Publication。
+
+正式身份关系是：
+
+```text
+Content Project Root
+  → Distribution Variant
+  → Channel
+  → Publication instance
+```
+
+`platforms` 只是 **Platform Dictionary**；Platform ≠ Channel。比如 TikTok JP 与 TikTok Global 应是两个 Channel，并共同通过 `platform_id` 指向同一个 TikTok Platform，而不是创建两个 Platform。
+
+长期存储边界保持：
+
+```text
+Local machine  = Large Media + active production files
+Supabase       = State + History + Identity + Metadata
+Google Drive   = Lightweight Project Archive
+```
+
+Google Drive Lightweight Project Archive **已经实现**，不是待开发能力；它只归档轻量 `.md/.json/.srt/.csv/.txt/.vtt` 等项目知识文件，不接管视频、音频、游戏录屏或剪辑工程大文件。详见 [docs/creator-archive-runtime-setup.md](docs/creator-archive-runtime-setup.md)。
+
+Distribution Identity、未来 Artifact Scope 与 child-state 边界见 [docs/creator-distribution-identity-v0.1.md](docs/creator-distribution-identity-v0.1.md)。
+
+## Creator Project 本地 Workspace
+
+兼容版 Production（`production-system/legacy-v1.html`）中的 Creator Project 以 Project ID 作为本机目录身份。日常直接点击：
+
+```text
+创建 / 同步本地 Workspace
+```
+
+新目录使用 `<SafeProjectName>_<ShortProjectId>`；如果旧目录中的 `00_CONTROL/PROJECT_DATA.json.projectId` 已匹配，则继续复用旧目录，不自动改名或复制。
+
+浏览器不可用时可以显式执行：
+
+```powershell
+npm.cmd run creator:agent -- --bootstrap-project <projectId>
+```
+
+Publish Console 会继续使用同一个 `creatorProjectId` 自动发现 `09_FINAL` 成片与 `10_RELEASE` 可选封面；多个候选会显示 Ambiguous，不按修改时间猜。本机绝对路径仅发送给 `127.0.0.1` 的 Publisher Assistant，不进入 Supabase / Drive payload。
+
+完整操作与安全边界见 [docs/creator-local-project-workspace.md](docs/creator-local-project-workspace.md)。
+
+## 视频发布与复盘
+
+推荐流程是：WorkSpace 导出项目 JSON → Publish Console 自动拆分六个平台发布包并预检 → 本机助手一键上传视频、封面并填表 → 在各平台页面最终检查和发布 → 定时登记数据快照并导出 AI 复盘包。
+
+首次运行 `npm install`，以后双击 `scripts/start-publishing-console.bat` 即可同时启动控制台和本机发布助手。
+
+完整操作说明见 [apps/publishing-console/README.md](apps/publishing-console/README.md)。
+
+## 常用命令
+
+```powershell
+python -m http.server 8000
+node scripts/check-project.mjs
+npm test
+npm run publisher:assistant
+npm.cmd run creator:agent -- --bootstrap-project <projectId>
+.\scripts\test-edge-function.ps1
+```
+
+## 维护规则
+
+1. 入口路径保持稳定，页面刷新用 query string 管缓存，不改目录名。
+2. 新的 HTML 入口要加 `assets/access-guard.js`。
+3. Prompt 和资料型内容优先放 `reference/`。
+4. 数据库测试范围见 [Supabase 说明](supabase/README.md)。禁止从测试样本重建生产库。
+5. 新增图标或素材放 `assets/`，大文件只放真正复用的版本。
+6. 改完前端入口后运行 `node scripts/check-project.mjs`。

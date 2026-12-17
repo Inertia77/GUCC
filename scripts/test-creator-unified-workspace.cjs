@@ -31,14 +31,14 @@ const legacy={videos:[{videoId:"FIONI",name:"菲欧妮"}],promptFlow:[{branch:"F
 const tracks=V.tracks(legacy);
 assert.deepEqual(tracks.map(x=>x.videoId),["FIONI","SEVERIAN"]);
 assert.equal(tracks[1].inferred,true);
-const migration=source("supabase/migrations/20261014100315_unified_creative_workspace_video_outcomes_20261014.sql");
+const migration=source("supabase/contracts/20261014100315_unified_creative_workspace_video_outcomes_20261014.sql");
 assert.match(migration,/create table if not exists public.creator_video_workspaces/i);
 assert.match(migration,/create table if not exists public.creator_deliverable_records/i);
 assert.match(migration,/creator_workspace_save_deliverable/);
 assert.match(migration,/enable row level security/gi);
 assert.match(migration,/Confirmed requires an observed file and human QC/);
 assert.doesNotMatch(migration,/grant delete/i);
-assert(!fs.existsSync(path.join(root,"supabase/migrations/20261015100000_creator_video_six_deliverables.sql")),"Do not introduce a duplicate production schema");
+assert(!fs.existsSync(path.join(root,"supabase/contracts/20261015100000_creator_video_six_deliverables.sql")),"Do not introduce a duplicate production schema");
 assert.match(source("index.html"),/creator-shared-context-ui\.mjs\?v=7/);
 for(const [url,adapter] of [
  ["apps/video-workspace/legacy-prompt-studio-v6.html","studio.js"],
@@ -58,7 +58,7 @@ assert.match(publish,/draftKey\(/);
 assert.match(publish,/applyCreatorContext/);
 console.log("Creator unified workspace contracts: Unicode identities, scoped drafts, explicit video registration and RLS migration verified.");
 
-const manualMigration=source("supabase/migrations/"+fs.readdirSync(path.join(root,"supabase/migrations")).find(n=>n.endsWith("_creator_manual_outcome_confirmation.sql")));
+const manualMigration=source("supabase/contracts/"+fs.readdirSync(path.join(root,"supabase/contracts")).find(n=>n.endsWith("_creator_manual_outcome_confirmation.sql")));
 for(const guard of ["OWNER_ACCESS_REQUIRED","VIDEO_NOT_AVAILABLE","DELIVERABLE_REVISION_CONFLICT","DELIVERABLE_LOCKED","CONFIRM_REQUIRES_HUMAN_REVIEW","CONFIRMED_OUTPUT_MUST_BE_LOCKED","INVALID_FILE_OBSERVATION","SUBTITLE_REQUIRES_REAL_RECORDING_AND_TIMING_REVIEW"])assert(manualMigration.includes(guard));
 assert.match(manualMigration,/confirmationMethod',''\)='manual'/);
 assert.match(manualMigration,/confirmationSource',''\)='human_ui'/);

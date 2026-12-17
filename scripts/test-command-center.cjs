@@ -53,7 +53,7 @@ const read = (relativePath) => fs.readFileSync(path.join(ROOT, relativePath), "u
   assert.match(contentStyles, /\.character-title-localized/);
   assert.match(contentStyles, /@media \(max-width: 640px\)[\s\S]*\.character-title-localized[\s\S]*flex-basis: 100%/);
 
-  const localizedNamesMigration = read("supabase/migrations/20260826_character_card_localized_names.sql");
+  const localizedNamesMigration = read("supabase/contracts/20260826_character_card_localized_names.sql");
   assert.match(localizedNamesMigration, /jsonb_object_agg\(cn\.lang, cn\.name/);
   assert.match(localizedNamesMigration, /cn\.lang in \('en', 'jp', 'kr'\)/);
   assert.match(localizedNamesMigration, /cn_search\.name ilike/);
@@ -99,7 +99,7 @@ const read = (relativePath) => fs.readFileSync(path.join(ROOT, relativePath), "u
   assert.doesNotMatch(read("apps/command-center/index.html"), /partyHoldStatus/);
   const partySource = read("apps/command-center/src/features/parties.js");
   const fixedOptions = read("apps/command-center/src/fixed-field-options.js");
-  const triStateMigration = read("supabase/migrations/20261106033947_gucc_party_mechanism_research_tristate.sql");
+  const triStateMigration = read("supabase/contracts/20261106033947_gucc_party_mechanism_research_tristate.sql");
   assert.match(fixedOptions, /partyStatus: Object\.freeze\(\['◯', '△', '✕'\]\)/);
   assert.match(fixedOptions, /mechanismResearchStatus: Object\.freeze\(\['◯', '△', '✕'\]\)/);
   assert.doesNotMatch(fixedOptions, /partyHoldStatus:/);
@@ -108,7 +108,7 @@ const read = (relativePath) => fs.readFileSync(path.join(ROOT, relativePath), "u
   assert.match(triStateMigration, /alter table public\.parties alter column hold_status drop not null/);
   // The previous migration introduced an unintended party-member exclusion;
   // the follow-up migration must override both RPCs without that predicate.
-  const visibilityFix = read("supabase/migrations/20261106035528_restore_all_party_visibility_no_member_exclusion.sql");
+  const visibilityFix = read("supabase/contracts/20261106035528_restore_all_party_visibility_no_member_exclusion.sql");
   assert.match(triStateMigration, /cp\.research_status = '対象外'/);
   assert.match(visibilityFix, /CREATE OR REPLACE FUNCTION public\.app_search_parties/);
   assert.match(visibilityFix, /CREATE OR REPLACE FUNCTION public\.app_save_party/);
@@ -141,7 +141,7 @@ const read = (relativePath) => fs.readFileSync(path.join(ROOT, relativePath), "u
   assert.match(mechanismStyles, /@media \(max-width: 760px\)/);
   assert.match(mechanismStyles, /min-height: 44px/);
 
-  const mechanismMigration = read("supabase/migrations/20260827072049_gucc_mechanism_core_entity.sql");
+  const mechanismMigration = read("supabase/contracts/20260827072049_gucc_mechanism_core_entity.sql");
   assert.match(mechanismMigration, /drop constraint if exists mechanisms_type_chk/);
   assert.match(mechanismMigration, /drop constraint if exists mechanisms_source_kind_chk/);
   assert.match(mechanismMigration, /idx_mechanisms_type_source/);

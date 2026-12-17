@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const root = path.join(__dirname, "..");
-const migrationsDir = path.join(root, "supabase", "migrations");
+const migrationsDir = path.join(root, "supabase", "contracts");
 const canonicalFoundation = "20260831043241_creator_distribution_identity_foundation.sql";
 const canonicalFkIndexes = "20260831043603_creator_distribution_identity_fk_indexes.sql";
 const driftedFoundation = "20260831133000_creator_distribution_identity_foundation.sql";

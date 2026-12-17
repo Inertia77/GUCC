@@ -1,0 +1,4 @@
+project_id = "gucc-local"
+
+[functions.gameup-api]
+verify_jwt = false

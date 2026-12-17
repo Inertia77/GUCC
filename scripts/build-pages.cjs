@@ -35,6 +35,9 @@ function build(out,sha){
    recursive:true,
    filter(source){
     const rel=path.relative(root,source).split(path.sep).join('/');
+    if(fs.lstatSync(source).isSymbolicLink())throw Error('Symlink in site source: '+rel);
+    if(/^(?:assets\/creative|reference\/legacy|data\/exports from supabase|reference\/story-library\/story-library\/_archive_original_generated)(?:\/|$)/i.test(rel))return false;
+    if(/(^|\/)\.env(?:\.|$)|\.(?:psd|psb|sql|bak|pem|p12|key|zip|csv)$/i.test(rel))return false;
     // Import inputs are private working data, not site assets. Retain only the
     // explicit runtime research-source catalog; never publish other imports.
     if(rel.startsWith('data/imports/') && rel!=='data/imports/gacha-leak-sources-2026-08-07.json')return false;

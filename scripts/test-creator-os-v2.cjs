@@ -102,10 +102,15 @@ assert(migration.mappings.some(x=>x.legacyPromptId==="03C"&&x.disposition==="CON
 assert(migration.mappings.some(x=>x.legacyPromptId==="20"&&x.disposition==="CONDITIONAL"));
 for (const row of migration.mappings) for (const id of row.capabilities || []) assert(Caps.get(id), `Migration references missing capability ${id} from legacy ${row.legacyPromptId}`);
 
-const fixtureDir=path.join(root,"apps/video-workspace/production-system/fixtures/ZZZ_3.3_FIONI_SEVERIAN_PREVIEW");
-for(const name of ["PROJECT_BRIEF.md","VIDEO_CONTRACT.md","PROJECT_WORKFLOW.md","PROJECT_PROMPT_FLOW.md","CURRENT_TASK.md","project.json"]){
-  assert(fs.existsSync(path.join(fixtureDir,name)),`Missing fixture ${name}`);
+// Build all deliverables in memory. No copy of an owner's project belongs in Git.
+for(const [title,render] of Object.entries({
+  PROJECT_BRIEF:O.projectBriefMd,VIDEO_CONTRACT:O.videoContractMd,PROJECT_WORKFLOW:O.workflowMd,
+  PROJECT_PROMPT_FLOW:O.promptFlowMd,CURRENT_TASK:O.currentTaskMd
+})){
+  const body=render(p);
+  assert(body.includes(title)&&body.length>40,'Missing generated deliverable '+title);
 }
+assert.equal(JSON.parse(JSON.stringify(p)).projectId,p.projectId);
 
 function testTaskFirstUiHandoff(){
   const vm=require("node:vm");

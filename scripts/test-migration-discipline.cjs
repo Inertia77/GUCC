@@ -3,7 +3,17 @@ const path = require('path');
 const assert = require('assert');
 
 const dir = path.join(__dirname, '..', 'supabase', 'migrations');
-const sqlFiles = fs.readdirSync(dir).filter((name) => name.endsWith('.sql')).sort();
+// Validate the historical naming inventory separately from the reviewed test contracts.
+const {migrations: history}=require('./fixtures/source-inventory.json');
+assert.equal(history.length,113);
+assert.equal(new Set(history).size,history.length);
+const contracts=path.join(__dirname,'..','supabase','contracts');
+const samples=fs.readdirSync(contracts).filter(x=>x.endsWith('.sql'));
+assert(samples.length>=28);
+for(const name of samples)assert(history.includes(name),'Untracked SQL sample: '+name);
+const additions=fs.existsSync(dir)?fs.readdirSync(dir).filter(x=>x.endsWith('.sql')):[];
+for(const name of additions)assert(!history.includes(name),'Historical migration must not be replayed: '+name);
+const sqlFiles=[...history,...additions].sort();
 
 const legacyAllowlist = new Set([
   '20260825_archive_legacy_dedupe_backup.sql',
@@ -53,4 +63,4 @@ for (const drifted of [
   assert(!sqlFiles.includes(drifted), `Drifted migration identity must not return: ${drifted}`);
 }
 
-console.log(`Migration discipline OK: ${seenVersions.size} strict migration(s), ${legacyAllowlist.size} legacy allowlisted file(s), WP_GLOB_001 + WP_GLOB_002 production identities pinned.`);
+console.log(`Migration discipline OK: ${seenVersions.size} strict version(s), ${legacyAllowlist.size} legacy allowlisted file(s), WP_GLOB_001 + WP_GLOB_002 identities pinned.`);

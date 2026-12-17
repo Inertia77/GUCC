@@ -6,7 +6,7 @@ const path = require("node:path");
 
 const ROOT = path.resolve(__dirname, "..");
 const sql = fs.readFileSync(
-  path.join(ROOT, "supabase/migrations/20260825_gucc_integrity_hardening.sql"),
+  path.join(ROOT, "supabase/contracts/20260825_gucc_integrity_hardening.sql"),
   "utf8"
 );
 const edge = fs.readFileSync(
@@ -14,23 +14,23 @@ const edge = fs.readFileSync(
   "utf8"
 );
 const creatorMigration = fs.readFileSync(
-  path.join(ROOT, "supabase/migrations/20260826230000_gucc_creator_phase1_revision_conflict_protection.sql"),
+  path.join(ROOT, "supabase/contracts/20260826230000_gucc_creator_phase1_revision_conflict_protection.sql"),
   "utf8"
 );
 const creatorTypeCompatMigration = fs.readFileSync(
-  path.join(ROOT, "supabase/migrations/20260826172103_creator_standard_video_compat.sql"),
+  path.join(ROOT, "supabase/contracts/20260826172103_creator_standard_video_compat.sql"),
   "utf8"
 );
 const creatorLocalFirstMigration = fs.readFileSync(
-  path.join(ROOT, "supabase/migrations/20260827050000_creator_local_first_foundation.sql"),
+  path.join(ROOT, "supabase/contracts/20260827050000_creator_local_first_foundation.sql"),
   "utf8"
 );
 const creatorLocalFirstIndexes = fs.readFileSync(
-  path.join(ROOT, "supabase/migrations/20260827051000_creator_local_first_fk_indexes.sql"),
+  path.join(ROOT, "supabase/contracts/20260827051000_creator_local_first_fk_indexes.sql"),
   "utf8"
 );
 const creatorFileObservationMigration = fs.readFileSync(
-  path.join(ROOT, "supabase/migrations/20260827110000_creator_local_file_observation_rpc.sql"),
+  path.join(ROOT, "supabase/contracts/20260827110000_creator_local_file_observation_rpc.sql"),
   "utf8"
 );
 const creatorEdge = fs.readFileSync(

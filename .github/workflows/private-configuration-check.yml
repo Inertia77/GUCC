@@ -1,0 +1,40 @@
+name: GUCC private configuration regression
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/private-configuration-check.yml'
+      - 'assets/creator-pipeline-core.mjs'
+      - 'assets/creator-pipeline-bridge.mjs'
+      - 'scripts/creator-archive/**'
+      - 'scripts/test-drive-root-config.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check restored JavaScript modules
+        run: |
+          node --check assets/creator-pipeline-core.mjs
+          node --check assets/creator-pipeline-bridge.mjs
+          node --check scripts/creator-archive/index.mjs
+          node --check scripts/creator-archive/google-drive-oauth.mjs
+          node --check scripts/creator-archive/drive-publisher.mjs
+      - name: Test browser configuration with synthetic storage
+        run: node scripts/test-drive-root-config.mjs
+      - name: Missing root fails before OAuth or folder access
+        run: |
+          node --input-type=module - <<'JS'
+          import assert from 'node:assert/strict';
+          import { setupDriveOAuth, probeDriveRootAccessWithToken } from './scripts/creator-archive/google-drive-oauth.mjs';
+          await assert.rejects(setupDriveOAuth({ clientId: 'synthetic-client', rootFolderId: '', open: false }), /Configure GUCC_DRIVE_ROOT_FOLDER_ID/);
+          await assert.rejects(probeDriveRootAccessWithToken('synthetic-token',''), /Configure GUCC_DRIVE_ROOT_FOLDER_ID/);
+          console.log('Missing folder configuration rejected before network access.');
+          JS

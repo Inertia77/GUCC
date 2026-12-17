@@ -1,0 +1,53 @@
+name: Public release history safety
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan reachable Git blobs without printing matched values
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import subprocess, re, json, base64, collections
+          def git(*args):
+              return subprocess.check_output(['git', *args])
+          rules = {
+              'credential': rb'(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|sb_secret_[A-Za-z0-9_-]{20,}|sk-(?:proj-)?[A-Za-z0-9_-]{32,}|(?:AKIA|ASIA)[A-Z0-9]{16}|-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----|xox[baprs]-[A-Za-z0-9-]{20,})',
+              'private-resource-reference': rb'https?://(?:docs\.google\.com/(?:document|spreadsheets|presentation|forms)/d/|drive\.google\.com/(?:file/d/|drive/(?:u/\d+/)?folders/)|chatgpt\.com/c/)[A-Za-z0-9_-]{15,}',
+          }
+          counts = collections.Counter()
+          objects = set(git('rev-list','--objects','--all','--no-object-names').splitlines())
+          for oid in objects:
+              oid = oid.decode('ascii')
+              if git('cat-file','-t',oid).strip() != b'blob':
+                  continue
+              data = git('cat-file','blob',oid)
+              counts['blobs'] += 1
+              if b'\x00' in data:
+                  counts['binary-review'] += 1
+              for label, pattern in rules.items():
+                  if re.search(pattern,data):
+                      counts[label] += 1
+              for token in re.findall(rb'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+',data):
+                  try:
+                      part=token.split(b'.')[1]
+                      payload=json.loads(base64.urlsafe_b64decode(part+b'='*(-len(part)%4)))
+                      if payload.get('role')=='service_role':
+                          counts['privileged-jwt'] += 1
+                  except Exception:
+                      pass
+          print(json.dumps(dict(counts),sort_keys=True))
+          print('Binary files, external references, unreachable objects and Actions artifacts require separate review.')
+          if any(counts[k] for k in ('credential','privileged-jwt','private-resource-reference')):
+              raise SystemExit('Potential sensitive content: private review required.')
+          PY

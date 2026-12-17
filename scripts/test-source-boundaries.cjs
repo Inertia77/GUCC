@@ -31,6 +31,9 @@ for(const recipe of ['import-filtered-core','import-reviewed-resources']){
 const workflow=fs.readFileSync(path.join(root,'.github/workflows/ci.yml'),'utf8');
 for(const job of ['pages-source','pages-build','deploy']){
   const block=workflow.split('\n  '+job+':\n')[1]?.split(/\n  [a-z-]+:/)[0];
-  assert(block && /^    if: false && /m.test(block),'Staging must not deploy: '+job);
+  const gate = block?.match(/^    if: (.+)$/m)?.[1];
+  const branch = job === 'pages-source' ? "(github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/creator-os-stabilization-20261024')" : "github.ref == 'refs/heads/main'";
+  const expected = "github.repository == 'Inertia77/GUCC' && github.event.repository.private == false && github.event_name == 'push' && " + branch;
+  assert.equal(gate, expected, 'Deployment must require exact production repository, public visibility and approved push branch: '+job);
 }
-console.log('Source exclusions and disabled deployment verified for '+tracked.length+' paths.');
+console.log('Source exclusions and production-only deployment gates verified for '+tracked.length+' paths.');

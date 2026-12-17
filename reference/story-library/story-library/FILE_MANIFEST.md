@@ -1,6 +1,6 @@
 # Story Library File Manifest
 
-> 更新：2026-08-26  
+> 更新：2026-12-17  
 > 说明：按当前 Story Library 实际 Markdown 目录维护；新增/删除剧情 Markdown 必须同步登记，供前端 LIVE 目录与自动检查使用。  
 > 非 Markdown 状态源：`CURRENT_STATUS.json`（不参与前端Markdown目录解析）。
 
@@ -12,14 +12,6 @@
 - `story-library/99-source-log.md`
 - `story-library/FILE_MANIFEST.md`
 - `story-library/README.md`
-
-## 原始归档
-
-- `story-library/_archive_original_generated/GUCC_story_崩坏星穹铁道_Honkai_Star_Rail.md`
-- `story-library/_archive_original_generated/GUCC_story_异环_NTE_Neverness_to_Everness.md`
-- `story-library/_archive_original_generated/GUCC_story_明日方舟终末地_Arknights_Endfield.md`
-- `story-library/_archive_original_generated/GUCC_story_绝区零_Zenless_Zone_Zero.md`
-- `story-library/_archive_original_generated/GUCC_story_鸣潮_Wuthering_Waves.md`
 
 ## 无限大 / ANANTA（当前不修改）
 

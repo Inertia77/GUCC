@@ -12,20 +12,12 @@
 http://localhost:8000/apps/cover-generator/
 ```
 
-页面已接入 GUCC Access Key，并使用共用 GUCC favicon。
+页面使用 [本机界面锁](../../docs/local-convenience-lock.md)。静态站点可公开访问，个人素材保存在仓库之外。
 
-## 素材位置
+## 使用自己的素材
 
-```text
-assets/creative/
-├─ cover-backgrounds/
-├─ reference-images/
-└─ photoshop-templates/
-```
+1. 从本机选择背景图、立绘和参考图，在页面内调整各图层的位置。
+2. 使用设计模板预览四种比例，逐张检查文字安全区和主体裁切。
+3. 将导出成品保存到个人创作目录。保留 PSD 或其他分层源文件，切换代码仓库时单独核对。
 
-## 维护规则
-
-- 新模板素材放 `assets/creative/photoshop-templates/`。
-- 新封面背景放 `assets/creative/cover-backgrounds/`。
-- 临时导出图不要提交到仓库。
-- 新增外部依赖时优先使用稳定 CDN，并检查页面离线失败时的表现。
+旧工程中的背景、设计稿和参考图由历史仓库保管。生成器无须这些文件即可启动，重新克隆代码不会自动恢复个人素材。

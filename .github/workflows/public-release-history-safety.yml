@@ -38,6 +38,7 @@ jobs:
               for label, pattern in rules.items():
                   if re.search(pattern,data):
                       counts[label] += 1
+                      print('REVIEW', label, 'blob', oid)
               for token in re.findall(rb'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+',data):
                   try:
                       part=token.split(b'.')[1]

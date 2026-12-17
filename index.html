@@ -328,9 +328,9 @@
         <img src="./assets/icons/gucc-icon.svg?v=6" alt="" />
         <div><strong>GUCC Portal</strong><span>PERSONAL CREATOR SYSTEM</span></div>
       </div>
-      <p>输入访问口令。验证通过后本机继续记住，不需要每次重输。</p>
+      <p>本机界面锁仅用于避免误触。首次使用请设置至少8位本机口令；私人数据仍须通过正式账号登录。</p>
       <form class="gate-form" id="gateForm">
-        <input id="gatePass" type="password" autocomplete="current-password" placeholder="Access Key" aria-label="Access Key" />
+        <input id="gatePass" type="password" autocomplete="current-password" placeholder="本机界面锁口令" aria-label="本机界面锁口令" />
         <button class="primary-btn" type="submit">进入 GUCC</button>
         <p class="gate-error" id="gateError" aria-live="polite"></p>
       </form>
@@ -479,6 +479,7 @@
         if (target) window.location.replace(target);
       };
 
+      if (!window.GuccAccess.hasLocalLock()) input.autocomplete = 'new-password';
       if (window.GuccAccess.hasAccess()) {
         finishUnlock();
       } else {
@@ -497,7 +498,7 @@
           const ok = await window.GuccAccess.verifyAndStore(passcode);
           if (!ok) {
             input.value = '';
-            error.textContent = '口令不正确。';
+            error.textContent = window.GuccAccess.hasLocalLock() ? '本机口令不正确。' : '请设置8至128位本机口令。';
             input.focus();
             return;
           }

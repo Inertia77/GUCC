@@ -154,7 +154,7 @@ jobs:
   # All deployment jobs remain disabled until a separate production cutover.
   pages-source:
     needs: [test, windows-launcher]
-    if: false && github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/creator-os-stabilization-20261024')
+    if: github.repository == 'Inertia77/GUCC' && github.event.repository.private == false && github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/creator-os-stabilization-20261024')
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -173,7 +173,7 @@ jobs:
 
   pages-build:
     needs: [test, pages-source]
-    if: false && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.repository == 'Inertia77/GUCC' && github.event.repository.private == false && github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -198,7 +198,7 @@ jobs:
 
   deploy:
     needs: [test, pages-source, pages-build]
-    if: false && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.repository == 'Inertia77/GUCC' && github.event.repository.private == false && github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     concurrency:
       group: gucc-production-pages

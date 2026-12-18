@@ -10,9 +10,9 @@
   <link rel="icon" href="../assets/icons/gucc-icon.svg?v=6" type="image/svg+xml">
   <script src="../assets/access-guard.js?v=16" data-root="../"></script>
   <link rel="stylesheet" href="../assets/resource-library-v5.css?v=3">
-  <link rel="stylesheet" href="../assets/resource-library-compact-v1.css?v=5">
+  <link rel="stylesheet" href="../assets/resource-library-compact-v1.css?v=6">
   <script src="../assets/gucc-shell.js?v=16" data-root="../" defer></script>
-  <script src="./resource-library.js?v=4" defer></script>
+  <script src="./resource-library.js?v=5" defer></script>
 <link rel="stylesheet" href="../assets/gucc-premium.css?v=4" data-gucc-premium>
 <link rel="stylesheet" href="../assets/gucc-chroma-v1.css?v=1" id="gucc-chroma-final" data-gucc-chroma>
 <link rel="stylesheet" href="../assets/gucc-game-chrome-v1.css?v=1" data-gucc-game-chrome>
@@ -95,7 +95,14 @@
         <div><p class="section-kicker">CANONICAL REFERENCES</p><h2 id="officialHeading">正式资料入口</h2><p>读取当前游戏策略与既有资料关联；来源分类沿用数据库，不代表已重新核验。</p></div>
         <span class="official-stamp" id="officialLiveCount">LIVE SOURCES</span>
       </div>
-      <div class="official-routes"><p id="liveSourceStatus" role="status"></p><label id="liveSourceFilterLabel" hidden>当前研究游戏 <select id="liveSourceFilter" aria-label="当前研究游戏"></select></label><button id="liveSourceRefresh" type="button">刷新云端目录</button> · <a id="legacySourceMode" href="?view=official&amp;source=legacy">历史静态目录 ↗</a> · <a href="../apps/action-hub/?action=game.wiki">行动中枢 ↗</a></div>
+      <div class="live-directory">
+        <div class="live-directory-status"><span class="live-directory-dot" aria-hidden="true"></span><p id="liveSourceStatus" role="status"></p></div>
+        <div class="live-directory-controls">
+          <label id="liveSourceFilterLabel" hidden><span>当前研究游戏</span><select id="liveSourceFilter" aria-label="当前研究游戏"></select></label>
+          <button id="liveSourceRefresh" type="button"><span aria-hidden="true">↻</span> 刷新云端目录</button>
+          <nav class="live-directory-links" aria-label="其他资料入口"><a id="legacySourceMode" href="?view=official&amp;source=legacy">历史静态目录 ↗</a><a href="../apps/action-hub/?action=game.wiki">行动中枢 ↗</a></nav>
+        </div>
+      </div>
       <div class="official-grid" id="officialGrid"></div>
       <div class="empty-state" id="officialEmpty" hidden><strong>没有匹配的入口</strong><span>换一个游戏，或清除搜索关键词。</span></div>
     </section>

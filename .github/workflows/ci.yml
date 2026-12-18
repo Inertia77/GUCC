@@ -126,6 +126,10 @@ jobs:
         if: ${{ !cancelled() && steps.chromium.outcome == 'success' && matrix.suite == 'database' }}
         run: node scripts/test-db-style-order-browser.cjs
 
+      - name: Run GUCC authoritative game-region editor regression
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' && matrix.suite == 'database' }}
+        run: node scripts/test-game-region-editor-browser.cjs
+
       - name: Run GUCC chromatic accessibility and cross-surface browser acceptance
         if: ${{ !cancelled() && steps.chromium.outcome == 'success' && matrix.suite == 'interface' }}
         run: node scripts/test-gucc-chroma-browser.cjs

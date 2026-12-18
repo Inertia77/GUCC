@@ -51,8 +51,9 @@ assert(O.buildFlowCompilerPrompt(original).includes("获客快线"));
 // Auxiliary prompt surfaces must share the same content strategy and current
 // GAME OPS responsibilities instead of silently reviving Sheets or Notion.
 assert(read("apps/video-workspace/creator-governance/creator-governance-runtime.js").includes("Content Quality and Author Value"));
-assert(read("reference/ai-prompts.md").includes("Supabase / TaskRing 限时任务"));
-assert(read("reference/ai-prompts.md").includes("活动限时玩法、周期挑战"));
+assert(!fs.existsSync(path.join(root,"reference/ai-prompts.md")),"Retired static prompt source must stay removed");
+assert(!fs.existsSync(path.join(root,"reference/ai-prompts.html")),"Retired static prompt page must stay removed");
+assert(read("index.html").includes("https://inertia77.github.io/TaskRing/"),"Unified prompt library entry must point to TaskRing");
 assert(!read("reference/party-analysis-project-prompt.md").includes("Notion 长期主页面创建/更新"));
 assert(read("apps/cover-generator/index.html").includes("includeNineSixteen"));
 console.log("Creator Prompt Strategy regression tests passed:",fast.promptFlow.length,"acquisition nodes; baseline",original.promptFlow.length);

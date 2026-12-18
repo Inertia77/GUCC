@@ -1,0 +1,10 @@
+.gucc-region-list{display:grid;gap:10px;margin-top:12px;max-height:540px;overflow:auto}
+.gucc-region-row{display:grid;grid-template-columns:minmax(150px,1fr) minmax(145px,185px) auto;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line-soft,rgba(255,255,255,.1));border-radius:12px;background:var(--panel2,rgba(30,35,54,.75))}
+.gucc-region-row>div{display:flex;flex-direction:column;min-width:0;gap:2px}
+.gucc-region-row strong{font-size:.95rem;overflow-wrap:anywhere}
+.gucc-region-row small{color:var(--muted,#aeb6c9);font-size:.78rem}
+.gucc-region-row select{max-width:100%;min-width:0}
+.gucc-region-row button{white-space:nowrap}
+.gucc-region-status{grid-column:1/-1;font-size:.82rem;color:var(--muted,#aeb6c9);overflow-wrap:anywhere}
+.gucc-region-status:empty{display:none}
+@media(max-width:650px){.gucc-region-row{grid-template-columns:minmax(0,1fr) auto}.gucc-region-row>div{grid-column:1/-1}.gucc-region-row select{width:100%}}

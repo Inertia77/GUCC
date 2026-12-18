@@ -204,8 +204,8 @@
     if (gameFilters) gameFilters.hidden = projectsMode||(state.view==='official'&&!legacyOfficial);
     $('.atlas-toolbar')?.classList.toggle('is-projects-view', projectsMode);
     const researchNote = $('.research-note');
-    if (researchNote) researchNote.hidden = projectsMode;
-    if (projectsMode) {
+    if (researchNote) researchNote.hidden = state.view !== 'intel';
+    if (state.view !== 'intel') {
       const methodPanel = $('#methodPanel');
       if (methodPanel) methodPanel.hidden = true;
       const methodButton = $('#methodButton');

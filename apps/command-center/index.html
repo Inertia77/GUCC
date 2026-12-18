@@ -15,6 +15,7 @@
   <link rel="manifest" href="../../manifest.webmanifest" />
   <script src="../../assets/access-guard.js?v=16" data-root="../../"></script>
   <link rel="stylesheet" href="styles/app.css" />
+  <link rel="stylesheet" href="styles/game-regions.css?v=1" />
   <link rel="stylesheet" href="styles/interactions.css" />
   <link rel="stylesheet" href="styles/navigation.css" />
   <link rel="stylesheet" href="styles/content.css?v=2" />
@@ -188,6 +189,19 @@
           </div>
 
           <div class="auxiliary-stack">
+            <details class="auxiliary-card" id="gameRegionDetails">
+              <summary>
+                <span><strong>游戏区服配置</strong><small>GUCC 唯一真值源 · 账号验证后读写</small></span>
+                <span class="auxiliary-chevron" aria-hidden="true">⌄</span>
+              </summary>
+              <div class="auxiliary-content">
+                <p class="hint">仅 GUCC 保存游戏级区服。CN 为中国大陆服，GLOBAL 为国际服，未确认留空。修改不会改写 TaskRing 历史活动区服。</p>
+                <button id="refreshGameRegions" type="button" class="secondary">刷新区服</button>
+                <p id="gameRegionStatus" class="hint" role="status" aria-live="polite"></p>
+                <div id="gameRegionList" class="gucc-region-list"></div>
+              </div>
+            </details>
+
             <details class="auxiliary-card">
               <summary>
                 <span><strong>角色状态校准</strong><small>低频全量复查 · 本地草稿</small></span>
@@ -267,7 +281,7 @@
     </main>
   </div>
 
-  <script type="module" src="src/main.js?v=16"></script>
+  <script type="module" src="src/main.js?v=17"></script>
   <script src="../../assets/pwa-install.js?v=2" data-root="../../"></script>
 </body>
 </html>

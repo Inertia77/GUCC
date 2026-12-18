@@ -30,3 +30,15 @@ assert.match(composePrompt(rf.map(d=>d.key==='game.archive'?{...d,body:'unknown 
 assert.match(composePrompt(rf.map(d=>({...d,state:'draft'})),'game.character',ctx,'draft_preview'),/NEXUS III.*草案预览/);
 assert.match(composePrompt(rf,'system.sql'),/NEXUS II/);
 console.log('NEXUS III all eight game capabilities, scoped SYNC, legacy fallback and read-only isolation PASS');
+
+const cf=rf.map(d=>d.key==='game.research_quality'?{...d,version:3,body:'CORE VIS EXEC PRECHECK RESEARCH ARCHIVE LINK VERIFY REPORT'}:d.key==='game.archive'?{...d,version:3,body:archiveBody+'\n独立关联回读：SELECT resource_id;'}:d);
+for(const [type,keys] of Object.entries(entityCapabilities))for(const key of keys){
+ const c={game,entity:{id,type,name:'test'},resources:[]};
+ const read=composePrompt(cf,key,c);
+ assert.match(read,/NEXUS III\.1/);assert.match(read,/PRECHECK RESEARCH ARCHIVE LINK VERIFY REPORT/);assert(!read.includes('独立关联回读'));
+ if(type==='version')continue;
+ const formal=composePrompt(cf,key,{...c,archiveMode:'formal'});assert.match(formal,/NEXUS III\.1/);assert.match(formal,/独立关联回读/);
+ for(const other of ['character','party','mechanism'])assert.equal(formal.includes(other+' RPC'),other===type);
+}
+assert.match(composePrompt(cf.map(d=>d.key==='game.archive'?{...d,version:2}:d),'game.character',{...ctx,archiveMode:'formal'}),/NEXUS III · Research First/);
+console.log('NEXUS III.1 completion edition, legacy compatibility, eight scopes and write-mode separation PASS');

@@ -26,7 +26,9 @@ jobs:
               'private-resource-reference': rb'https?://(?:docs\.google\.com/(?:document|spreadsheets|presentation|forms)/d/|drive\.google\.com/(?:file/d/|drive/(?:u/\d+/)?folders/)|chatgpt\.com/c/)[A-Za-z0-9_-]{15,}',
           }
           # Exact reviewed synthetic test blobs only; any edit requires renewed review.
-          reviewed_fixture_blobs = ["c3eb353ccee5d6e0754597743b5cbc946b684454"]
+          # Both exact blob hashes have been verified to contain the same synthetically generated test URL.
+          # The second hash changed only because unrelated test assertions were added.
+          reviewed_fixture_blobs = ["c3eb353ccee5d6e0754597743b5cbc946b684454", "dc2bb4e74e720b14846e4d6ba8b276db18624d9d"]
           rules['notion-resource-reference'] = rb'https?://(?:www\\.)?(?:notion\\.so|[A-Za-z0-9-]+\\.notion\\.site)/[^\\s"\\x27<>]*[a-fA-F0-9]{32}(?:[?/#]|$|[\\s"\\x27<>])'
           counts = collections.Counter()
           objects = set(git('rev-list','--objects','--all','--no-object-names').splitlines())

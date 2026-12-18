@@ -1,6 +1,7 @@
 import { API, loadDbGameOptions, resetDbGameOptions } from './api.js?v=sa1';
 import { gameFilterLabel } from './game-filter-label.js';
 import { initGamePicker } from './game-picker.js';
+import {initGameRegions,resetGameRegions} from './features/game-regions.js?v=1';
 import { recordDbTiming, dbTimings, clearDbTimings } from './db-timing.mjs';
 import { isLoggedIn, signIn, signOut } from './auth.js';
 import { getConfigState } from './config-state.js';
@@ -302,6 +303,7 @@ function initAuth() {
 
   $('#logoutBtn').addEventListener('click', async () => {
     await withBusy($('#logoutBtn'), '退出中...', async () => {
+      resetGameRegions();
       resetCharacterSearch();
       await signOut();
       loadedTabs.clear();
@@ -365,6 +367,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // game-aware chrome only after those values are in place.
   initInterfaceThemeSync();
   initGamePicker();
+  initGameRegions();
   initResearchOverview();
 
   // Feature CSS may be injected during initialization. Keep the neutral search UX

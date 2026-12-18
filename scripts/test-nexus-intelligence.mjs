@@ -9,3 +9,24 @@ assert.throws(()=>composePrompt(docs,'game.party',ctx),/不匹配/);assert.throw
 const draft=docs.map(d=>({...d,state:'draft'}));assert.match(composePrompt(draft,'game.build',ctx,'draft_preview'),/草案预览/);assert.throws(()=>composePrompt(draft,'game.build',ctx),/目录无效/);
 assert.equal(validateContext({mode:'research_context',entity,game,resources:[]},'character',id).entity.name,'测试角色');assert.throws(()=>validateContext({mode:'research_context',entity,game:{...game,tier:5},resources:[]},'character',id));
 console.log('NEXUS II standalone prompt completeness, context, authorization and draft isolation PASS');
+
+const archiveBody='common contract\n角色：character RPC\n阵容：party RPC\n机制：mechanism RPC\n三类先查重 common protection';
+const rf=docs.map(d=>d.key==='game.research_quality'?{...d,version:2,body:'CORE VIS'}:d.key==='game.archive'?{...d,version:2,body:archiveBody}:d);
+for(const [type,keys] of Object.entries(entityCapabilities))for(const key of keys){
+ const c={game,entity:{id,type,name:'test'},resources:[]};
+ const answer=composePrompt(rf,key,c);
+ assert.match(answer,/NEXUS III · Research First/);
+ assert.match(answer,/CORE VIS/);
+ assert(!answer.includes('common contract'));
+ assert(!answer.includes('body game.archive'));
+ for(const other of Object.values(entityCapabilities).flat())if(other!==key)assert(!answer.includes('body '+other+'\n'));
+ if(type==='version'){assert.throws(()=>composePrompt(rf,key,{...c,archiveMode:'formal'}));continue;}
+ const formal=composePrompt(rf,key,{...c,archiveMode:'formal'});
+ assert.match(formal,/common contract/);assert.match(formal,/common protection/);
+ for(const other of ['character','party','mechanism'])assert.equal(formal.includes(other+' RPC'),other===type);
+ assert.match(formal,/角色不得新增/);
+}
+assert.match(composePrompt(rf.map(d=>d.key==='game.archive'?{...d,body:'unknown archive layout'}:d),'game.character',{...ctx,archiveMode:'formal'}),/unknown archive layout/);
+assert.match(composePrompt(rf.map(d=>({...d,state:'draft'})),'game.character',ctx,'draft_preview'),/NEXUS III.*草案预览/);
+assert.match(composePrompt(rf,'system.sql'),/NEXUS II/);
+console.log('NEXUS III all eight game capabilities, scoped SYNC, legacy fallback and read-only isolation PASS');

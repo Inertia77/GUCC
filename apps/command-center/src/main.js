@@ -1,4 +1,4 @@
-import { API, loadDbGameOptions, resetDbGameOptions } from './api.js?v=sa2';
+import { API, loadDbGameOptions, resetDbGameOptions } from './api.js?v=sa1';
 import { gameFilterLabel } from './game-filter-label.js';
 import { initGamePicker } from './game-picker.js';
 import {initGameRegions,resetGameRegions} from './features/game-regions.js?v=1';

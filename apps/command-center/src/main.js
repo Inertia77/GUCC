@@ -303,8 +303,8 @@ function initAuth() {
 
   $('#logoutBtn').addEventListener('click', async () => {
     await withBusy($('#logoutBtn'), '退出中...', async () => {
-      resetCharacterSearch();
       resetGameRegions();
+      resetCharacterSearch();
       await signOut();
       loadedTabs.clear();
       resetDbGameOptions();

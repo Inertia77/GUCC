@@ -21,7 +21,7 @@ function render(){
    const a=document.createElement('a');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=(r.relation_type==='notion_persona'?'人物':r.relation_type==='notion_build'?'养成':'解析')+'主档案 ↗';$('aiBoundLinks').append(a);
   }
   out.value=composePrompt(docs,cap.value,{game:g?{code:g.game_code,title:g.game_title,tier:g.play_tier,kind:g.game_kind}:null,entity:current,resources:res,subject:current?null:subject.value,depth:$('aiDepth').value,archiveMode:archive.value,extra:$('aiExtra').value});
-  $('aiVersions').textContent='正式能力 v'+docs.find(d=>d.key===cap.value).version+' · '+(archive.value==='formal'?'正式归档':'只读研究')+' · 区服与当前版本执行时核验';
+  $('aiVersions').textContent=(archive.value==='formal'?'正式归档':'只读研究')+' · 区服与当前版本执行时核验';
   copy.disabled=open.disabled=copying;
  }catch(e){context.textContent=e.message;}
 }

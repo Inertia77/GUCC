@@ -181,7 +181,6 @@ const htmlEntrypoints = [
   publishingConsoleHtml,
   resolve(root, 'apps', 'gameup-command-center', 'index.html'),
   resolve(root, 'docs', 'supabase-setup.html'),
-  resolve(root, 'reference', 'ai-prompts.html'),
   resolve(root, 'reference', 'resource-library.html'),
   resolve(root, 'reference', 'aura-archive.html'),
   resolve(root, 'reference', 'story-library.html')
@@ -189,7 +188,7 @@ const htmlEntrypoints = [
 htmlEntrypoints.forEach(checkHtmlLinks);
 checkInlineScripts(workspaceHtml);
 checkInlineScripts(coverGeneratorHtml);
-checkInlineScripts(resolve(root, 'reference', 'ai-prompts.html'));
+
 checkInlineScripts(resolve(root, 'reference', 'story-library.html'));
 checkInlineScripts(resolve(root, 'reference', 'aura-archive.html'));
 checkInlineScripts(resolve(root, 'studio.html'));

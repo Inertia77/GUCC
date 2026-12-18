@@ -108,5 +108,7 @@ async function statusRpc(name, payload){
   method:'POST',headers:{apikey:CONFIG.SUPABASE_ANON_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(payload),cache:'no-store'});
  const result=await response.json();if(!response.ok)throw Error(result.message||'角色状态保存失败');return result;
 }
+API.listGameRegions=()=>statusRpc('app_list_game_server_scopes',{});
+API.saveGameRegion=payload=>statusRpc('app_update_game_server_scope',payload);
 API.characterVerifications=()=>statusRpc('character_status_verifications',{});
 API.verifyCharacterStatus=payload=>statusRpc('app_update_character_status',{p_payload:payload});

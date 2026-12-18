@@ -1,5 +1,5 @@
-const STATIC_CACHE = "gucc-static-v106";
-const RUNTIME_CACHE = "gucc-runtime-v97";
+const STATIC_CACHE = "gucc-static-v107";
+const RUNTIME_CACHE = "gucc-runtime-v98";
 const RUNTIME_LIMIT = 180;
 let runtimeWrite = Promise.resolve();
 

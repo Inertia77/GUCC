@@ -61,7 +61,7 @@ export function initGamePicker() {
         const prefix=option.value===''?'◎':game?.game_code||option.value;
         const emblem=el('span','db-picker-emblem',prefix);emblem.setAttribute('aria-hidden','true');
         const labels=el('span','db-picker-labels');
-        labels.append(el('strong','',option.value===''?'全部游戏':game?.game_title||option.textContent),el('small','',option.value===''?'α 核心 / β 伴随 / γ 自由':groupTitle));
+        labels.append(el('strong','',option.value===''?'全部游戏':game?.game_title||option.textContent),el('small','',option.value===''?'α 核心 / β 伴随 / γ 自由':groupTitle+' · '+(game?.server_scope==='CN'?'中国大陆服':game?.server_scope==='GLOBAL'?'国际服':'区服未确认')));
         const mark=el('span','db-picker-mark',selected?'✓':'›');mark.setAttribute('aria-hidden','true');
         button.append(emblem,labels,mark);
         button.addEventListener('click',()=>{

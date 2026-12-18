@@ -1,4 +1,4 @@
-import {API,resetDbGameOptions} from '../api.js?v=region1';
+import {API,resetDbGameOptions} from '../api.js?v=sa1';
 import {isLoggedIn} from '../auth.js';
 
 const labels={CN:'中国大陆服',GLOBAL:'国际服'};

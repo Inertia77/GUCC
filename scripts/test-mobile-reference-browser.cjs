@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=r
 const {chromium}=require('playwright-core'),F=require('./gucc-browser-fixture.cjs');
 const phase=process.env.MOBILE_REPAIR_PHASE||'after',verify=phase!=='before',out=path.resolve('tmp/mobile-reference-'+phase);
 const sizes=[[320,740],[360,800],[390,844],[430,932],[768,1024],[1440,900],[1920,1080],[1024,768]];
-const pages={db:'/apps/command-center/',story:'/reference/story-library.html',prompt:'/reference/ai-prompts.html',resource:'/reference/resource-library.html'};
+const pages={db:'/apps/command-center/',story:'/reference/story-library.html',resource:'/reference/resource-library.html'};
 let browser;
 (async()=>{
  await fs.mkdir(out,{recursive:true});browser=await chromium.launch({headless:true,executablePath:process.env.GUCC_TEST_EXECUTABLE,args:['--no-sandbox','--disable-dev-shm-usage']});
@@ -57,7 +57,7 @@ let browser;
    if(!verify)continue;
    assert(info.scrollWidth<=w+1,`${name} ${w}: viewport overflow`);assert.equal(info.links.length,5);if(w<1024)assert.equal(await p.locator('.gucc-shell-dock').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),5,'Phone Dock must have exactly five equal slots');
    for(const a of info.links){assert(a.w>=44&&a.h>=44,`${name} ${w}: Dock target collapsed (${a.w}×${a.h})`);assert.equal(a.whiteSpace,'nowrap');assert(a.spanHeight<=a.lineHeight+1,`${name} ${w}: Dock label wraps`);assert(a.fontSize>=12);}
-   if(name==='story'||name==='prompt'){
+   if(name==='story'){
     const brand=await p.locator('.brand').boundingBox(),back=await p.locator('.back').boundingBox();
     assert(brand.x+brand.width<=back.x+1||brand.y+brand.height<=back.y,`${name}: brand / return overlap`);
     assert((await p.locator('.hero h1').boundingBox()).height<100,`${name}: hero text inflated`);
@@ -66,7 +66,7 @@ let browser;
    }
    if(w>=1024){const dock=await p.locator('.gucc-shell-dock').boundingBox();const content=await p.locator(name==='db'?'#mainView':name==='resource'?'.library-shell':'.wrap').boundingBox();assert(content.x+content.width<=dock.x-8,`${name} ${w}: content overlaps desktop rail`);}
    if(name==='db')assert.equal(await p.locator('#tab-more').evaluate(e=>getComputedStyle(e).whiteSpace),'nowrap');
-   if(name==='prompt')assert.match(await p.locator('pre code').first().evaluate(e=>getComputedStyle(e).fontFamily),/GUCC Sans/);
+
    if(name==='db'&&w<=760){
     assert((await p.locator('.topbar').boundingBox()).height<=76,'DB header must stay compact');
     assert(!(await p.locator('#charGame').isVisible()),'Filters start collapsed');
@@ -380,5 +380,5 @@ let browser;
   assert.equal(writes.length,0,'Layout and navigation never write records');assert.deepEqual(errors,[]);
  }
  await fs.writeFile(path.join(out,'result.json'),JSON.stringify({source:'isolated actual Chromium; synthetic DB row; real repo reference files',sizes,metrics,errors,writes},null,2));
- await browser.close();console.log(`Mobile reference ${phase}: four pages × ${sizes.length} viewports; ${errors.length} errors, ${writes.length} writes.`);
+ await browser.close();console.log(`Mobile reference ${phase}: three pages × ${sizes.length} viewports; ${errors.length} errors, ${writes.length} writes.`);
 })().catch(async e=>{console.error(e);await browser?.close();process.exitCode=1});

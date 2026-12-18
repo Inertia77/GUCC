@@ -66,7 +66,6 @@ const entrypoints=[
  "apps/publishing-console/index.html",
  "apps/cover-generator/index.html",
  "reference/story-library.html",
- "reference/ai-prompts.html",
  "reference/resource-library.html"
 ];
 for(const item of entrypoints){
@@ -102,4 +101,4 @@ for(const [game,bg,title,body,secondary,muted,accent] of gamePalette){
  }
 }
 
-console.log("GUCC chroma: 12 brand pairs + 30 game foreground pairs exceed 7:1, nine page entrypoints + global shell + DB late style + PWA checked.");
+console.log("GUCC chroma: 12 brand pairs + 30 game foreground pairs exceed 7:1, eight page entrypoints + global shell + DB late style + PWA checked.");

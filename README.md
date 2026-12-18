@@ -54,7 +54,7 @@ https://inertia77.github.io/GUCC/
 | 兼容版 Production | `apps/video-workspace/production-system/legacy-v1.html` | 原有 Audio-Locked 状态机与本机助手兼容入口 |
 | Cover Generator | `apps/cover-generator/` | 多比例视频封面生成 |
 | Publish Console | `apps/publishing-console/` | 分平台发布单、预检、执行记录与数据复盘 |
-| AI Prompt Library | `reference/ai-prompts.html` | 公告整理、兑换码、前瞻、SQL、剧情资料维护 Prompt |
+| AI 协作中心 | [TaskRing](https://inertia77.github.io/TaskRing/#orbit/resources) | 统一管理通用 Prompt |
 | Story Library | `reference/story-library.html` | 网页阅读剧情资料库 Markdown |
 | Resource Library | `reference/resource-library.html` | 游戏 Wiki、官方资料、攻略参考入口 |
 | System Operations Guide | `docs/supabase-setup.html` | 当前生产架构、CI/Pages 部署与故障排查 |

@@ -439,3 +439,38 @@ body.resource-page .view-switch > span { flex: 0 0 auto; white-space: nowrap; }
   body.resource-page .hero-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
   body.resource-page .view-switch { min-height: 52px; padding: 8px 4px; flex-direction: column; gap: 6px; }
 }
+
+
+/* Live reference directory: independent of source-card route layout. */
+body.resource-page .library-shell [hidden] { display: none !important; }
+body.resource-page .live-directory {
+  display: grid; gap: 14px; margin: 16px 0 20px; padding: 16px 18px;
+  border: 1px solid rgba(143,167,220,.22); border-radius: 14px;
+  background: linear-gradient(115deg,rgba(34,46,76,.56),rgba(18,23,39,.82));
+}
+body.resource-page .live-directory-status { display:flex; align-items:center; gap:10px; min-width:0; }
+body.resource-page .live-directory-dot { flex:0 0 7px; height:7px; border-radius:50%; background:#9ab7e9; box-shadow:0 0 12px #7798d9; }
+body.resource-page #liveSourceStatus { margin:0; font-size:13px; line-height:1.6; color:#c2cce0; overflow-wrap:anywhere; }
+body.resource-page .live-directory-controls { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+body.resource-page #liveSourceFilterLabel { display:flex; align-items:center; gap:10px; color:#b8c4dc; font-size:12px; min-width:0; }
+body.resource-page #liveSourceFilter,
+body.resource-page #liveSourceRefresh,
+body.resource-page .live-directory-links a {
+  box-sizing:border-box; min-height:40px; width:auto; max-width:100%; padding:9px 13px;
+  border:1px solid rgba(143,167,220,.3); border-radius:9px;
+  background:#202a40; color:#e1e9fa; font:inherit; font-size:13px; line-height:1.4;
+}
+body.resource-page #liveSourceFilter { color-scheme:dark; min-width:160px; }
+body.resource-page #liveSourceRefresh { cursor:pointer; background:#263854; }
+body.resource-page .live-directory-links { display:flex; flex-wrap:wrap; gap:8px; margin-inline-start:auto; }
+body.resource-page .live-directory-links a { display:inline-flex; align-items:center; text-decoration:none; background:transparent; }
+body.resource-page #liveSourceRefresh:hover,
+body.resource-page .live-directory-links a:hover { background:#30435f; border-color:#91acd9; }
+body.resource-page .live-directory :focus-visible { outline:2px solid #a4c5ff; outline-offset:3px; }
+@media(max-width:600px) {
+  body.resource-page .live-directory { padding:12px; gap:12px; }
+  body.resource-page #liveSourceFilterLabel { flex:1 1 100%; flex-wrap:wrap; }
+  body.resource-page #liveSourceFilter { flex:1; min-width:0; }
+  body.resource-page .live-directory-links { margin-inline-start:0; flex:1 1 100%; }
+  body.resource-page .live-directory-links a { flex:1; justify-content:center; }
+}

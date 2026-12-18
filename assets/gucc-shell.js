@@ -122,9 +122,9 @@
       active: isActive('/apps/publishing-console/')
     },
     prompt: {
-      icon: 'AI', label: 'AI Prompt', note: '常用提示词',
-      href: `${normalizedRoot}reference/ai-prompts.html`,
-      active: isActive('/reference/ai-prompts')
+      icon: 'AI', label: 'TaskRing AI 协作', note: '统一指令库',
+      href: 'https://inertia77.github.io/TaskRing/#orbit/resources',
+      active: false
     },
     archive: {
       icon: 'LIB', label: '知识与资料中心', note: '游戏知识 · 研究资源 · 创作知识',

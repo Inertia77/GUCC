@@ -103,7 +103,17 @@ const sizes = [
         });
         assert.equal(gameEntry.sceneHidden, "true", "Portal scene is decorative and inaccessible");
         assert.match(gameEntry.background, w<=700?/aura-prism-compact\.svg/:/aura-prism\.svg/, "AURA scene uses viewport-specific composition");
-        assert.equal(await p.locator(".aura-core-grid a").count(),2,"Two independent core activities");
+        const destinations = await p.locator(".aura-core-grid a").evaluateAll(cards => cards.map(card => {
+          const {height, y} = card.getBoundingClientRect();
+          const title = card.querySelector("strong");
+          return {height, y, fits: card.scrollWidth <= card.clientWidth,
+            clear: card.querySelector("svg").getBoundingClientRect().bottom <= title.getBoundingClientRect().top,
+            text: title.textContent};
+        }));
+        assert.deepEqual(destinations.map(d=>d.text), ["游戏档案","创作工坊","知识与资料中心","游玩工坊"]);
+        assert.equal(new Set(destinations.map(d=>d.y)).size, w>=900 ? 1 : 2);
+        assert(destinations.every(d=>d.clear && d.fits && d.height===destinations[0].height));
+        assert(await p.locator("#portalTitle").evaluate(el=>el.offsetHeight <= parseFloat(getComputedStyle(el).lineHeight)+1));
         assert.equal(await p.locator(".aura-quick-links").getAttribute("open"),null,"Secondary shortcuts start collapsed");
         const core=await p.locator(".aura-core-grid").boundingBox();
         const resume=await p.locator(".aura-resume").boundingBox();

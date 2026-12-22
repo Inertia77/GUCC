@@ -5,6 +5,14 @@ body.gucc-enhanced {
   scroll-padding-bottom: var(--g-dock-clearance);
 }
 
+html:has(body.gucc-enhanced) {
+  scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom));
+}
+body.gucc-enhanced .gucc-shell-dock :focus-visible {
+  outline: 2px solid #d2c8ff;
+  outline-offset: -2px;
+}
+
 /* Hidden is a behavior contract; guard it against host display rules. */
 body.gucc-enhanced .gucc-shell-dock[hidden], body:has(dialog[open]) .gucc-shell-dock, .gucc-shell-menu[hidden], .gucc-enhanced.editor-open .gucc-shell-dock, .gucc-enhanced.editor-open .gucc-shell-menu, .gucc-mobile-picker[hidden] {
   display: none !important;

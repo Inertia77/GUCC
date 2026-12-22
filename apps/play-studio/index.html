@@ -10,9 +10,15 @@
 <body>
 <main>
 <nav><a href="../../">← GUCC AURA</a><a href="../command-center/">游戏档案 / 登录 ↗</a></nav>
-<header><small>PLAY STUDIO</small><h1>游玩工坊</h1>记录仅保存在此浏览器，清除站点数据会丢失。不会同步到 TaskRing。</header>
+<header><small>PLAY STUDIO</small><h1>游玩工坊</h1>首次点击同步会将本机方针和游玩记录与 GUCC 云端合并。此后打开页面或保存时自动同步。换设备后请先同步。</header>
 <p id="status" role="status">正在核验登录和区服…</p>
 <div id="studio" hidden>
+<button id="sync">同步云端 / 重试</button>
+<div id="resolve" hidden>
+<p>选择保留哪一端的当前会话和同名方针。另一端的冲突内容会被替换，已结束的会话不会重开。</p>
+<details><summary>对比两个版本</summary><pre style="white-space:pre-wrap" id="compare"></pre></details>
+<button id="local">保留本机版本</button><button id="cloud">保留云端版本</button>
+</div>
 <section id="setup">
 <label>游戏<select id="game"></select></label>
 <details><summary>我的游玩方针</summary>

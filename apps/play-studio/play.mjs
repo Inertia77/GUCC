@@ -1,5 +1,7 @@
 import {API} from '../command-center/src/api.js';
-import {getSession} from '../command-center/src/auth.js';
+import {exchange,snapshot,equal} from './sync.mjs';
+import {CONFIG} from '../command-center/src/config.js';
+import {getSession,getAccessToken} from '../command-center/src/auth.js';
 import {start, change, elapsed, advice} from './model.mjs';
 
 const $ = id => document.getElementById(id);
@@ -82,6 +84,49 @@ function transaction(edit){
     tx.oncomplete=()=>resolve(next);
   });
 }
+let conflict;
+async function request(method,filter,body){
+  const token=await getAccessToken();
+  if(!token||owner!==user())throw Error('请重新登录');
+  const url=CONFIG.SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/play_studio_state?select=version,payload'+filter;
+  const response=await fetch(url,{method,cache:'no-store',signal:AbortSignal.timeout(12000),
+    headers:{apikey:CONFIG.SUPABASE_ANON_KEY,Authorization:'Bearer '+token,
+      'Content-Type':'application/json',Prefer:'return=representation'},
+    body:JSON.stringify(body)});
+  if(!response.ok)throw Error('同步请求失败 ('+response.status+')');
+  return response.json();
+}
+async function sync(prefer){
+  if(busy)return;
+  busy=true;
+  $('studio').inert=true;
+  $('status').textContent='正在核对云端记录…';
+  $('resolve').hidden=true;
+  try{
+    const current=await transaction();
+    if(current.revision!==state.revision)throw Error('其他标签页已更新，请刷新');
+    const result=await exchange(state,request,prefer,conflict?.version);
+    conflict=result.conflict;
+    if(conflict){
+      $('resolve').hidden=false;
+      $('compare').textContent=JSON.stringify({本机:{会话:state.active,方针:state.policies},
+        云端:{会话:conflict.payload.active,方针:conflict.payload.policies}},null,2);
+      $('status').textContent='两端存在不同版本，请核对后选择。已结束的历史会按编号合并。';
+      return;
+    }
+    const changed=!equal(snapshot(state),result.payload);
+    state=await transaction(next=>Object.assign(next,result.payload,{cloudVersion:result.version,dirty:false}));
+    if(changed){
+      $('attempt').reset();$('finish').reset();render();
+    }
+    $('status').textContent='已保存并核对云端记录。';
+  }catch(e){
+    $('status').textContent='本机记录保留，尚未确认同步。'+e.message;
+  }finally{busy=false;$('studio').inert=false;}
+}
+$('sync').onclick=()=>sync();
+for(const choice of ['local','cloud'])$(choice).onclick=()=>sync(choice);
+
 async function save(op,data){
   if(busy)return;
   busy=true;
@@ -94,6 +139,7 @@ async function save(op,data){
         throw Error('游戏或区服已变化，请刷新确认');
     }
     state=await transaction(next=>{
+      next.dirty=true;
       if(op==='policy'){
         const key=game().game_key;
         next.policies=next.policies.filter(p=>p.key!==key).concat({...data,key});
@@ -108,6 +154,11 @@ async function save(op,data){
     if(op==='attempt'||op==='end')$('attempt').reset();
     if(op==='end'){$('finish').reset();$('plan').reset();mode();}
     render();
+    $('resolve').hidden=true;
+    if(state.cloudVersion){
+      busy=false;
+      return await sync();
+    }
     $('status').textContent=op==='end'?'已保存到本机，未创建重试任务。':'已保存到本机。';
   }catch(e){
     $('status').textContent='未保存。'+e.message;
@@ -141,7 +192,8 @@ async function init(){
   state=await transaction();
   mode();render();
   $('studio').hidden=false;
-  $('status').textContent='';
+  $('status').textContent='仅保存在本机。';
+  if(state.cloudVersion)await sync();
   setInterval(tick,1000);
 }
 init().catch(e=>{$('status').textContent=e.message;});

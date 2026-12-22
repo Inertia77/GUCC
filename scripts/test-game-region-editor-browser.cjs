@@ -10,11 +10,20 @@ const fixture=require('./gucc-browser-fixture.cjs');
  try{
   for(const width of [390,1440]){
    const context=await browser.newContext({serviceWorkers:'block',viewport:{width,height:900},isMobile:width===390,hasTouch:width===390});
+   let remote=null;
    let rows=[
     {game_key:'zzz',game_name:'绝区零',play_tier:1,game_kind:'live_service',server_scope:'GLOBAL',updated_at:'2026-12-18T07:00:00+00:00'},
     {game_key:'single',game_name:'单机样例',play_tier:4,game_kind:'single_player',server_scope:null,updated_at:'2026-12-18T07:00:00+00:00'}
    ],reads=0,writes=0;
    await fixture.routes(context,{auth:true,cloud:{route:async(route,u)=>{
+    if(u.pathname.endsWith('/rest/v1/play_studio_state')){
+     const method=route.request().method();
+     if(method==='GET')return route.fulfill({json:remote?[remote]:[]});
+     if(method==='PATCH')assert.equal(u.searchParams.get('version'),'eq.'+remote.version);
+     else assert.equal(method,'POST');
+     remote=route.request().postDataJSON();
+     return route.fulfill({json:[remote]});
+    }
     if(u.pathname.endsWith('/rest/v1/rpc/app_list_game_server_scopes')){
      reads++;
      return route.fulfill({json:rows});
@@ -56,6 +65,10 @@ const fixture=require('./gucc-browser-fixture.cjs');
    await page.fill('[name=focus]','体验');
    await page.click('#policy button');
    await page.locator('#status:has-text("已保存")').waitFor();
+   assert.equal(remote,null);
+   await page.click('#sync');
+   await page.waitForSelector('#status:has-text("核对云端记录。")');
+   assert.equal(remote.payload.policies[0].focus,'体验');
    await page.selectOption('#mode','高难挑战');
    await page.fill('[name=boss]','Fixture');
    await page.click('#plan button');
@@ -68,6 +81,8 @@ const fixture=require('./gucc-browser-fixture.cjs');
    await page.waitForSelector('#runs p');
    await page.selectOption('[name=outcome]','未达标');
    await page.click('#finish button');
+   await page.waitForSelector('#status:has-text("核对云端记录。")');
+   assert.equal(remote.payload.history.length,1);
    await page.click('#history summary');
    assert.match(await page.innerText('#history'),/0 分/);
    assert.match(await page.innerText('#history'),/未达标/);

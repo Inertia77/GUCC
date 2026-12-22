@@ -25,6 +25,7 @@ const APP_SHELL = [
   "./apps/play-studio/play.css",
   "./apps/play-studio/play.mjs",
   "./apps/play-studio/model.mjs",
+  "./apps/play-studio/sync.mjs",
   "./apps/action-hub/index.html",
   "./apps/action-hub/",
   "./apps/action-hub/action-hub.css?v=1",

@@ -19,3 +19,28 @@ assert.equal(s.outcome,'未达标');
 assert.equal(s.reward,'已领取');
 assert.equal(s.attempts.length,3);
 assert.throws(()=>change(s,'resume',{},61000));
+
+import {exchange,reconcile,snapshot} from '../apps/play-studio/sync.mjs';
+const local={active:null,history:[s],policies:[{key:'demo',focus:'a'}]};
+let stored, writes=0;
+async function transport(method,filter,body){
+  if(method==='GET')return stored?[stored]:[];
+  if(stored&&filter!=='&version=eq.'+stored.version)return [];
+  writes++;
+  stored=structuredClone(body);
+  return [stored];
+}
+const first=await exchange(local,transport);
+assert.equal((await exchange(local,transport)).version,first.version);
+assert.equal(writes,1);
+assert.deepEqual(reconcile({...local,dirty:false,cloudVersion:'old'},first),snapshot(local));
+const different={...local,dirty:true,cloudVersion:'old',policies:[{key:'demo',focus:'b'}]};
+assert.equal((await exchange(different,transport)).conflict.version,first.version);
+await assert.rejects(exchange(different,transport,'local','obsolete'));
+await assert.rejects(exchange(different,async()=>{throw Error('offline')}));
+const edited=await exchange(different,transport,'local',first.version);
+assert.equal(edited.payload.policies[0].focus,'b');
+assert.equal(edited.payload.history.length,1);
+assert.equal(reconcile({...local,active:{id:s.id}},first).active,null);
+await assert.rejects(exchange({...different,cloudVersion:edited.version,history:[]},
+  async method=>method==='GET'?[edited]:[]));

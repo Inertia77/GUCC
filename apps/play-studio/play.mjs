@@ -130,6 +130,7 @@ for(const choice of ['local','cloud'])$(choice).onclick=()=>sync(choice);
 async function save(op,data){
   if(busy)return;
   busy=true;
+  $('status').textContent='正在保存到本机…';
   try{
     let current;
     if(op==='plan'){

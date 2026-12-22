@@ -15,7 +15,7 @@ const fixture=require('./gucc-browser-fixture.cjs');
     {game_key:'zzz',game_name:'绝区零',play_tier:1,game_kind:'live_service',server_scope:'GLOBAL',updated_at:'2026-12-18T07:00:00+00:00'},
     {game_key:'single',game_name:'单机样例',play_tier:4,game_kind:'single_player',server_scope:null,updated_at:'2026-12-18T07:00:00+00:00'}
    ],reads=0,writes=0;
-   await fixture.routes(context,{auth:true,cloud:{route:async(route,u)=>{
+   await fixture.routes(context,{auth:true,cloud:{playSession:true,route:async(route,u)=>{
     if(u.pathname.endsWith('/rest/v1/play_studio_state')){
      const method=route.request().method();
      if(method==='GET')return route.fulfill({json:remote?[remote]:[]});
@@ -74,6 +74,8 @@ const fixture=require('./gucc-browser-fixture.cjs');
    await page.click('#plan button');
    await page.click('#toggle');
    await page.getByRole('button',{name:'继续',exact:true}).waitFor();
+   await page.waitForSelector('#status:has-text("核对云端记录。")');
+   assert.equal(remote.payload.active.state,'paused');
    await page.reload();
    await page.getByRole('button',{name:'继续',exact:true}).click();
    await page.fill('[name=score]','0');
@@ -81,6 +83,7 @@ const fixture=require('./gucc-browser-fixture.cjs');
    await page.waitForSelector('#runs p');
    await page.selectOption('[name=outcome]','未达标');
    await page.click('#finish button');
+   await page.waitForSelector('#history summary');
    await page.waitForSelector('#status:has-text("核对云端记录。")');
    assert.equal(remote.payload.history.length,1);
    await page.click('#history summary');

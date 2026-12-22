@@ -61,26 +61,26 @@ function orbitDial(model){
     '<g fill="none">'+ticks+'<circle cx="120" cy="120" r="102" stroke="#7690b4" opacity=".35" stroke-dasharray="1 4"/>'+arcs+
     (standby?'<circle cx="120" cy="120" r="91" stroke="#41536b" stroke-dasharray="1 5"/><circle cx="120" cy="120" r="70" stroke="#3d526c"/>':'')+'</g><path d="M120 5 l4 6 -4 6 -4 -6Z" fill="#f4d692"/></svg>'+
     '<div class="cp-orbit-center"><small>'+esc(standby?"CREATOR":focusName?"项目确认率":"正式成果")+'</small><strong>'+value+'</strong><span>'+esc(detail)+'</span></div>'+
-    '<figcaption>'+esc(standby?"星环待机 · 无进行中项目":focusName?focusName:activeCount+" 个并行项目"+(unregistered?" · "+unregistered+" 待登记":""))+'</figcaption></figure>';
+    '<figcaption>'+esc(standby?"暂无进行中项目":focusName?focusName:activeCount+" 个并行项目"+(unregistered?" · "+unregistered+" 待登记":""))+'</figcaption></figure>';
 }
 function orbitControls(model){
   if(!model.activeCount)return "";
   return '<div class="cp-orbit-controls" aria-label="星轨视图">'+
-    (model.focusId?'<button type="button" data-orbit-all>全局星环 ↺</button>':'')+
+    (model.focusId?'<button type="button" data-orbit-all>全部项目 ↺</button>':'')+
     (model.groups>1?'<button type="button" data-orbit-page="'+(model.page-1)+'" '+(model.page===0?"disabled":"")+' aria-label="上一组星轨">‹</button><span>星轨 '+(model.page+1)+' / '+model.groups+'</span><button type="button" data-orbit-page="'+(model.page+1)+'" '+(model.page+1===model.groups?"disabled":"")+' aria-label="下一组星轨">›</button>':'')+
     '</div>';
 }
 function render(){
   const projects=activeDashboardProjects(items),tasks=activeTasks(projects),progress=activeOutcomeProgress(projects);
   if(compact){
-    root.innerHTML='<section class="aura-resume"><div class="aura-resume-head"><h2>继续创作</h2><a href="./studio.html">创作工坊 ↗</a></div>'+
-      (tasks.length?taskCard(tasks[0])+'<p class="aura-resume-note">'+projects.length+' 个进行中项目 · 进入工坊查看完整星环</p>':'<p class="aura-resume-note">暂无进行中的项目。随时进入工坊开始创作。</p>')+'</section>';
+    root.innerHTML='<section class="aura-resume">'+
+      (tasks.length?taskCard(tasks[0])+'<p class="aura-resume-note">'+projects.length+' 个进行中项目 · 进入工坊查看全部进度</p>':'<p class="aura-resume-note">暂无进行中的项目。随时进入工坊开始创作。</p>')+'</section>';
     return;
   }
   const videoCount=projects.reduce((n,p)=>n+p.videoCount,0);
   const model=orbitModel(projects,orbitFocus,orbitPage);orbitFocus=model.focusId;orbitPage=model.page;
   root.innerHTML=
-    '<section class="cp-today"><header class="cp-head"><div class="cp-heading"><p class="cp-overline">MISSION CONTROL</p><h2>创作星环</h2></div>'+
+    '<section class="cp-today"><header class="cp-head"><div class="cp-heading"><p class="cp-overline">MISSION CONTROL</p><h2>创作进度</h2></div>'+
     '<div class="cp-head-actions"><button id="cpRefresh" class="cp-refresh" type="button" aria-label="刷新项目" title="刷新项目">↻ <span>刷新</span></button></div></header>'+
     '<div class="cp-orbit-layout"><div class="cp-orbit-column">'+orbitDial(model)+orbitControls(model)+'</div>'+
     '<div class="cp-orbit-mission"><div class="cp-section-top"><div><h3>优先推进</h3></div><span class="cp-total">'+projects.length+' 个进行中</span></div>'+
@@ -107,13 +107,13 @@ function localResume(){
   }catch{return "";}
 }
 function login(){
-  if(compact){root.innerHTML='<section class="aura-resume"><div class="aura-resume-head"><h2>继续创作</h2><a href="./studio.html">打开工坊 ↗</a></div><p class="aura-resume-note">登录后显示已核实的进行中项目。</p></section>';return;}
+  if(compact){root.innerHTML='<section class="aura-resume"><p class="aura-resume-note">登录后显示已核实的进行中项目。</p></section>';return;}
   root.innerHTML=localResume()+'<div class="cp-connect"><p class="cp-overline">CREATOR / SIGN IN</p><h2>连接云端项目</h2>'+
     '<p>通过 GUCC 现有账户登录，读取你的 Creator OS 云端项目。</p>'+
     '<a class="cp-launch" href="./apps/command-center/">前往登录 ↗</a></div>';
 }
 function errorView(error){
-  if(compact){root.innerHTML='<section class="aura-resume"><div class="aura-resume-head"><h2>继续创作</h2><a href="./studio.html">打开工坊 ↗</a></div><p class="aura-resume-note">暂时无法读取云端项目状态。</p><button id="cpRetry" class="cp-refresh" type="button">重试</button></section>';root.querySelector("#cpRetry")?.addEventListener("click",()=>{void load();});return;}
+  if(compact){root.innerHTML='<section class="aura-resume"><p class="aura-resume-note">暂时无法读取云端项目状态。</p><button id="cpRetry" class="cp-refresh" type="button">重试</button></section>';root.querySelector("#cpRetry")?.addEventListener("click",()=>{void load();});return;}
   root.innerHTML='<div class="cp-connect cp-error"><p class="cp-overline">CLOUD / UNAVAILABLE</p>'+
     '<h2>暂时无法读取项目状态</h2><p>'+esc(error.message||"未知错误")+'</p>'+
     '<p>为避免误导，不会退回旧版 Production 待办。</p>'+
@@ -124,7 +124,7 @@ async function load(){
   if(!root)return;
   const run=++epoch,session=getSession();
   if(!session?.access_token&&!session?.refresh_token){login();return;}
-  if(!items.length)root.innerHTML='<div class="cp-loading">正在从 Supabase 核对项目状态…</div>';
+  if(!items.length)root.innerHTML='<div class="cp-loading">正在读取项目进度…</div>';
   else root.setAttribute("aria-busy","true");
   try{
     const token=await getAccessToken();

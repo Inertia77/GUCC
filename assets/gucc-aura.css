@@ -9,24 +9,46 @@ body.aura-home.portal-page.gucc-enhanced .aura-hero h1{font-size:clamp(25px,4vw,
 body.aura-home.portal-page.gucc-enhanced .aura-hero-description{display:block!important;color:#b8c1d7;font-size:13px;line-height:1.65;margin:14px 0 19px!important}
 body.aura-home.portal-page.gucc-enhanced .aura-hero .hero-actions{display:flex;margin:0!important}
 body.aura-home.portal-page.gucc-enhanced .aura-hero .hero-enter{background:#d1c8e9!important;color:#17172a!important;border:0!important;box-shadow:none!important;font-weight:700;min-height:44px!important;padding:0 14px!important}
-.aura-core-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
-.aura-core{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;min-height:144px;padding:18px 22px;overflow:hidden;border:1px solid #455368;border-radius:12px;background:linear-gradient(130deg,#202f3b,#121b2a);text-decoration:none;color:#dce7ed}
-.aura-core.aura-studio{border-color:#4d4664;background:linear-gradient(130deg,#2c273e,#181a2b);color:#e5dcf4}
-.aura-core svg{position:absolute;right:10px;top:19px;width:96px;height:96px;opacity:.34;z-index:-1;color:inherit}
-.aura-code{font-size:10px;letter-spacing:.13em;color:#a5b2ca;font-weight:600}
-.aura-core strong{font-size:clamp(19px,2.5vw,27px);line-height:1.2;font-weight:700}
-.aura-core>span:not(.aura-code),.aura-core small{font-size:12px;color:#b8c4d5;line-height:1.5}
-.aura-core small{margin-top:auto;color:#d3deea}
-.aura-core b,.aura-archive-entry b{font-weight:400;color:#d4caed;margin-left:5px}
-.aura-core:hover,.aura-archive-entry:hover{border-color:#c3b6ef;filter:brightness(1.08)}
-.aura-archive-entry{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.25fr) auto;gap:12px;align-items:center;min-height:58px;background:#171e2d;border:1px solid #3e495f;border-radius:10px;padding:12px 16px;color:#e1e6f1;text-decoration:none}
-.aura-archive-entry>span:not(.aura-code){font-size:12px;color:#bdc6dc;line-height:1.5}
+/* AURA destinations share a reserved illustration row. */
+.aura-code{font-size:10px;letter-spacing:.12em;color:#a5b2ca;font-weight:600}
+.aura-core-grid{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;
+ gap:12px;margin:12px 0;
+}
+.aura-core{
+ --facet:#a5dce9;display:grid;grid-template-columns:minmax(0,1fr) auto;
+ align-content:start;align-items:center;gap:5px;min-width:0;
+ padding:12px 17px 18px;text-decoration:none;color:#edf1fa;
+ border:1px solid color-mix(in srgb,var(--facet) 32%,#131928);
+ border-radius:13px;background:linear-gradient(125deg,color-mix(in srgb,var(--facet) 15%,#101625),#141928);
+ transition:border-color .16s,background-color .16s;
+}
+.aura-studio{--facet:#d2b7fa}
+.aura-archive-entry{--facet:#f2ce94}
+.aura-play{--facet:#95e5cd}
+.aura-core .aura-code{color:var(--facet)}
+.aura-core svg{width:52px;height:52px;color:var(--facet);opacity:.85}
+.aura-core strong,.aura-core strong+span{grid-column:1/-1;line-height:1.45}
+.aura-core strong{font-size:clamp(18px,1.6vw,23px);letter-spacing:.025em}
+.aura-core strong+span{color:#bec9db;font-size:13px}
+.aura-core:is(:hover,:focus-visible){border-color:var(--facet);background-color:#27334b}
+@media(max-width:899px){
+ .aura-core-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0}
+ .aura-core{padding:8px 12px 13px;gap:4px}
+ .aura-core svg{width:38px;height:38px}
+ .aura-core strong+span{font-size:12px;text-wrap:balance}
+}
+@media(max-width:370px){
+ .aura-core{padding-inline:9px}
+ .aura-core strong{font-size:16px}
+ .aura-core strong+span{font-size:11px}
+ .aura-core svg{width:30px;height:30px}
+ .aura-core .aura-code{font-size:9px;letter-spacing:.05em}
+}
 body.aura-home .aura-quick-links{margin:18px 0 8px;border-top:1px solid #3d465d;padding-top:4px}
 body.aura-home .aura-quick-links>summary{cursor:pointer;min-height:44px;display:flex;justify-content:space-between;align-items:center;color:#c5ccdd;gap:12px;font-weight:600}
 body.aura-home .aura-quick-links>summary span{font-size:10px;color:#9ca7bc;letter-spacing:.08em}
 body.aura-home .aura-quick-links .launch-grid{margin-top:6px}
-body.aura-home .portal-continue{margin-top:14px!important}
-body.aura-home #creatorDashboard{margin-top:12px!important}
 .aura-library{max-width:1100px;width:calc(100% - 32px);margin:0 auto;padding:20px 0 116px;min-width:0}
 .aura-library-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px}
 .aura-library-header a{color:#dce4f0;text-decoration:none;font-weight:700}
@@ -35,12 +57,12 @@ body.aura-home #creatorDashboard{margin-top:12px!important}
 .aura-library-hero h1{font-size:clamp(25px,4vw,38px);margin:10px 0;color:#e3e8f4;line-height:1.2}
 .aura-library-hero p{font-size:13px;color:#c3cde0;max-width:480px;line-height:1.65;margin:0}
 .aura-library-search{display:flex;align-items:center;gap:10px;margin:14px 0}
-.aura-library-search input{flex:1;min-width:0;min-height:44px;color:#f4f5ff;background:#181e2e;border:1px solid #4b556b;border-radius:8px;padding:10px 12px;font:inherit}
+.aura-library-search input{font-size:16px;flex:1;min-width:0;min-height:44px;color:#f4f5ff;background:#181e2e;border:1px solid #4b556b;border-radius:8px;padding:10px 12px;font:inherit}
 .aura-library-search span{font-size:12px;color:#a5afc7}
 .aura-shelves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .aura-shelf{border:1px solid #3c465a;background:linear-gradient(145deg,#1b2435,#151a29);border-radius:12px;padding:18px;min-width:0}
 .aura-shelf h2{font-size:19px;color:#e1e6f1;margin:7px 0 6px}
-.aura-shelf p{font-size:12px;color:#b5c0d5;margin:0 0 10px;line-height:1.6}
+.aura-shelf p{font-size:13px;color:#b5c0d5;margin:0 0 10px;line-height:1.6}
 .aura-shelf a{min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:12px;color:#dce4f2;text-decoration:none;border-top:1px solid #354056;font-size:14px;padding:8px 0;overflow-wrap:anywhere}
 .aura-shelf a:hover{color:#d8cafa}
 .aura-shelf a span{color:#a4afc5;font-size:11px}
@@ -48,28 +70,21 @@ body.aura-home #creatorDashboard{margin-top:12px!important}
 .aura-shelf-observe{grid-column:1/-1;background:#171b29}
 .aura-library-footer{color:#a8b3c9;font-size:12px;line-height:1.6;margin-top:18px}
 @media(max-width:700px){
- body.aura-home.portal-page.gucc-enhanced .intro.aura-hero{min-height:192px!important;padding:17px!important;background-position:75% center!important}
- body.aura-home.portal-page.gucc-enhanced .aura-hero .intro-content{max-width:75%}
- body.aura-home.portal-page.gucc-enhanced .aura-hero h1{font-size:25px!important}
- body.aura-home.portal-page.gucc-enhanced .aura-hero-description{font-size:11px;margin:8px 0 12px!important}
- body.aura-home.portal-page.gucc-enhanced .aura-hero .eyebrow{font-size:9px!important;margin-bottom:8px!important}
- .aura-core-grid{gap:8px;margin:9px 0}.aura-core{padding:12px;min-height:118px;gap:5px}.aura-core svg{width:67px;height:67px;right:-3px;top:20px;opacity:.23}
- .aura-core strong{font-size:19px}.aura-core>span:not(.aura-code),.aura-core small{font-size:10px}.aura-code{font-size:9px}
- .aura-archive-entry{grid-template-columns:1fr auto;padding:10px 12px;gap:3px}.aura-archive-entry .aura-code{display:none}.aura-archive-entry strong{grid-column:1;grid-row:1}.aura-archive-entry>span:not(.aura-code){grid-column:1;grid-row:2;font-size:11px}.aura-archive-entry b{grid-column:2;grid-row:1/span 2}
- .aura-shelves{grid-template-columns:minmax(0,1fr)}.aura-library-hero{padding:22px 17px;min-height:150px}.aura-library-search span{display:none}.aura-shelf{padding:14px}
+ body.aura-home.portal-page.gucc-enhanced .intro.aura-hero{min-height:184px!important;padding:16px!important}
+ body.aura-home.portal-page.gucc-enhanced .aura-hero h1{font-size:clamp(20px,5.7vw,26px)!important}
+ body.aura-home.portal-page.gucc-enhanced .intro p.aura-hero-description{font-size:12px;max-width:15em;margin:8px 0 12px!important;text-wrap:balance}
+ body.aura-home.portal-page.gucc-enhanced .aura-hero .eyebrow{font-size:9px!important;margin:0 0 9px!important}
+ body.aura-home.portal-page.gucc-enhanced .aura-hero .hero-enter{padding-inline:10px!important;font-size:13px!important}
+ .aura-shelves{grid-template-columns:minmax(0,1fr)}.aura-library-hero{padding:20px 16px;min-height:142px}.aura-library-search span{display:none}.aura-shelf{padding:14px}
 }
 @media(prefers-reduced-motion:reduce){.aura-core,.aura-archive-entry{transition:none!important}}
-
 /* Quiet full-viewport optical atmosphere behind the primary surfaces. */
 body.portal-page.aura-home.gucc-enhanced,body.aura-archive.gucc-enhanced{background:linear-gradient(100deg,rgba(14,16,32,.96) 0%,rgba(14,16,32,.86) 47%,rgba(14,16,32,.77) 100%),#0e1020 url("./aura-prism.svg") right center/cover fixed no-repeat!important;background-color:#0e1020!important}
 @media(max-width:700px){body.portal-page.aura-home.gucc-enhanced,body.aura-archive.gucc-enhanced{background-position:70% center!important;background-attachment:scroll!important}}
-
 /* Shared atmosphere: quiet enough for dense information and long reading sessions. */
 body.gucc-enhanced.aura-atlas-space.command-center-page,body.gucc-enhanced.aura-studio-space.production-system-page,body.gucc-enhanced.aura-studio-space.publishing-console-page,body.gucc-enhanced.aura-reference-space:not(.aura-archive){background:linear-gradient(100deg,rgba(14,16,32,.98),rgba(14,16,32,.92) 56%,rgba(14,16,32,.88)),#0e1020 url("./aura-prism.svg") right center/cover fixed no-repeat!important}
 @media(max-width:700px){body.gucc-enhanced.aura-atlas-space.command-center-page,body.gucc-enhanced.aura-studio-space.production-system-page,body.gucc-enhanced.aura-studio-space.publishing-console-page,body.gucc-enhanced.aura-reference-space:not(.aura-archive){background-attachment:scroll!important}}
-
 /* Lightweight home resume and dedicated Studio portfolio. Same cloud read model. */
-body.aura-home #creatorDashboard[data-dashboard-mode="resume"]{margin:12px 0!important}
 .aura-resume{border:1px solid #414b62;border-radius:12px;background:linear-gradient(130deg,#1e2536,#141927);padding:12px 15px}
 .aura-resume-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 8px}
 .aura-resume-head h2{font-size:17px;line-height:1.35;margin:0;color:#e1e6f1}
@@ -80,8 +95,7 @@ body.aura-studio-landing.portal-page.gucc-enhanced .intro.aura-studio-hero{min-h
 .aura-studio-tools a{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;min-height:65px;padding:11px 13px;border:1px solid #48445f;border-radius:9px;background:#211f32;text-decoration:none;color:#ded5ef}
 .aura-studio-tools a small{font-size:11px;color:#b4aec8;line-height:1.4}
 .aura-studio-tools a:hover{border-color:#c3b6ef}
-@media(max-width:700px){body.aura-studio-landing.portal-page.gucc-enhanced .intro.aura-studio-hero{min-height:145px!important;padding:14px!important}.aura-studio-tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}.aura-studio-tools a{padding:8px 6px;min-height:58px}.aura-studio-tools strong{font-size:12px}.aura-studio-tools a small{font-size:10px}}
-
+@media(max-width:700px){body.aura-studio-landing.portal-page.gucc-enhanced .intro.aura-studio-hero{min-height:145px!important;padding:14px!important}.aura-studio-tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}.aura-studio-tools a{padding:10px;min-height:64px}.aura-studio-tools strong{font-size:15px}.aura-studio-tools a small{font-size:12px}}
 /* ATLAS: explicit browsing density using the existing per-tab collapse store. */
 body.aura-atlas-space .result-view-controls{align-items:center!important;gap:6px!important}
 body.aura-atlas-space .result-view-buttons{display:flex!important;gap:3px!important;flex-wrap:wrap}
@@ -96,6 +110,17 @@ body.aura-atlas-space .aura-status-rules[open]>summary span{transform:rotate(45d
 body.aura-atlas-space .aura-quick-status{min-height:44px!important;margin:0 0 6px;padding:8px 13px!important;border-color:#688598!important;color:#d5edf3!important;background:#243548!important;max-width:100%;width:auto!important;justify-self:start;align-self:start}
 body.aura-atlas-space #quickCharStatusForm [data-quick-feedback]{color:#e8c59e;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:760px){body.aura-atlas-space .result-view-buttons button{min-height:44px!important}}
+/* Keep long research titles and linked resources readable on small screens. */
+body.aura-atlas-space :is(#characterResults,#partyResults,#mechanismResults,#versionResults) .db-related-links{
+ display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0;
+}
+body.aura-atlas-space .db-related-links a{
+ display:inline-flex;align-items:center;max-width:100%;overflow-wrap:anywhere;line-height:1.55;
+}
+@media(max-width:760px){
+ body.aura-atlas-space .db-related-links a{min-height:44px}
+ body.aura-atlas-space .item-content :is(.preserved-text,.rich-text){line-height:1.75;overflow-wrap:anywhere}
+}
 /* Reader is a document workspace, not an expanded decorative card. Reuse the
    existing canonical DOM for data and editing, apply one scoped reading skin. */
 .atlas-reader-layout{min-width:0}
@@ -151,7 +176,6 @@ body.aura-atlas-space #quickCharStatusForm [data-quick-feedback]{color:#e8c59e;w
  body.aura-atlas-space .atlas-reader-active .atlas-reader-selected .aura-quick-status{min-height:38px!important;justify-self:start;width:auto!important}
  body.aura-atlas-space .atlas-reader-active .list-progress{margin-top:10px}
 }
-
 /* AURA Spatial finish: architectural materials, restrained spectral accents.
    Existing game-specific card skins and functional controls remain canonical. */
 body.aura-home.portal-page.gucc-enhanced .intro.aura-hero{
@@ -163,35 +187,26 @@ body.aura-home.portal-page.gucc-enhanced .intro.aura-hero{
  border-color:#65718d!important;
  box-shadow:inset 0 1px #c6d6f12b,inset 0 -1px #7f73a244,0 14px 38px #06091070!important;
 }
-body.aura-home.portal-page.gucc-enhanced .intro.aura-hero .intro-content{max-width:60%}
 body.aura-home.portal-page.gucc-enhanced .aura-hero h1{letter-spacing:.055em!important}
-body.aura-home.portal-page.gucc-enhanced .aura-hero .hero-enter{background:#c9c4e5!important;border:1px solid #eee8ff88!important;box-shadow:inset 0 1px #ffffff8c!important}
 body.aura-home.portal-page.gucc-enhanced .intro.aura-hero:after{
  content:"";position:absolute;inset:9px;border:1px solid #c9d8f21b;border-radius:10px;pointer-events:none;
  clip-path:polygon(0 0,30px 0,30px 1px,calc(100% - 30px) 1px,calc(100% - 30px) 0,100% 0,100% 100%,calc(100% - 30px) 100%,calc(100% - 30px) calc(100% - 1px),30px calc(100% - 1px),30px 100%,0 100%);
 }
-body.aura-home .aura-core{
- --aura-accent:#a5cfd8;--aura-glow:#739ca03a;
- border-color:#516574;border-top-color:#789ba8;border-radius:11px!important;
- background:linear-gradient(120deg,#293b46 0%,#1b2a38 44%,#141d2d 100%);
- box-shadow:inset 0 1px #bfd6dc18,0 6px 14px #080e1a30;transition:border-color .16s,filter .16s;
-}
-body.aura-home .aura-core.aura-studio{
- --aura-accent:#d1bce9;--aura-glow:#a28bd33d;border-color:#625678;border-top-color:#9a8cbd;
- background:linear-gradient(120deg,#393149 0%,#27263c 48%,#191d2e 100%);
-}
-body.aura-home .aura-core:after{content:"";position:absolute;bottom:0;left:20px;right:20px;height:1px;background:linear-gradient(90deg,transparent,var(--aura-accent),transparent);opacity:.44;pointer-events:none}
-body.aura-home .aura-core .aura-code{color:var(--aura-accent);letter-spacing:.12em}
-body.aura-home .aura-core svg{width:116px;height:116px;top:17px;right:15px;opacity:.52;color:var(--aura-accent)}
-body.aura-home .aura-core strong{letter-spacing:.025em}
-body.aura-home .aura-core:focus-visible,.aura-archive-entry:focus-visible,.aura-studio-tools a:focus-visible,.aura-shelf a:focus-visible{outline:2px solid #c3b6ef;outline-offset:3px}
-body.aura-home .aura-archive-entry{border-color:#49556b;border-left:2px solid #899db8;background:linear-gradient(100deg,#222e40,#161e2e);box-shadow:inset 0 1px #c5d7f215}
+body.aura-home.portal-page.gucc-enhanced .topbar{padding:4px 10px!important;min-height:52px!important;border-radius:12px!important;margin-bottom:10px!important}
+body.aura-home.portal-page.gucc-enhanced .aura-hero .intro-content{max-width:100%;width:100%}
+body.aura-home.portal-page.gucc-enhanced .aura-hero h1{max-width:none!important;width:auto!important;margin:0!important;text-wrap:balance}
+body.aura-home.portal-page.gucc-enhanced .aura-hero .hero-actions{display:flex!important;gap:8px!important;flex-wrap:wrap;width:100%!important}
+body.aura-home.portal-page.gucc-enhanced .aura-hero .hero-enter{width:auto!important;flex:0 0 auto!important;white-space:nowrap;gap:7px!important;border-radius:9px!important}
+body.aura-home.portal-page.gucc-enhanced .aura-hero a.hero-enter{background:#161e30e8!important;border:1px solid #79849e!important;color:#e6e9f7!important}
+.aura-resume-stack{padding:8px 14px 14px;border:1px solid #48566e;background:linear-gradient(145deg,#202a3d,#151c2c);border-radius:12px}
+body.aura-home.portal-page.gucc-enhanced #creatorDashboard[data-dashboard-mode=resume]{margin:0!important}
+body.aura-home #creatorDashboard :is(.aura-resume,.cp-loading,.creator-loading){border:0;background:none;padding:10px 0 0;min-height:0;font-size:13px}
+body.aura-home .aura-core:focus-visible,.aura-studio-tools a:focus-visible,.aura-shelf a:focus-visible{outline:2px solid #c3b6ef;outline-offset:3px}
 .aura-activity-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start;margin-top:12px}
 .aura-resume-stack{min-width:0}
 body.aura-home .aura-activity-grid .portal-continue{margin-top:0!important}
 body.aura-home .aura-activity-grid #creatorDashboard[data-dashboard-mode=resume]{margin:8px 0 0!important}
 body.aura-home .aura-activity-grid .aura-discovery{margin:0}
-body.aura-home .aura-activity-grid .aura-resume{background:linear-gradient(145deg,#232c40,#181d2e);border-color:#505c74}
 body.aura-home .aura-discovery{background:radial-gradient(ellipse at 98% 0,#c6a36d12,transparent 60%),linear-gradient(140deg,#2a2734,#171b29);border-color:#6c604e}
 body.aura-home .aura-discovery-head .aura-code{color:#d6bf95}
 body.aura-home .aura-discovery #auraDiscoveryList{max-height:380px;overflow:auto;overscroll-behavior:contain;padding-right:4px}
@@ -214,15 +229,10 @@ body.aura-archive .aura-shelf h2{letter-spacing:.02em}
  body.aura-home .aura-activity-grid .aura-discovery{min-height:0;box-sizing:border-box}
 }
 @media(max-width:700px){
- body.aura-home.portal-page.gucc-enhanced .intro.aura-hero{background-image:linear-gradient(90deg,#0b101b 0%,#0b101bf2 28%,#0b101b95 51%,#10162614 100%),url("./aura-prism-compact.svg")!important;background-size:100% 100%,auto 105%!important;background-position:center,right center!important}
- body.aura-home.portal-page.gucc-enhanced .intro.aura-hero .intro-content{max-width:72%}
- body.aura-home .aura-core svg{width:78px;height:78px;right:0;top:16px;opacity:.34}
+ body.aura-home.portal-page.gucc-enhanced .intro.aura-hero{background-image:linear-gradient(90deg,#0b101b 0%,#0b101bf2 28%,#0b101bba 54%,#10162614 100%),url("./aura-prism-compact.svg")!important;background-size:100% 100%,auto 94%!important;background-position:center,right -42px center!important}
  body.aura-archive .aura-library-hero{background-image:linear-gradient(90deg,#121b2a,#121b2ade 48%,#171b2c25),url("./aura-prism-compact.svg");background-size:100% 100%,auto 108%;background-position:center,right center}
  body.aura-studio-landing.portal-page.gucc-enhanced #creatorDashboard{margin-top:8px!important}
- body.aura-home .aura-core:after{left:12px;right:12px}
+ body.aura-archive .aura-library-hero p{max-width:70%;text-wrap:pretty}
  body.aura-home .aura-core strong{letter-spacing:.015em}
- body.aura-home .aura-activity-grid .aura-discovery{margin-top:0}
- body.aura-home .aura-discovery #auraDiscoveryList{max-height:300px}
 }
 @media(prefers-reduced-motion:reduce){body.aura-home .aura-core{transition:none!important}}
-

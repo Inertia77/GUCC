@@ -294,32 +294,41 @@
     <section class="intro aura-hero" aria-labelledby="portalTitle">
       <div class="hero-scene aura-prism-scene" aria-hidden="true"></div>
       <div class="intro-content aura-hero-copy">
-        <p class="eyebrow">AURA / PERSONAL GAME ATELIER</p>
+        <p class="eyebrow">AURA / ATELIER</p>
         <h1 id="portalTitle">观察 · 理解 · 创造</h1>
         <p class="aura-hero-description">在游戏中发现，在研究中理解，在创作中表达。</p>
         <div class="hero-actions" aria-label="主要行动">
-          <button class="hero-enter" type="button" data-gucc-command>搜索与快捷操作 <span aria-hidden="true">⌕</span></button>
+          <button class="hero-enter" type="button" data-gucc-command>快捷搜索 <span aria-hidden="true">⌕</span></button>
           <a class="hero-enter" href="./apps/action-hub/">行动中枢 <span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </section>
-    <section class="aura-core-grid" aria-label="两大核心空间">
+    <section class="aura-core-grid" aria-label="四大工作空间">
       <a class="aura-core aura-atlas" href="./apps/command-center/">
         <span class="aura-code">01 / ATLAS</span>
-        <svg aria-hidden="true" viewBox="0 0 80 80" fill="none"><circle cx="40" cy="40" r="29" stroke="currentColor" opacity=".32"/><circle cx="40" cy="40" r="20" stroke="currentColor" stroke-dasharray="2 5"/><path d="M40 9 68 25 68 55 40 71 12 55 12 25ZM12 25 40 41 68 25M40 41V71M40 9V41" stroke="currentColor" stroke-width=".9"/><circle cx="40" cy="41" r="3" fill="currentColor"/></svg>
-        <strong>游戏档案</strong><span>角色 · 阵容 · 机制 · 版本</span><small>查询与研究、养成记录 <b aria-hidden="true">↗</b></small>
+        <svg aria-hidden="true" viewBox="0 0 80 80" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.4"><path d="M40 6 70 23V57L40 74 10 57V23ZM10 23 40 40 70 23M40 40V74M40 6V40M25 15 55 32V65M55 15 25 32V65"/></svg>
+        <strong>游戏档案</strong><span>角色阵容 · 机制版本</span>
       </a>
       <a class="aura-core aura-studio" href="./studio.html">
         <span class="aura-code">02 / STUDIO</span>
-        <svg aria-hidden="true" viewBox="0 0 80 80" fill="none"><circle cx="40" cy="40" r="28" stroke="currentColor" opacity=".3"/><ellipse cx="40" cy="40" rx="35" ry="13" transform="rotate(-35 40 40)" stroke="currentColor" opacity=".65"/><path d="m40 10 18 30-18 30-18-30ZM22 40h36M40 10v60" stroke="currentColor" stroke-width=".9"/><circle cx="40" cy="40" r="3" fill="currentColor"/></svg>
-        <strong>创作工坊</strong><span>项目 · 制作 · 发布与复盘</span><small>从想法到作品 <b aria-hidden="true">↗</b></small>
+        <svg aria-hidden="true" viewBox="0 0 80 80" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.4"><path d="M40 4 70 34 40 76 10 34ZM10 34H70M40 4 26 34 40 76 54 34ZM10 34 40 20 70 34"/></svg>
+        <strong>创作工坊</strong><span>项目制作 · 发布复盘</span>
+      </a>
+      <a class="aura-core aura-archive-entry" href="./reference/aura-archive.html">
+        <span class="aura-code">03 / ARCHIVE</span>
+        <svg aria-hidden="true" viewBox="0 0 80 80" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.4"><path d="M40 9 74 27 40 45 6 27ZM6 40 40 58 74 40M6 53 40 71 74 53M24 18 57 36M40 45V71"/></svg>
+        <strong>知识与资料中心</strong><span>剧情研究 · AI 助手</span>
+      </a>
+      <a class="aura-core aura-play" href="./apps/play-studio/">
+        <span class="aura-code">04 / PLAY</span>
+        <svg aria-hidden="true" viewBox="0 0 80 80" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.4"><path d="M14 7 71 40 14 73 28 40ZM28 40H71M14 7 45 40 14 73M14 7V73"/></svg>
+        <strong>游玩工坊</strong><span>计时 · 高难挑战</span>
       </a>
     </section>
-    <a class="aura-archive-entry" href="./reference/aura-archive.html"><span class="aura-code">03 / ARCHIVE</span><strong>知识与资料中心</strong><span>剧情 · 研究资源 · AI 助手 · 创作知识</span><b aria-hidden="true">↗</b></a>
-    <a href="./apps/play-studio/" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0;padding:16px 20px;background:#10232e;border:1px solid #32515a;border-radius:16px;color:#a2f5de;text-decoration:none"><strong>游玩工坊 ↗</strong><small>游玩方针 · 计时 · 高难挑战</small></a>
 
     <div class="aura-activity-grid" aria-label="当前活动">
       <div class="aura-resume-stack">
+        <div class="aura-resume-head"><h2>创作态势</h2><a href="./studio.html">打开工坊 ↗</a></div>
     <div class="portal-continue"><span>当前工作区</span><div data-creator-context></div></div>
     <section class="creator-dashboard" id="creatorDashboard" data-dashboard-mode="resume" aria-live="polite">
       <div class="creator-loading">正在读取我的创作…</div>
@@ -340,7 +349,7 @@
     <section class="launch-grid" aria-label="GUCC 常用入口">
       <a class="launch-card" data-hud-slot="01" href="./apps/command-center/" style="--accent: var(--mint)">
         <span class="launch-code" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 4 14 4 14 0V5M5 12c0 4 14 4 14 0"/></svg></span>
-        <span><strong>游戏数据库</strong><small>角色 · 阵容 · 机制 · 版本</small></span>
+        <span><strong>游戏数据库</strong><small>角色阵容 · 机制版本</small></span>
         <span class="launch-arrow">›</span>
       </a>
 

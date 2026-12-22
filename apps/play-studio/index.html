@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>游玩工坊 · GUCC AURA</title>
+<script src="../../assets/access-guard.js?v=16" data-root="../../"></script>
+<link rel="stylesheet" href="./play.css">
+</head>
+<body>
+<main>
+<nav><a href="../../">← GUCC AURA</a><a href="../command-center/">游戏档案 / 登录 ↗</a></nav>
+<header><small>PLAY STUDIO</small><h1>游玩工坊</h1>记录仅保存在此浏览器，清除站点数据会丢失。不会同步到 TaskRing。</header>
+<p id="status" role="status">正在核验登录和区服…</p>
+<div id="studio" hidden>
+<section id="setup">
+<label>游戏<select id="game"></select></label>
+<details><summary>我的游玩方针</summary>
+<form id="policy">
+<label>最想体验什么<input name="focus" maxlength="200"></label>
+<label>可以跳过什么<input name="skip" maxlength="200"></label>
+<label>当前内容价值<select name="priority"><option>V1 核心体验</option><option>V2 兴趣发展</option><option>V3 基础维护</option><option>V4 额外成就</option><option>V5 低价值重复</option></select></label>
+<button>保存方针</button></form></details>
+<form id="plan">
+<div class="pair">
+<label>本次想做什么<select name="mode" id="mode"><option>轻松娱乐</option><option>剧情沉浸</option><option>世界探索</option><option>角色体验</option><option>机制实验</option><option>创作取材</option><option>基础维护</option><option>高难挑战</option></select></label>
+<label>预算（分钟）<input type="number" name="budget" min="1" max="1440" placeholder="不限"></label>
+</div>
+<fieldset id="target" hidden disabled><legend>挑战工坊</legend>
+<div class="pair"><label>挑战对象<input name="boss" maxlength="80" required></label><label>期次<input name="cycle" maxlength="50"></label>
+<label>理想目标<input name="ideal" maxlength="100"></label><label>可接受结果<input name="acceptable" maxlength="100"></label></div>
+</fieldset>
+<button class="primary">开始游玩</button></form>
+</section>
+<section id="active" hidden>
+<small id="title"></small><h2 id="clock"></h2><p id="goal"></p>
+<progress id="progress" max="1" hidden></progress><p id="advice" role="status"></p>
+<button id="toggle">暂停</button>
+<form id="attempt"><fieldset id="battle"><legend>实战记录</legend>
+<div class="pair"><label>得分<input name="score" type="number" min="0" step="any"></label>
+<label>本次结果<select name="result"><option>未评估</option><option>未达标</option><option>部分达标</option><option>达标</option><option>超越</option></select></label></div>
+<label>队伍<input name="team" maxlength="180"></label>
+<label>新思路<input name="idea" maxlength="300"></label>
+<button>记录本次尝试</button></fieldset></form>
+<div id="runs"></div>
+<form id="finish">
+<div class="pair" id="result">
+<label>最终结果<select name="outcome"><option>未评估</option><option>未达标</option><option>部分达标</option><option>达标</option><option>超越</option></select></label>
+<label>奖励<select name="reward"><option>未确认</option><option>未领取</option><option>部分领取</option><option>已领取</option><option>主动放弃</option></select></label></div>
+<label>结束原因<select name="reason"><option>主动结束</option><option>预算用完</option><option>目标达成</option><option>活动到期</option></select></label>
+<label>一句收获（可选）<input name="note" maxlength="500"></label>
+<button class="primary">结束并保存</button></form>
+</section>
+<h3>游玩历史 · 日本时间</h3><div id="history"></div>
+</div>
+</main>
+<script type="module" src="./play.mjs"></script>
+</body></html>

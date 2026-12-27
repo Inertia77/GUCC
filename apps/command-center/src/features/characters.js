@@ -451,7 +451,7 @@ function renderCharacterRows(rows, games, { visibleCount = 0, revealId = '', rem
             <div class="item-content-title">角色详情</div>
             <button type="button" class="secondary aura-quick-status" data-quick-char-status="${escapeHtml(row.id)}">编辑研究 / 养成</button>
           </div>
-          <details class="db-reference-fold" data-study="${escapeHtml(row.id)}"><summary>Notion 与研究 Chat</summary><div data-study-body></div></details>
+          <details class="db-study" style="padding:.65rem 0;min-width:0" data-study="${escapeHtml(row.id)}"><summary style="cursor:pointer;font-weight:600">Notion 与研究 Chat</summary><div data-study-body></div></details>
           <nav class="db-related-links" aria-label="关联研究">
             <a href="../research-reference/?character=${encodeURIComponent(row.id)}" target="_blank" rel="noopener">加入创作项目 ↗</a>
             <a href="?tab=parties&amp;pg=${encodeURIComponent(row.game_code||row.game_title||'')}&amp;pq=${encodeURIComponent(row.character_name||row.name||'')}&amp;ps=&amp;pgx=">查询关联阵容 ↗</a>

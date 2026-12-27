@@ -583,7 +583,7 @@ export async function searchVersions({ visibleCount = 0, revealId = '' } = {}) {
         </div>
         <div class="item-content" data-card-content>
           <div class="item-content-title">版本详情</div>
-          <nav class="db-related-links" aria-label="创作研究关联"><a href="../intelligence/?cap=game.version&amp;type=version&amp;entity=${encodeURIComponent(row.id)}" target="_blank" rel="noopener">AI 研究 ↗</a><a href="../research-reference/?type=version&amp;entity=${encodeURIComponent(row.id)}" target="_blank" rel="noopener">加入创作项目 ↗</a></nav>
+          <nav class="db-related-links" aria-label="创作研究关联"><a href="../intelligence/?cap=game.version&amp;type=version&amp;entity=${encodeURIComponent(row.id)}" target="_blank" rel="noopener">Notion 与研究 Chat ↗</a><a href="../research-reference/?type=version&amp;entity=${encodeURIComponent(row.id)}" target="_blank" rel="noopener">加入创作项目 ↗</a></nav>
           ${renderDebutSummary(row)}
           ${renderVersionNote(row)}
           ${renderBannerGroups(row.banners || [])}

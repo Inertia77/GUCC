@@ -331,12 +331,12 @@
 
   function renderProjects() {
     const routes=[
-      {key:'general',mark:'总',number:'00',title:'统一研究中枢',description:'自由输入游戏及研究问题，选择专项能力和成果模式。',tags:['完整指令','普通 ChatGPT'],url:'../apps/intelligence/'},
-      {key:'character',mark:'角',number:'01',title:'角色研究',description:'解析、人物、通用养成、个人诊断。',tags:['角色','养成'],url:'../apps/intelligence/?cap=game.character'},
-      {key:'party',mark:'阵',number:'02',title:'阵容研究',description:'配装、功能位、替代、排轴及高难实战。',tags:['配队','排轴'],url:'../apps/intelligence/?cap=game.party'},
-      {key:'mechanism',mark:'机',number:'03',title:'游戏机制',description:'系统、底层规则、公式与机制验证。',tags:['系统规则','数值逻辑'],url:'../apps/intelligence/?cap=game.mechanism'}
+      {key:'general',mark:'总',number:'00',title:'自由问答',description:'打开新会话，直接提问或粘贴 Notion 链接。',tags:['自由提问','普通 ChatGPT'],url:'https://chatgpt.com/'},
+      {key:'character',mark:'角',number:'01',title:'角色研究',description:'解析、人物、通用养成、个人诊断。',tags:['角色','养成'],url:'../apps/command-center/?tab=characters'},
+      {key:'party',mark:'阵',number:'02',title:'阵容研究',description:'配装、功能位、替代、排轴及高难实战。',tags:['配队','排轴'],url:'../apps/command-center/?tab=parties'},
+      {key:'mechanism',mark:'机',number:'03',title:'游戏机制',description:'系统、底层规则、公式与机制验证。',tags:['系统规则','数值逻辑'],url:'../apps/command-center/?tab=mechanisms'}
     ].filter(r=>!state.query||normalize([r.title,r.description,...r.tags].join(' ')).includes(state.query));
-    $('#projectsGrid').innerHTML=routes.map(r=>`<article class="official-group ai-project-card ai-project-${escapeHtml(r.key)}"><header><span class="official-mark">${escapeHtml(r.mark)}</span><div><p>GUCC · AI 研究</p><h3>${escapeHtml(r.title)}</h3></div><strong>${r.number}</strong></header><p class="ai-project-description">${escapeHtml(r.description)}</p><div class="source-types ai-project-tags">${r.tags.map(t=>`<span>${escapeHtml(t)}</span>`).join('')}</div><a class="ai-project-open" href="${escapeHtml(r.url)}"><span>生成研究指令</span><b aria-hidden="true">↗</b></a></article>`).join('');
+    $('#projectsGrid').innerHTML=routes.map(r=>`<article class="official-group ai-project-card ai-project-${escapeHtml(r.key)}"><header><span class="official-mark">${escapeHtml(r.mark)}</span><div><p>GUCC · AI 研究</p><h3>${escapeHtml(r.title)}</h3></div><strong>${r.number}</strong></header><p class="ai-project-description">${escapeHtml(r.description)}</p><div class="source-types ai-project-tags">${r.tags.map(t=>`<span>${escapeHtml(t)}</span>`).join('')}</div><a class="ai-project-open" href="${escapeHtml(r.url)}"><span>${r.key==='general'?'打开 ChatGPT':'查看资料与会话'}</span><b aria-hidden="true">↗</b></a></article>`).join('');
     $('#projectsEmpty').hidden=routes.length>0;
     $('#legacyProjectsGrid').innerHTML=projectAssistants.map(p=>`<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer"><span>${escapeHtml(p.title)}</span><b aria-hidden="true">↗</b></a>`).join('');
   }

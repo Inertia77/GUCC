@@ -294,7 +294,7 @@ export async function searchParties({ visibleCount = 0, revealId = '' } = {}) {
         </div>
         <div class="item-content" data-card-content>
           <div class="item-content-title">阵容详情</div>
-          <nav class="db-related-links" aria-label="创作研究关联"><a href="../intelligence/?cap=game.party&amp;type=party&amp;entity=${encodeURIComponent(row.id)}" target="_blank" rel="noopener">AI 研究 ↗</a><a href="../research-reference/?type=party&amp;entity=${encodeURIComponent(row.id)}" target="_blank" rel="noopener">加入创作项目 ↗</a></nav>
+          <nav class="db-related-links" aria-label="创作研究关联"><a href="../intelligence/?cap=game.party&amp;type=party&amp;entity=${encodeURIComponent(row.id)}" target="_blank" rel="noopener">Notion 与研究 Chat ↗</a><a href="../research-reference/?type=party&amp;entity=${encodeURIComponent(row.id)}" target="_blank" rel="noopener">加入创作项目 ↗</a></nav>
           <nav class="db-related-links" aria-label="阵容成员研究"><span class="hint">成员：</span>${(row.members||[]).filter(member=>member.name||member.member_name_raw).map(member=>'<a href="?tab=characters&amp;cg='+encodeURIComponent(row.game_code||'')+'&amp;cq='+encodeURIComponent(member.name||member.member_name_raw)+'&amp;crs=&amp;cbs=&amp;cgx=">'+escapeHtml(member.name||member.member_name_raw)+' ↗</a>').join('')}</nav>
           ${(row.links || row.resources || []).length ? `<details class="db-reference-fold db-reference-top" open><summary>阵容攻略与实战资料</summary>${renderLinks(row.links || row.resources)}</details>` : ''}
           ${renderRichText(parsePartyDescription(row.description).body)}

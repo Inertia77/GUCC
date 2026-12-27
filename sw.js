@@ -1,9 +1,11 @@
-const STATIC_CACHE = "gucc-static-v108";
-const RUNTIME_CACHE = "gucc-runtime-v99";
+const STATIC_CACHE = "gucc-static-v109";
+const RUNTIME_CACHE = "gucc-runtime-v100";
 const RUNTIME_LIMIT = 180;
 let runtimeWrite = Promise.resolve();
 
 const APP_SHELL = [
+  "./apps/intelligence/panel.mjs",
+  "./apps/intelligence/intelligence.mjs?v=4",
   "./apps/intelligence/intelligence.mjs?v=2",
   "./apps/intelligence/intelligence.mjs?v=3",
   "./apps/intelligence/intelligence.css?v=3",

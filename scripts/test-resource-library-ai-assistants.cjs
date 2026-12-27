@@ -59,4 +59,4 @@ assert.match(css, /@media \(max-width: 820px\)[\s\S]*?\.ai-project-grid[\s\S]*?g
 
 console.log("Resource Library AI analysis assistant integration tests passed.");
 
-assert.match(html,/id="legacyResearchProjects"/);assert.match(js,/legacyProjectsGrid/);assert.match(js,/生成研究指令/);assert.match(js,/\.\.\/apps\/intelligence\/\?cap=game\.mechanism/);
+assert.match(html,/id="legacyResearchProjects"/);assert.match(js,/legacyProjectsGrid/);assert.doesNotMatch(js,/生成研究指令/);for(const tab of ['characters','parties','mechanisms'])assert(js.includes('../apps/command-center/?tab='+tab));

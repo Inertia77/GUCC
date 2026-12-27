@@ -228,6 +228,11 @@ const modes=[
         }
         assert.equal(await cards.first().locator(".actions .danger").count(),1,mode+": missing delete action");
         if(mode==="characters"){
+          const study=cards.first().locator("details[data-study]");
+          await study.locator(':scope > summary').click();
+          await study.locator('[data-add]').waitFor({state:'attached',timeout:8000});
+          assert.equal(await study.locator('a[href="https://chatgpt.com/"]').count(),1);
+          await study.locator(':scope > summary').click();
           const guide=cards.first().locator("details.character-build-guide");
           assert(await guide.evaluate(el=>el.open),"Build guide must be expanded by default");
           assert.equal(await guide.locator(".build-guide-plan").count(),2,"Independent build variants");

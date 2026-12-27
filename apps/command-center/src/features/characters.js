@@ -451,8 +451,8 @@ function renderCharacterRows(rows, games, { visibleCount = 0, revealId = '', rem
             <div class="item-content-title">角色详情</div>
             <button type="button" class="secondary aura-quick-status" data-quick-char-status="${escapeHtml(row.id)}">编辑研究 / 养成</button>
           </div>
+          <details class="db-study" style="padding:.65rem 0;min-width:0" data-study="${escapeHtml(row.id)}"><summary style="cursor:pointer;font-weight:600">Notion 与研究 Chat</summary><div data-study-body></div></details>
           <nav class="db-related-links" aria-label="关联研究">
-            <a href="../intelligence/?cap=game.character&amp;type=character&amp;entity=${encodeURIComponent(row.id)}" target="_blank" rel="noopener">AI 研究 ↗</a>
             <a href="../research-reference/?character=${encodeURIComponent(row.id)}" target="_blank" rel="noopener">加入创作项目 ↗</a>
             <a href="?tab=parties&amp;pg=${encodeURIComponent(row.game_code||row.game_title||'')}&amp;pq=${encodeURIComponent(row.character_name||row.name||'')}&amp;ps=&amp;pgx=">查询关联阵容 ↗</a>
             <a href="?tab=versions&amp;vg=${encodeURIComponent(row.game_code||row.game_title||'')}&amp;vq=${encodeURIComponent(row.character_name||row.name||'')}&amp;vgx=">查询角色卡池与版本 ↗</a>
@@ -568,6 +568,19 @@ export function initCharacters() {
     runSearch
   );
   bindClearFilters('#clearCharFilters', Object.keys(FILTERS), runSearch);
+  $('#characterResults').addEventListener('toggle', async ({target}) => {
+    if (!target.matches('details[data-study]') || !target.open || target.dataset.loaded) return;
+    target.dataset.loaded='true';
+    const body=target.querySelector('[data-study-body]');
+    body.textContent='读取中…';
+    try {
+      const {mount}=await import('../../../intelligence/panel.mjs');
+      mount(body,'character',target.dataset.study);
+    } catch {
+      delete target.dataset.loaded;
+      body.textContent='无法载入，请收起重试。';
+    }
+  },true);
   bindCollapsibleCards($('#characterResults'), COLLAPSE_KEY);
   bindCollapseAllControls($('#characterResultControls'), $('#characterResults'), COLLAPSE_KEY);
   searchButton.addEventListener('click', runSearch);

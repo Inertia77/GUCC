@@ -53,7 +53,15 @@ assert(O.buildFlowCompilerPrompt(original).includes("获客快线"));
 assert(read("apps/video-workspace/creator-governance/creator-governance-runtime.js").includes("Content Quality and Author Value"));
 assert(!fs.existsSync(path.join(root,"reference/ai-prompts.md")),"Retired static prompt source must stay removed");
 assert(!fs.existsSync(path.join(root,"reference/ai-prompts.html")),"Retired static prompt page must stay removed");
-assert(read("index.html").includes("https://inertia77.github.io/TaskRing/"),"Unified prompt library entry must point to TaskRing");
+const sharedWorkflowURL="https://inertia77.github.io/IAP/#ai";
+for(const file of ["index.html","reference/aura-archive.html","apps/command-center/index.html","assets/gucc-shell.js"]){
+  const source=read(file);
+  assert(source.includes(sharedWorkflowURL),file+" must open the shared IAP workflow library");
+  assert(!source.includes("TaskRing/#orbit/resources"),file+" must not route shared workflows to legacy resources");
+  if(file.endsWith(".html"))assert(source.includes('href="'+sharedWorkflowURL+'" target="_blank" rel="noopener noreferrer"'));
+}
+assert(!read("apps/command-center/src/main.js").includes("dbAiLink"),"Game filters must leave the shared workflow link unchanged");
+assert(read("apps/action-hub/index.html").includes('href="https://inertia77.github.io/ACADEMY/"'));
 assert(!read("reference/party-analysis-project-prompt.md").includes("Notion 长期主页面创建/更新"));
 assert(read("apps/cover-generator/index.html").includes("includeNineSixteen"));
 console.log("Creator Prompt Strategy regression tests passed:",fast.promptFlow.length,"acquisition nodes; baseline",original.promptFlow.length);

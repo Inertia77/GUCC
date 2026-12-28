@@ -141,9 +141,8 @@ function initResearchOverview(){
     if(!data)return;
     const game=select.value,rows=data.filter(g=>!game||g.game_code===game);
     const selectedGameTitle=rows.length===1&&game?rows[0].game_title||'':'';
-    const actions=$('#dbActionLink'),ai=$('#dbAiLink');
+    const actions=$('#dbActionLink');
     if(actions)actions.href='../action-hub/?'+new URLSearchParams({action:'game.wiki',...(selectedGameTitle?{game_name:selectedGameTitle}:{})});
-    if(ai)ai.href='../intelligence/?'+new URLSearchParams(game?{game}:{});
     const total=key=>rows.reduce((n,g)=>n+Number(g[key]||0),0);
     const card=node('div',null,'db-overview-grid');
     for(const [key,label,tab,filter] of [['characters','角色','characters','cg'],['parties','阵容','parties','pg'],['mechanisms','机制','mechanisms','mg'],['versions','版本','versions','vg']]){

@@ -122,8 +122,8 @@
       active: isActive('/apps/publishing-console/')
     },
     prompt: {
-      icon: 'AI', label: 'TaskRing AI 协作', note: '统一指令库',
-      href: 'https://inertia77.github.io/TaskRing/#orbit/resources',
+      icon: 'AI', label: 'IAP AI 协作', note: '跨应用工作流', external: true,
+      href: 'https://inertia77.github.io/IAP/#ai',
       active: false
     },
     archive: {
@@ -634,7 +634,7 @@
         </div>
         <div class="gucc-shell-menu-grid">
           ${group.items.map((item) => `
-            <a class="gucc-shell-menu-item${item.active ? ' is-active' : ''}" href="${item.href}"${item.command?' data-gucc-command':''}${item.active ? ' aria-current="page"' : ''}>
+            <a class="gucc-shell-menu-item${item.active ? ' is-active' : ''}" href="${item.href}"${item.external?' target="_blank" rel="noopener noreferrer"':''}${item.command?' data-gucc-command':''}${item.active ? ' aria-current="page"' : ''}>
               <b aria-hidden="true">${escapeHtml(item.icon)}</b>
               <span><strong>${escapeHtml(item.label)}</strong><small>${escapeHtml(item.note)}</small></span>
             </a>`).join('')}

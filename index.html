@@ -278,6 +278,16 @@
 <link rel="stylesheet" href="./assets/creator-portal-orbit.css?v=3" data-portal-orbit>
 <link rel="stylesheet" href="./assets/gucc-aura.css?v=5" data-gucc-aura>
 <link rel="stylesheet" href="./assets/aura-discoveries.css?v=2">
+  <style>
+    #gameDesk{width:min(1120px,100%);height:94dvh;max-width:100%;max-height:100dvh;margin:auto;padding:0;border:1px solid #364457;border-radius:16px;background:#0c1421;color:#eef5ff;overflow:hidden}
+    #gameDesk::backdrop{background:#020713cc}
+    #gameDesk form{display:flex;align-items:center;gap:14px;padding:0 14px;height:48px;font-size:14px;margin:0}
+    #gameDesk a{margin-left:auto;color:#94deff}
+    #gameDesk button{color:inherit;background:transparent;border:0;padding:10px;cursor:pointer}
+    #gameDesk iframe{display:block;width:100%;height:calc(100% - 48px);border:0}
+    body:has(#gameDesk[open]){overflow:hidden}
+    @media(max-width:640px){#gameDesk{height:100dvh;border-radius:0;border:0}}
+  </style>
 </head>
 <body class="gucc-enhanced portal-page aura-home">
   <main class="portal" id="portalContent">
@@ -298,6 +308,7 @@
         <h1 id="portalTitle">观察 · 理解 · 创造</h1>
         <p class="aura-hero-description">在游戏中发现，在研究中理解，在创作中表达。</p>
         <div class="hero-actions" aria-label="主要行动">
+          <button class="hero-enter" type="button" id="openGameDesk" aria-haspopup="dialog">游戏任务</button>
           <button class="hero-enter" type="button" data-gucc-command>快捷搜索 <span aria-hidden="true">⌕</span></button>
           <a class="hero-enter" href="./apps/action-hub/">行动中枢 <span aria-hidden="true">↗</span></a>
         </div>
@@ -416,5 +427,17 @@
 <script src="./assets/creator-shared-context.js?v=2"></script>
 <script type="module" src="./assets/creator-shared-context-ui.mjs?v=7"></script>
 <script type="module" src="./assets/aura-discoveries.mjs?v=3"></script>
+  <dialog id="gameDesk" aria-label="游戏任务">
+    <form method="dialog"><strong>游戏任务</strong><a href="https://inertia77.github.io/TaskRing/#orbit/games" target="_blank" rel="noopener noreferrer">打开 TR ↗</a><button>关闭</button></form>
+    <iframe title="TaskRing 游戏任务"></iframe>
+  </dialog>
+  <script>
+    document.getElementById('openGameDesk').addEventListener('click', () => {
+      const dialog = document.getElementById('gameDesk');
+      const frame = dialog.querySelector('iframe');
+      if (!frame.hasAttribute('src')) frame.src = 'https://inertia77.github.io/TaskRing/?desk=games#orbit/games';
+      dialog.showModal();
+    });
+  </script>
 </body>
 </html>

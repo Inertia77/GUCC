@@ -294,6 +294,16 @@
 #venture iframe{border:0;display:block;margin:12px 0;border-radius:10px;background:transparent}
 #venture a{color:inherit;font-size:14px}
 </style>
+<style>
+.aura-home :is(.aura-core,.aura-studio-tools a,.studio-suno-card,.topbar a):focus-visible {
+  outline:3px solid #ffe2a5;outline-offset:2px
+}
+.aura-home .topbar a {min-height:44px}
+@media(max-width:420px){
+ .aura-home .studio-suno-card {display:grid;grid-template-columns:44px 1fr;gap:8px 12px}
+ .studio-suno-card .studio-suno-action {grid-column:1/-1;text-align:center;line-height:24px;padding:10px}
+}
+</style>
 </head>
 <body class="gucc-enhanced portal-page aura-home aura-studio-landing">
   <main class="portal" id="portalContent">
@@ -326,8 +336,8 @@
       <div class="section-head"><h2 id="externalToolsTitle">外部创作工具</h2><span>EXTERNAL TOOLS</span></div>
       <a class="studio-suno-card" href="https://suno.com/" target="_blank" rel="noopener noreferrer">
         <span class="studio-suno-icon" aria-hidden="true"><svg viewBox="0 0 48 48" width="40" height="40"><path d="M7 19v10M13 13v22M19 8v32M25 14v20M31 6v36M37 16v16M43 21v6" stroke="url(#suno-wave)" stroke-width="3.5" stroke-linecap="round"/><defs><linearGradient id="suno-wave"><stop stop-color="#ffb27c"/><stop offset="1" stop-color="#b1a0ff"/></linearGradient></defs></svg></span>
-        <span class="studio-suno-copy"><strong>Suno</strong><small>AI 音乐创作 · 配乐与音频资产</small></span>
-        <span class="studio-suno-action">打开工作台 <span aria-hidden="true">↗</span></span>
+        <span class="studio-suno-copy"><strong>Suno</strong><small>AI 音乐创作与配乐</small></span>
+        <span class="studio-suno-action">打开 Suno <span aria-hidden="true">↗</span></span>
       </a>
     </section>
 <details id="venture">

@@ -53,6 +53,7 @@ assert(O.buildFlowCompilerPrompt(original).includes("获客快线"));
 assert(read("apps/video-workspace/creator-governance/creator-governance-runtime.js").includes("Content Quality and Author Value"));
 assert(!fs.existsSync(path.join(root,"reference/ai-prompts.md")),"Retired static prompt source must stay removed");
 assert(!fs.existsSync(path.join(root,"reference/ai-prompts.html")),"Retired static prompt page must stay removed");
+assert(read("index.html").includes('href="https://inertia77.github.io/IAP/" target="_blank" rel="noopener noreferrer"'),"GUCC must also link directly to the IAP home");
 const sharedWorkflowURL="https://inertia77.github.io/IAP/#ai";
 for(const file of ["index.html","reference/aura-archive.html","apps/command-center/index.html","assets/gucc-shell.js"]){
   const source=read(file);

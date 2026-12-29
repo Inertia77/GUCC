@@ -289,6 +289,12 @@
     body:has(#gameDesk[open]){overflow:hidden}
     @media(max-width:640px){#gameDesk{height:100dvh;border-radius:0;border:0}}
   </style>
+<style>
+.aura-home :is(.aura-core,.aura-studio-tools a,.studio-suno-card,.topbar a):focus-visible {
+  outline:3px solid #ffe2a5;outline-offset:2px
+}
+.aura-home .topbar a {min-height:44px}
+</style>
 </head>
 <body class="gucc-enhanced portal-page aura-home">
   <main class="portal" id="portalContent">
@@ -325,7 +331,7 @@
       <a class="aura-core aura-studio" href="./studio.html">
         <span class="aura-code">02 / STUDIO</span>
         <svg aria-hidden="true" viewBox="0 0 80 80" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.4"><path d="M40 4 70 34 40 76 10 34ZM10 34H70M40 4 26 34 40 76 54 34ZM10 34 40 20 70 34"/></svg>
-        <strong>创作工坊</strong><span>项目制作 · 发布复盘</span>
+        <strong>创作工坊</strong><span>视频 · Suno · 发布</span>
       </a>
       <a class="aura-core aura-archive-entry" href="./reference/aura-archive.html">
         <span class="aura-code">03 / ARCHIVE</span>

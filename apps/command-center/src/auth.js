@@ -102,8 +102,9 @@ export async function getAccessToken() {
 }
 
 export async function signOut() {
-  const session = getSession();
-  try {
+  const logout = async () => {
+    const session = getSession();
+    clearSession();
     if (session?.access_token) {
       const baseUrl = CONFIG.SUPABASE_URL.replace(/\/+$/, '');
       await fetch(`${baseUrl}/auth/v1/logout?scope=local`, {
@@ -114,7 +115,6 @@ export async function signOut() {
         }
       }).catch(() => null);
     }
-  } finally {
-    clearSession();
-  }
+  };
+  return navigator.locks?.request ? navigator.locks.request(STORAGE_KEY, logout) : logout();
 }

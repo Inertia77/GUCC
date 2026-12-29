@@ -21,4 +21,43 @@ a.setSession({...expired,refresh_token:'r3'});
 finish({ok:true});
 await logout;
 assert.equal(a.getSession().refresh_token,'r3');
+const reply=data=>({ok:true,json:async()=>data});
+ctx.fetch=async()=>reply({});
+await assert.rejects(a.getAccessToken());
+assert.equal(a.getSession().refresh_token,'r3');
+ctx.fetch=async()=>({ok:false,json:async()=>({error_code:'session_expired'})});
+await assert.rejects(a.getAccessToken());
+assert.equal(a.getSession(),null);
+a.setSession(expired);
+ctx.fetch=()=>new Promise(resolve=>{finish=resolve});
+const pending=a.getAccessToken();
+ctx.fetch=async url=>{assert.match(url,/logout\?scope=local$/);return reply({})};
+await a.signOut();
+finish(reply({access_token:'late',expires_in:3600}));
+await assert.rejects(pending);
+assert.equal(a.getSession(),null);
+
+let tail=Promise.resolve(), calls=0;
+ctx.navigator.locks={request(key,fn){
+  const result=tail.then(fn);
+  tail=result.catch(()=>{});
+  return result;
+}};
+ctx.fetch=async()=>{
+  calls++;
+  return reply({access_token:'fresh',refresh_token:'rotated',expires_in:3600});
+};
+const other=vm.createContext({CONFIG:ctx.CONFIG,assertConfigured:ctx.assertConfigured,
+  localStorage:ctx.localStorage,navigator:ctx.navigator,fetch:ctx.fetch});
+vm.runInContext(source+'\n globalThis.token=getAccessToken;',other);
+a.setSession(expired);
+assert.deepEqual(await Promise.all([a.getAccessToken(),other.token()]),['fresh','fresh']);
+assert.equal(calls,1);
+let revoked;
+ctx.fetch=async(url,opts)=>{revoked=opts.headers.Authorization;return reply({})};
+const queued=a.signOut();
+a.setSession({...expired,loginId:'another',access_token:'later'});
+await queued;
+assert.equal(revoked,'Bearer fresh');
+assert.equal(a.getSession().access_token,'later');
 console.log('Authentication regression scenarios passed');

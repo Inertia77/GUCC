@@ -62,7 +62,7 @@ async function authFetch(path, body) {
 export async function signIn(email, password) {
   if (!email || !password) throw new Error('请输入邮箱和密码。');
   const json = await authFetch('token?grant_type=password', { email, password });
-  setSession(json);
+  setSession({...json, loginId: crypto.randomUUID()});
   return json;
 }
 
@@ -87,10 +87,14 @@ export async function getAccessToken() {
       if (current.access_token && Number(current.expires_at) > Math.floor(Date.now()/1000) + REFRESH_MARGIN_SECONDS) return current;
       try {
         const updated = await authFetch('token?grant_type=refresh_token', { refresh_token: current.refresh_token });
+        if (!updated?.access_token || (updated.user && updated.user.id !== current.user?.id) ||
+            !(Number(updated.expires_at) > Date.now()/1000 || (updated.expires_at == null && Number(updated.expires_in)>0))) {
+          throw new Error('会话响应无效，请重试。');
+        }
         if (getSession()?.refresh_token !== current.refresh_token) throw new Error('会话发生变化，请重试。');
         return setSession({...current, ...updated, expires_at: updated.expires_at ?? (Math.floor(Date.now()/1000)+Number(updated.expires_in)), refresh_token: updated.refresh_token || current.refresh_token});
       } catch (error) {
-        if (getSession()?.refresh_token === current.refresh_token && ['refresh_token_not_found','session_not_found','refresh_token_already_used'].includes(error.code)) clearSession();
+        if (getSession()?.refresh_token === current.refresh_token && ['session_expired','user_banned','refresh_token_not_found','session_not_found','refresh_token_already_used'].includes(error.code)) clearSession();
         throw error;
       }
     };
@@ -102,9 +106,14 @@ export async function getAccessToken() {
 }
 
 export async function signOut() {
+  const original = getSession();
+  if (!original) return;
   const logout = async () => {
-    const session = getSession();
-    clearSession();
+    const current = getSession();
+    const sameLogin = current && current.loginId === original.loginId &&
+      current.user?.id === original.user?.id;
+    const session = sameLogin ? current : original;
+    if (sameLogin) clearSession();
     if (session?.access_token) {
       const baseUrl = CONFIG.SUPABASE_URL.replace(/\/+$/, '');
       await fetch(`${baseUrl}/auth/v1/logout?scope=local`, {

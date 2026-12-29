@@ -51,7 +51,10 @@ async function authFetch(path, body) {
   });
   const json = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(json.error_description || json.msg || json.message || `Auth failed: ${res.status}`);
+    const error = new Error(json.error_description || json.msg || json.message || `Auth failed: ${res.status}`);
+    error.status = res.status;
+    error.code = json.error_code || json.code;
+    throw error;
   }
   return json;
 }
@@ -59,7 +62,7 @@ async function authFetch(path, body) {
 export async function signIn(email, password) {
   if (!email || !password) throw new Error('请输入邮箱和密码。');
   const json = await authFetch('token?grant_type=password', { email, password });
-  setSession(json);
+  setSession({...json, loginId: crypto.randomUUID()});
   return json;
 }
 
@@ -78,21 +81,24 @@ export async function getAccessToken() {
   }
 
   if (!refreshPromise) {
-    refreshPromise = authFetch('token?grant_type=refresh_token', {
-      refresh_token: session.refresh_token
-    })
-      .then((refreshed) => setSession({
-        ...session,
-        ...refreshed,
-        refresh_token: refreshed.refresh_token || session.refresh_token
-      }))
-      .catch((error) => {
-        clearSession();
-        throw new Error(`登录已过期，请重新登录。${error?.message ? ` ${error.message}` : ''}`);
-      })
-      .finally(() => {
-        refreshPromise = null;
-      });
+    const refresh = async () => {
+      const current = getSession();
+      if (!current || current.user?.id !== session.user?.id) throw new Error('账号发生变化，请重试。');
+      if (current.access_token && Number(current.expires_at) > Math.floor(Date.now()/1000) + REFRESH_MARGIN_SECONDS) return current;
+      try {
+        const updated = await authFetch('token?grant_type=refresh_token', { refresh_token: current.refresh_token });
+        if (!updated?.access_token || (updated.user && updated.user.id !== current.user?.id) ||
+            !(Number(updated.expires_at) > Date.now()/1000 || (updated.expires_at == null && Number(updated.expires_in)>0))) {
+          throw new Error('会话响应无效，请重试。');
+        }
+        if (getSession()?.refresh_token !== current.refresh_token) throw new Error('会话发生变化，请重试。');
+        return setSession({...current, ...updated, expires_at: updated.expires_at ?? (Math.floor(Date.now()/1000)+Number(updated.expires_in)), refresh_token: updated.refresh_token || current.refresh_token});
+      } catch (error) {
+        if (getSession()?.refresh_token === current.refresh_token && ['session_expired','user_banned','refresh_token_not_found','session_not_found','refresh_token_already_used'].includes(error.code)) clearSession();
+        throw error;
+      }
+    };
+    refreshPromise = (navigator.locks?.request ? navigator.locks.request(STORAGE_KEY, refresh) : refresh()).finally(() => { refreshPromise = null; });
   }
 
   const refreshed = await refreshPromise;
@@ -100,11 +106,17 @@ export async function getAccessToken() {
 }
 
 export async function signOut() {
-  const session = getSession();
-  try {
+  const original = getSession();
+  if (!original) return;
+  const logout = async () => {
+    const current = getSession();
+    const sameLogin = current && current.loginId === original.loginId &&
+      current.user?.id === original.user?.id;
+    const session = sameLogin ? current : original;
+    if (sameLogin) clearSession();
     if (session?.access_token) {
       const baseUrl = CONFIG.SUPABASE_URL.replace(/\/+$/, '');
-      await fetch(`${baseUrl}/auth/v1/logout`, {
+      await fetch(`${baseUrl}/auth/v1/logout?scope=local`, {
         method: 'POST',
         headers: {
           'apikey': CONFIG.SUPABASE_ANON_KEY,
@@ -112,7 +124,6 @@ export async function signOut() {
         }
       }).catch(() => null);
     }
-  } finally {
-    clearSession();
-  }
+  };
+  return navigator.locks?.request ? navigator.locks.request(STORAGE_KEY, logout) : logout();
 }

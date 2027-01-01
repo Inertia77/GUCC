@@ -309,6 +309,10 @@
       </div>
     </header>
 
+    <aside aria-label="游戏消费提醒" style="grid-column:1/-1;margin:12px 0;padding:14px 18px;border-radius:14px;border:1px solid #e9b550;border-left:5px solid #ffbd42;background:#302416;color:#fff4dd;font:500 14px/1.65 system-ui">
+      <strong style="display:block;color:#ffd375;font-size:17px">默认零氪 · 最近玩得满意，才考虑小月卡</strong>
+      不买大月卡，不充值抽卡。差几抽到保底、已经投入很多、做视频，都不补氪。只有特别喜欢的皮肤可以例外。
+    </aside>
     <section class="intro aura-hero" aria-labelledby="portalTitle">
       <div class="hero-scene aura-prism-scene" aria-hidden="true"></div>
       <div class="intro-content aura-hero-copy">
@@ -436,7 +440,7 @@
 <script type="module" src="./assets/creator-shared-context-ui.mjs?v=7"></script>
 <script type="module" src="./assets/aura-discoveries.mjs?v=3"></script>
   <dialog id="gameDesk" aria-label="游戏任务">
-    <form method="dialog"><strong>游戏任务</strong><a href="https://inertia77.github.io/TaskRing/#orbit/games" target="_blank" rel="noopener noreferrer">打开 TR ↗</a><button>关闭</button></form>
+    <form method="dialog"><strong>游戏任务</strong><a href="https://inertia77.github.io/TaskRing/#orbit/games" target="_blank" rel="noopener noreferrer">总览 ↗</a><button>关闭</button></form>
     <iframe title="TaskRing 游戏任务"></iframe>
   </dialog>
   <script>
@@ -446,6 +450,15 @@
       if (!frame.hasAttribute('src')) frame.src = 'https://inertia77.github.io/TaskRing/?desk=games#orbit/games';
       dialog.showModal();
     });
+    function openDeskFromHash() {
+      const desk = document.getElementById('gameDesk');
+      if (location.hash === '#resources' && !desk.open) document.getElementById('openGameDesk').click();
+    }
+    window.addEventListener('hashchange', openDeskFromHash);
+    document.getElementById('gameDesk').addEventListener('close', () => {
+      if (location.hash === '#resources') history.replaceState(null, '', location.pathname + location.search);
+    });
+    openDeskFromHash();
   </script>
 </body>
 </html>

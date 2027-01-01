@@ -176,3 +176,14 @@ body .nexus-learning{margin:0 0 12px;padding:0;min-width:0;max-width:100%;overfl
  .nexus-learning-form>label{grid-column:1/-1}
  .nexus-learning .button{white-space:normal;max-width:100%;min-height:44px}
 }
+
+/* Keep embedded workspace links reachable on narrow screens. */
+body.creator-os-page .frame-heading a {
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+  padding:0 8px;border-radius:8px;text-decoration:underline;text-underline-offset:4px;
+}
+body.creator-os-page .frame-heading a:focus-visible {outline:2px solid #c3b6ff;outline-offset:2px}
+@media(max-width:600px){
+  body.creator-os-page .frame-heading {flex-wrap:wrap;align-items:center;gap:4px 8px}
+  body.creator-os-page .frame-heading p {flex:1 1 150px;font-size:12px;line-height:1.55}
+}
